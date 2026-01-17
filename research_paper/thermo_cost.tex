@@ -1,0 +1,17 @@
+\subsection{Thermodynamic Cost of Cooling}
+
+Theorem 3 establishes that the cooling power must be sufficient to overcome the entropy injected by noise. We can also analyze the fundamental thermodynamic cost of the cooling process itself, which manifests as a continuous heat load on the cryogenic system.
+
+\paragraph{Heat Dissipation per Error.} According to Landauer's principle, the erasure of one bit of information (ln 2 nats of entropy) requires a minimum energy of $k_B T_{\mathrm{res}} \ln 2$. When a physical error occurs, it creates entropy that the TDAQEC process must remove. The minimum heat dissipated, $Q_{\mathrm{min}}$, to correct a single error event is therefore proportional to the reservoir temperature $T_{\mathrm{res}}$.
+
+\paragraph{Power Consumption and Scaling with Code Size.} The total power consumption, $P_{\mathrm{cool}}$, is the product of the heat dissipated per correction and the rate at which corrections occur. Since cooling events are triggered by physical errors, the rate of correction events is proportional to the physical error rate, $\gammaphys$, multiplied by the number of potential error locations. For a surface code of distance $d$, the number of physical qubits is $N \approx 2d^2$, and the number of stabilizers is also $O(d^2)$. The total power consumption therefore scales as:
+\begin{equation}
+P_{\mathrm{cool}} \propto (k_B T_{\mathrm{res}}) \times (\text{Number of Stabilizers}) \times (\text{Physical Error Rate}) \propto T_{\mathrm{res}} \cdot d^2 \cdot \gammaphys.
+\end{equation}
+This reveals a critical insight: while TDAQEC allows for a smaller code distance $d$ (a quadratic saving in qubit count), the power cost still scales quadratically with the chosen $d$. This highlights that TDAQEC trades qubit resources for power resources.
+
+\paragraph{A Refined Numerical Example.} Let's revisit the numerical example with this improved model. Consider a distance $d=5$ surface code ($N=50$ qubits, $\approx 48$ stabilizers) operating at $T_{\mathrm{res}} = 10\,$mK with a physical error rate of $\gammaphys = 1000\,$s$^{-1}$ per qubit. The total error rate across the chip is roughly $50 \times 1000 = 5 \times 10^4$ errors/sec. The minimum heat per correction is $Q_{\mathrm{min}} \approx 1.38 \times 10^{-25}\,$J. The total continuous heat load would be:
+\begin{equation}
+P_{\mathrm{cool}} \approx (1.38 \times 10^{-25}\,\mathrm{J/error}) \times (5 \times 10^4 \,\mathrm{errors/s}) \approx 6.9 \times 10^{-21}\,\mathrm{W}.
+\end{equation}
+While this power is minuscule, it is a constant heat load that the cryogenic system must handle. For a larger, million-qubit processor, this could become a significant engineering constraint, reinforcing the trade-off between algorithmic complexity (digital QEC) and energy consumption (TDAQEC).

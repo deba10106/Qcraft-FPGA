@@ -1,0 +1,20 @@
+\subsection{Fault Tolerance During Gate Operations}
+
+The TDAqEC framework developed thus far has focused on the preservation of a quantum memory. A critical next step for building a full-fledged quantum computer is to understand how to perform logical gates in the presence of continuous cooling. The central challenge is that the Hamiltonian, $H_\mathrm{gate}$, used to implement a logical gate will not, in general, commute with the cooling Liouvillian, $\cL_\mathrm{cool}$.
+
+This non-commutation, $[\cL_\mathrm{cool}, H_\mathrm{gate}] \neq 0$, has two immediate consequences:
+\begin{itemize}
+    \item The cooling process can be interpreted as a coherent error by the gate, dephasing the logical operation.
+    \item The gate Hamiltonian can drive the system out of the code space, where it is then acted upon by the cooling operators, potentially corrupting the state.
+\end{itemize}
+
+Addressing this is a major open research question. Potential solutions include:
+\begin{itemize}
+    \item \textbf{Stroboscopic Cooling:} The simplest approach is to turn off the cooling, apply the logical gate, and then turn the cooling back on \cite{StroboscopicControlPRX}. While straightforward, this reintroduces a clocked, discrete element to the process, partially negating the benefits of a fully autonomous system.
+    \item \textbf{Protected or ``Dressed" Gates:} A more elegant solution is to design gate Hamiltonians that are inherently robust to the cooling process, for instance by operating within a decoherence-free subspace (DFS) of the cooling dynamics \cite{LidarDFSReview}. This is a significant challenge in quantum control theory.
+\end{itemize}
+Developing a complete theory of fault-tolerant logical gates in the presence of continuous dissipation, for example via Floquet engineering \cite{FloquetRL}, remains a crucial direction for future work.
+
+\paragraph{Lemma (DFS-Preserving Gates under Cooling).} Suppose there exists a decoherence-free (or noiseless) subsystem for $\cL_{\mathrm{cool}}$ containing $\cH_L$ such that $\Pi_L (L_k) = 0$ $ \forall K$, where $L_k\in \cL_{\mathrm{cool}}$. If a gate Hamiltonian $H_{\mathrm{gate}}$ satisfies $\Pi_L (H_{\mathrm{gate}}) = H_{\mathrm{logical}}$ and $[H_{\mathrm{gate}}, S_i]=0$ for stabilizers $S_i$ generating $\cH_L$ (on the support used), then to leading order in the gate time the logical action within $\cH_L$ is preserved while cooling is active. 
+
+\emph{Proof sketch.} The commutation ensures no syndrome violations are produced within $\cH_L$; the DFS property prevents $\cL_{\mathrm{cool}}$ from dephasing logical observables. Higher-order corrections scale with the gap of $\cL_{\mathrm{cool}}$ and can be bounded via adiabatic elimination, as in the proof of the scaling law.

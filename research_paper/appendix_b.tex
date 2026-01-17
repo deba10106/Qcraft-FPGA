@@ -1,0 +1,76 @@
+\section{Proof of the CKL Conditions (Theorem 5)}
+\label{app:proof-thm5}
+This proof demonstrates that the three CKL conditions are sufficient for a cooling Liouvillian, $\cL_\mathrm{cool}$, to function as an autonomous error corrector. Our analysis assumes the system operates in a finite-dimensional Hilbert space and that its dynamics are described by a Gorini-Kossakowski-Sudarshan-Lindblad (GKLS) master equation. We will prove that each CKL condition ensures a crucial property required for fault tolerance.
+
+\subsection{Proof of Symmetry (5a)}
+The symmetry condition is:
+\begin{equation}
+\Pi_L (L_k) = 0 \quad \forall k,\qquad \Pi_L (H_{\mathrm{cool}}) = h\,\Pi_L.
+\end{equation}
+These ensure non-demolition of logical information stored in $\cH_L$.
+
+\textit{Proof.} To prove that logical operators are conserved within the code space, we consider an arbitrary logical operator $O_L$ (satisfying $\Pi_L (O_L) = O_L$) and a state $\rho_L$ within the code space (satisfying $\Pi_L (\rho_L) = \rho_L$). The time evolution of the expectation value of $O_L$ in the Heisenberg picture is given by:
+\begin{equation}
+\frac{d}{dt} \langle O_L \rangle = \Tr\big( (\cL_\mathrm{cool}^\dagger + i[H_{\mathrm{cool}},\cdot\,])\,O_L\, \rho_L \big).
+\end{equation}
+We analyze the dissipative and Hamiltonian components separately.
+
+\emph{Dissipative part.} Writing $\cL_\mathrm{cool}$ in Lindblad form,
+\begin{align}
+\cL_\mathrm{cool}^\dagger(O_L) &= \sum_k \Big(L_k^\dagger O_L L_k - \tfrac{1}{2}\{L_k^\dagger L_k, O_L\}\Big), \\
+\Tr\big(\cL_\mathrm{cool}^\dagger(O_L)\,\rho_L\big) &= \sum_k \Tr\big(L_k^\dagger O_L L_k\,\rho_L\big) - \Tr\big(O_L L_k^\dagger L_k\,\rho_L\big).
+\end{align}
+Since $O_L$ and $\rho_L$ are supported on the code manifold, we can write the projection superoperator as $\Pi_L(X) = P_L X P_L$ for the code-space projector $P_L$ on Hilbert space. Then $O_L = P_L O_L P_L$ and $\rho_L = P_L \rho_L P_L$. Using the symmetry condition $\Pi_L(L_k)=0$, we have $P_L L_k P_L = 0$ and hence also $P_L L_k^\dagger L_k P_L = 0$. Inserting these projectors explicitly,
+\begin{align}
+\Tr\big(L_k^\dagger O_L L_k \, \rho_L\big)
+&= \Tr\big(P_L L_k^\dagger P_L O_L P_L L_k P_L \, \rho_L\big) = 0, \\
+\Tr\big(O_L L_k^\dagger L_k \, \rho_L\big)
+&= \Tr\big(P_L O_L P_L L_k^\dagger L_k P_L \, \rho_L P_L\big) = 0.
+\end{align}
+Thus $\Tr(\cL_\mathrm{cool}^\dagger(O_L)\,\rho_L)=0$.
+
+\emph{Hamiltonian part.} For the coherent contribution,
+\begin{align}
+\Tr\!\big(i[H_{\mathrm{cool}},O_L] \, \rho_L\big)
+&= i\,\Tr\!\big(H_{\mathrm{cool}}O_L\rho_L- O_L H_{\mathrm{cool}} \, \rho_L\big) \\
+&= i\,\Tr\!\big(\Pi_L(H_{\mathrm{cool}}) O_L\rho_L- O_L \, \Pi_L(H_{\mathrm{cool}}) \, \rho_L\big),
+\end{align}
+where we used $\Pi_L(O_L)=O_L$ and $\Pi_L(\rho_L)=\rho_L$ together with the fact that components orthogonal to the code manifold do not contribute inside the trace. Using the symmetry condition $\Pi_L (H_{\mathrm{cool}}) = h\,\Pi_L$ and $\Pi_L(\rho_L)=\rho_L$, this becomes
+\begin{equation}
+ i\,\Tr\!\big(h\rho_L O_L - h O_L \rho_L\big) = 0.
+\end{equation}
+Combining both parts, we conclude $\tfrac{d}{dt}\langle O_L\rangle=0$, so logical observables are constants of motion inside $\cH_L$. This completes the proof.
+
+\subsection{Proof of Balance (5b): Gapped Return}
+The Balance condition ensures that the cooling dynamics are strong enough to overcome the noise. We prove this by constructing a Lyapunov function, $V(\rho) = \Tr(\Pi_{\mathrm{err}}(\rho))$, which measures the population in the error manifold. For the system dynamics to be restorative, this function must have a net negative time derivative. The evolution of $V(\rho)$ under the full GKLS dynamics is:
+\begin{equation}
+\frac{d}{dt} V(\rho_t) = \Tr\big(\Pi_{\mathrm{err}}\,\cL_{\mathrm{phys}}(\rho_t)\big) + \Tr\big(\Pi_{\mathrm{err}}\,\cL_{\mathrm{cool}}(\rho_t)\big).
+\end{equation}
+Define the worst-case injection rate from the code as $\gamma_{\mathrm{phys}}^{\mathrm{in}}:=\sup_{\rho\in\cH_L}\Tr(\Pi_{\mathrm{err}}\,\cL_{\mathrm{phys}}(\rho))$. The restorative power of the cooling dynamics is characterized by its spectral gap $\Delta_{\mathrm{cool}}>0$ on the error manifold $\cM_{\mathrm{err}}$. As proven in the Lemma 1 below, this spectral gap implies a negative drift for the Lyapunov function:
+\begin{equation}
+\Tr\big(\Pi_{\mathrm{err}}\,\cL_{\mathrm{cool}}(\rho_t)\big) \le -\Delta_{\mathrm{cool}}\,V(\rho_t),
+\end{equation}
+for cooling Liouvillian, $\cL_{\mathrm{cool}}$. Combining these terms,
+\begin{equation}
+\frac{d}{dt} V(\rho_t) \le -\Delta_{\mathrm{cool}}\,V(\rho_t) + \gamma_{\mathrm{phys}}^{\mathrm{in}}.
+\end{equation}
+Gronwall's inequality yields $V(\rho_t) \le e^{-(\Delta_{\mathrm{cool}}) t} V(\rho_0) + \gamma_{\mathrm{phys}}^{\mathrm{in}}/\Delta_{\mathrm{cool}}$. With Symmetry (5a) and initialization in $\cH_L$, the injection term vanishes at $t=0$ and the exponential return is governed by $\Delta_{\mathrm{cool}}$. In particular, any surrogate condition ensuring $\Delta_{\mathrm{cool}} > \gamma_{\mathrm{phys}}^{\mathrm{in}}$ (e.g., $\gammacool>\gammaphys$ in local models) guarantees a net restorative drift, which is equivalent to a positive spectral gap (Lemma~1).
+
+%\subsection{Auxiliary Lemma (Spectral Gap Implies Drift)}
+\subsection{Lemma 1 (Drift--Gap Equivalence)}
+\noindent
+\textbf{Lemma 1 (Drift-Gap Equivalence).} \textit{A system has a net negative drift on the correctable error manifold $\mathcal{M}_\mathrm{err}$ if and only if the Liouvillian $\cL$, when restricted to $\mathcal{M}_\mathrm{err}$, has a strictly positive spectral gap, i.e., all its non-zero eigenvalues have strictly negative real parts. This guarantees exponential decay back to $\mathcal{H}_L$.} 
+
+\textit{Proof.}-- Work in finite dimension and restrict the semigroup to $\cM_{\mathrm{err}}$ via $\Phi_{\cL}:= e^{t\cL}|_{\cM_{\mathrm{err}}}$. If the spectral bound satisfies $s(\cL|_{\cM_{\mathrm{err}}}) := \sup\{\Re[\lambda] : \lambda\in\mathrm{spec}(\cL|_{\cM_{\mathrm{err}}})\} < 0$, then standard semigroup theory implies $\exists c,\Delta>0$ with $\|\Phi_{\cL}\|\le c e^{-\Delta t}$, giving exponential decay of any nonnegative Lyapunov function $V(\cdot)$ that vanishes on $\cH_L$ (e.g., $V(\rho)=\Tr(\Pi_{\mathrm{err}}(\rho))$), hence a net negative drift. 
+%Let $\Phi_{\mathrm{cool}} = e^{t\cL_{\mathrm{cool}}}|_{\cM_{\mathrm{err}}}$ be the restriction of the cooling semigroup to the error manifold, and assume it has a spectral gap $\Delta_{\mathrm{cool}}$, such that $\|\Phi_{\mathrm{cool}}\|\le M e^{-\Delta_{\mathrm{cool}} t}$ for some $M, \Delta_{\mathrm{cool}}>0$. For the Lyapunov function $V(\rho)=\Tr(\Pi_{\mathrm{err}}(\rho))$, its 
+For example, the time derivative of $V(\rho)=\Tr(\Pi_{\mathrm{err}}(\rho))$ under the dynamics is:
+\begin{equation}
+\Tr\big(\Pi_{\mathrm{err}}\,\cL(\rho)\big) = \left.\frac{d}{dt} V(\Phi_{\cL}(\rho))\right|_{t=0}.
+\end{equation}
+From the semigroup bound, we have $V(\Phi_{\cL}(\rho)) = \Tr(\Pi_{\mathrm{err}} \Phi_{\cL} (\rho)) \le \|\Pi_{\mathrm{err}}\| \|\Phi_{\cL}\| \|\rho\|_1 \le c e^{-\Delta t} V(\rho)$, where we used that $V(\cdot)$ is a norm on the space of states in $\cM_\mathrm{err}$. Differentiating with respect to $t$ at $t=0$ gives the desired drift condition:
+\begin{equation}
+\left.\frac{d}{dt} V(\Phi_{\cL}(\rho))\right|_{t=0} \le -\Delta V(\rho).
+\end{equation}
+Above equation guarantees an exponential decay of the Lyapunov function, $V(\rho)=\Tr(\Pi_{\mathrm{err}}(\rho))$.
+
+Conversely, if $\|\Phi_{\cL}\|\le c e^{-\Delta t}$ for some $c,\Delta>0$, then the spectral bound obeys $s(\cL|_{\cM_{\mathrm{err}}})\le -\Delta$ (via the spectral mapping theorem/Gelfand formula), implying a strictly positive gap. This proves the equivalence.

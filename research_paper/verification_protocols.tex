@@ -1,0 +1,16 @@
+\subsection{Experimental Verification Protocols}
+The central claim to verify experimentally is the logical lifetime scaling law (Eq.~\ref{eq:scaling-law}). A practical protocol would involve the following steps:
+\begin{enumerate}
+    \item \textbf{System Preparation:} Prepare a logical qubit using a code of distance $d$ (e.g., $d=3, 5$).
+    \item \textbf{Rate Calibration:} Independently measure the physical error rate $\gammaphys$ (e.g., via randomized benchmarking \cite{Magesan2011}) and the effective cooling rate $\gammacool$. This is a key challenge, as $\gammacool$ must be measured in-situ. A proposed method is to intentionally prepare an error state (a violated stabilizer) and measure the exponential decay rate back to the code space.
+    \item \textbf{Logical Lifetime Measurement:} With the autonomous cooling engaged, measure the logical error rate $\Gamma_L$ by repeatedly preparing a logical state (e.g., $\ket{0}_L$) and measuring its fidelity after a variable time $T$. The decay of this fidelity gives $\Gamma_L$.
+    \item \textbf{Scaling Verification:} The definitive experimental signature is to verify the scaling law. This requires repeating the lifetime measurement for different, calibrated cooling rates ($\gammacool$) and, ideally, for different code distances ($d=3$ vs $d=5$). The results should be plotted as follows:
+    \begin{itemize}
+        \item Plot $\log(\Gamma_L)$ versus $\log(\gammaphys/\gammacool)$ to verify the linear relationship with slope $d$.
+        \item Plot $\log(\Gamma_L)$ versus $d$ to confirm the exponential suppression of the logical error rate.
+    \end{itemize}
+\paragraph{Main Experimental Challenges.} The primary challenge is the precise, in-situ calibration of $\gammacool$ independently of $\gammaphys$. The proposed method of measuring the decay from an intentionally prepared error state is a good starting point, but it requires careful isolation from other decoherence channels. Another challenge is ensuring the cooling operators are truly QND with respect to the code space, as any small misalignment will introduce a new source of logical error. We estimate that a first demonstration on a $d=3$ code is feasible within 2-3 years using state-of-the-art superconducting circuits.
+\end{enumerate}
+
+\paragraph{Recommended Platform for First Demonstration.} While TDAqEC is applicable to multiple platforms, we recommend \textit{superconducting circuits} for the first demonstration. The high degree of control over microwave drive amplitudes and frequencies in circuit QED provides the most direct path to engineering and tuning the required conditional dissipative processes. The ability to achieve strong coupling to a dissipative reservoir is a key enabling factor, making it the ideal platform to validate the predicted scaling law.
+Successful verification of this scaling law would provide definitive evidence of autonomous fault tolerance.

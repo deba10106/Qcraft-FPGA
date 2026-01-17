@@ -1,0 +1,194 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{NielsenChuang,LidarBrun}
+\newlabel{FirstPage}{{}{1}{}{section*.1}{}}
+\@writefile{toc}{\contentsline {title}{Cooling for Correction: A Continuous Knill-Laflamme Framework for Thermodynamic Fault Tolerance}{1}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {abstract}{Abstract}{1}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Part I: Foundational Theory}{1}{section*.4}\protected@file@percent }
+\citation{BreuerBook}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A}The Physical Necessity of Cooling: Thermodynamic Bounds}{2}{section*.5}\protected@file@percent }
+\newlabel{sec:main-assumptions}{{II\,A\,0\,a}{2}{}{section*.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Modeling Assumptions.}{2}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Logical Entropy and Cooling.}{2}{section*.7}\protected@file@percent }
+\newlabel{eq:basic-threshold}{{1}{2}{}{equation.2.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {c}Latency and Energy Constraints.}{2}{section*.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The thermodynamic cost of control latency (Theorem 2). This plot shows the required cooling strength ($\Delta S_\mathrm  {cool}$) needed to compensate for entropy accumulated during a control latency window of length $k_\ell $. The linear relationship demonstrates a direct trade-off: longer latencies demand proportionally stronger cooling actions to maintain stability. This establishes a fundamental thermodynamic constraint on the hardware speed required for any autonomous correction scheme.}}{2}{figure.1}\protected@file@percent }
+\newlabel{fig:latency-threshold}{{1}{2}{The thermodynamic cost of control latency (Theorem 2). This plot shows the required cooling strength ($\Delta S_\mathrm {cool}$) needed to compensate for entropy accumulated during a control latency window of length $k_\ell $. The linear relationship demonstrates a direct trade-off: longer latencies demand proportionally stronger cooling actions to maintain stability. This establishes a fundamental thermodynamic constraint on the hardware speed required for any autonomous correction scheme}{figure.1}{}}
+\citation{Knill1997}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {d}Thermodynamic Cost and Power Scaling.}{3}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {e}A Refined Numerical Example.}{3}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {f}Generalization of Theorem 1 to correlated scenario.}{3}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {B}From Thermodynamic Bounds to Fault-Tolerance Algebra}{3}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {C}The Continuous Knill-Laflamme (CKL) Conditions}{3}{section*.13}\protected@file@percent }
+\citation{Note1}
+\citation{Kitaev2003,Fowler2012}
+\newlabel{eq:scaling-law}{{8}{4}{}{equation.2.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Part II: Applications and Practical Realizations}{4}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A}Resource Savings and the TDAqEC Threshold}{4}{section*.15}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces The TDAqEC resource trade-off, derived from the logical lifetime scaling law (Eq.~\ref {eq:scaling-law}). The plot shows the required code distance $d$ to achieve a target logical error rate of $\Gamma _L^* = 10^{-15}$ as a function of the physical error rate $\gamma _{\mathrm  {phys}}$. Each curve corresponds to a different cooling rate $\gamma _{\mathrm  {cool}}$. The key takeaway is that for a fixed physical error rate, a stronger cooling rate significantly reduces the required code distance. This demonstrates the central trade-off of our framework: investing in cooling power allows for the use of a smaller code distance $d$ to achieve the same target error rate, which, for codes like the surface code, translates to a quadratic reduction in the number of physical qubits ($d^2$) needed for fault tolerance.}}{4}{figure.2}\protected@file@percent }
+\newlabel{fig:threshold-boundary}{{2}{4}{The TDAqEC resource trade-off, derived from the logical lifetime scaling law (Eq.~\ref {eq:scaling-law}). The plot shows the required code distance $d$ to achieve a target logical error rate of $\Gamma _L^* = 10^{-15}$ as a function of the physical error rate $\gammaphys $. Each curve corresponds to a different cooling rate $\gammacool $. The key takeaway is that for a fixed physical error rate, a stronger cooling rate significantly reduces the required code distance. This demonstrates the central trade-off of our framework: investing in cooling power allows for the use of a smaller code distance $d$ to achieve the same target error rate, which, for codes like the surface code, translates to a quadratic reduction in the number of physical qubits ($d^2$) needed for fault tolerance}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B}Constructive Example: Cooling the Surface Code}{4}{section*.16}\protected@file@percent }
+\citation{Itano1990}
+\citation{Wiseman2009}
+\citation{ZengPRL2023}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}The Algebraic Mechanism of Correction without Measurement.}{5}{section*.17}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces A concrete mechanism for realizing the CKL conditions. This is a schematic illustration, not a circuit diagram, showing dissipative stabilizer pumping for a surface code plaquette. (Left) A satisfied plaquette is in the code space and is a dark state of the cooling dynamics. (Right) A physical error on one of the data qubits (e.g., the top one) violates the stabilizer, shifting the system into an error state. This activates a conditional dissipative process (red arrow) that restores the stabilizer to its $+1$ eigenstate, thus correcting the error without measurement. This provides a blueprint for a measurement-free correction cycle.}}{5}{figure.3}\protected@file@percent }
+\newlabel{fig:stabilizer-pumping}{{3}{5}{A concrete mechanism for realizing the CKL conditions. This is a schematic illustration, not a circuit diagram, showing dissipative stabilizer pumping for a surface code plaquette. (Left) A satisfied plaquette is in the code space and is a dark state of the cooling dynamics. (Right) A physical error on one of the data qubits (e.g., the top one) violates the stabilizer, shifting the system into an error state. This activates a conditional dissipative process (red arrow) that restores the stabilizer to its $+1$ eigenstate, thus correcting the error without measurement. This provides a blueprint for a measurement-free correction cycle}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C}Hardware Implementation with RL-driven Policies}{5}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Latency and Hardware Co-design.}{5}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Mathematical Framework for RL Policies.}{5}{section*.20}\protected@file@percent }
+\citation{Ghosh2013}
+\citation{Fowler2012}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Latency taxonomy for RL-driven cooling and corresponding hardware optimization levers. Reducing any component of the total feedback latency, $T_\mathrm  {fb}$, lowers the required cooling strength.}}{6}{table.1}\protected@file@percent }
+\newlabel{tab:latency-taxonomy}{{I}{6}{Latency taxonomy for RL-driven cooling and corresponding hardware optimization levers. Reducing any component of the total feedback latency, $T_\mathrm {fb}$, lowers the required cooling strength}{table.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {c}RL Environment Specification.}{6}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {D}Handling Correlated and Non-Pauli Errors}{6}{section*.22}\protected@file@percent }
+\newlabel{sec:correlated-constructive}{{III\,D}{6}{}{section*.22}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Connection to Theorem 4 and the Cooling-Gain Matrix.}{6}{section*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Handling Non-Pauli Errors and Leakage.}{6}{section*.24}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {E}Quantitative Resource-Saving Example}{6}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Digital QEC Baseline.}{6}{section*.26}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}TDAQEC Requirements.}{6}{section*.27}\protected@file@percent }
+\citation{Geerlings2013}
+\citation{Koch2007}
+\citation{Blais2004,Wallraff2004}
+\citation{Poyatos1996,Reiter2012}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Required code distance $d$ to achieve $\Gamma _L^* = 10^{-15}$ given $\gamma _{\mathrm  {phys}}= 10^{-3}$ for various cooling rates.}}{7}{table.2}\protected@file@percent }
+\newlabel{tab:cooling-tradeoff}{{II}{7}{Required code distance $d$ to achieve $\Gamma _L^* = 10^{-15}$ given $\gammaphys = 10^{-3}$ for various cooling rates}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F}Extension to Stochastic and Adaptive Policies}{7}{section*.28}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Stability under a stochastic (e.g., RL-driven) cooling policy. The plot shows 200 Monte Carlo simulations of the cumulative net entropy change, $\DOTSB \sum@ \slimits@ _{i=1}^n X_i$. Despite the random policy, the median trajectory (solid blue line) shows a clear negative drift, indicating that entropy is removed on average. The high-probability bound from Freedman's inequality (Theorem 8, red line) contains the vast majority of trajectories, proving that large, unfavorable deviations are exponentially rare. This confirms the robustness of the framework beyond deterministic cooling.}}{7}{figure.4}\protected@file@percent }
+\newlabel{fig:rl-bound}{{4}{7}{Stability under a stochastic (e.g., RL-driven) cooling policy. The plot shows 200 Monte Carlo simulations of the cumulative net entropy change, $\sum _{i=1}^n X_i$. Despite the random policy, the median trajectory (solid blue line) shows a clear negative drift, indicating that entropy is removed on average. The high-probability bound from Freedman's inequality (Theorem 8, red line) contains the vast majority of trajectories, proving that large, unfavorable deviations are exponentially rare. This confirms the robustness of the framework beyond deterministic cooling}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {G}Platform-Specific Realizations}{7}{section*.29}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Superconducting Circuits.}{7}{section*.30}\protected@file@percent }
+\citation{Barreiro2011}
+\citation{StroboscopicControlPRX}
+\citation{LidarDFSReview}
+\citation{FloquetRL}
+\citation{Magesan2011}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Trapped Ions.}{8}{section*.31}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {H}Fault Tolerance During Gate Operations}{8}{section*.32}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Lemma (DFS-Preserving Gates under Cooling).}{8}{section*.33}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {I}Experimental Verification Protocols}{8}{section*.34}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Main Experimental Challenges.}{8}{section*.35}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Recommended Platform for First Demonstration.}{9}{section*.36}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Discussion and Outlook}{9}{section*.37}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}A Unified Design Framework.}{9}{section*.38}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Engineering Implications and New Trade-Offs.}{9}{section*.39}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A}The TDAqEC $\oplus $ QEC Hybrid Architecture}{9}{section*.40}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Operational Protocol.}{9}{section*.41}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Quantitative Synergy.}{9}{section*.42}\protected@file@percent }
+\citation{Poyatos1996}
+\citation{Reiter2012,Barreiro2011}
+\citation{Wiseman2009}
+\citation{PazSilva2012}
+\citation{ShtankoBounds,AutoQEC_PRXQ,PazSilva2012}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {c}Relation to Other Methods.}{10}{section*.43}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {B}Limitations and Practical Considerations}{10}{section*.44}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces TDAqEC reduces qubit quantity; QOC improves qubit quality. This conceptual plot shows that for a given physical error rate (x-axis), standard QEC (dashed curve) requires a certain code distance (y-axis) to maintain a target logical error rate, $\Gamma _L^*=10^{-15}$ per $\mu $s. QOC/QESS techniques improve gate fidelity, shifting the curve rightward (blue curve). TDAqEC, by contrast, uses strong cooling to suppress the error rate itself, shifting the curve downward (red curve). The hybrid `TDAqEC $\oplus $ QEC' approach, which also incorporates QOC, would represent a shift both rightward and downward, offering the most resource-efficient path to fault tolerance. Note that we considered futuristic error suppression rate for QOC/QES, the current achievable rate is way below this estimate.}}{10}{figure.5}\protected@file@percent }
+\newlabel{fig:qoc_vs_TDAqEC}{{5}{10}{TDAqEC reduces qubit quantity; QOC improves qubit quality. This conceptual plot shows that for a given physical error rate (x-axis), standard QEC (dashed curve) requires a certain code distance (y-axis) to maintain a target logical error rate, $\Gamma _L^*=10^{-15}$ per $\mu $s. QOC/QESS techniques improve gate fidelity, shifting the curve rightward (blue curve). TDAqEC, by contrast, uses strong cooling to suppress the error rate itself, shifting the curve downward (red curve). The hybrid `TDAqEC $\oplus $ QEC' approach, which also incorporates QOC, would represent a shift both rightward and downward, offering the most resource-efficient path to fault tolerance. Note that we considered futuristic error suppression rate for QOC/QES, the current achievable rate is way below this estimate}{figure.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C}Future Directions}{10}{section*.45}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Limitations as Motivation for the Hybrid Model.}{10}{section*.46}\protected@file@percent }
+\bibcite{NielsenChuang}{{1}{}{{}}{{}}}
+\bibcite{LidarBrun}{{2}{}{{}}{{}}}
+\bibcite{Kitaev2003}{{3}{}{{}}{{}}}
+\bibcite{Fowler2012}{{4}{}{{}}{{}}}
+\bibcite{ZengPRL2023}{{5}{}{{}}{{}}}
+\bibcite{Ghosh2013}{{6}{}{{}}{{}}}
+\bibcite{Koch2007}{{7}{}{{}}{{}}}
+\bibcite{Blais2004}{{8}{}{{}}{{}}}
+\bibcite{Wallraff2004}{{9}{}{{}}{{}}}
+\bibcite{Poyatos1996}{{10}{}{{}}{{}}}
+\bibcite{Reiter2012}{{11}{}{{}}{{}}}
+\bibcite{Barreiro2011}{{12}{}{{}}{{}}}
+\bibcite{StroboscopicControlPRX}{{13}{}{{}}{{}}}
+\bibcite{LidarDFSReview}{{14}{}{{}}{{}}}
+\bibcite{FloquetRL}{{15}{}{{}}{{}}}
+\bibcite{Magesan2011}{{16}{}{{}}{{}}}
+\bibcite{Diehl2008}{{17}{}{{}}{{}}}
+\bibcite{ShtankoBounds}{{18}{}{{}}{{}}}
+\bibcite{AutoQEC_PRXQ}{{19}{}{{}}{{}}}
+\bibcite{BreuerBook}{{20}{}{{}}{{}}}
+\bibcite{Kessler2012}{{21}{}{{}}{{}}}
+\bibcite{Macieszczak2016}{{22}{}{{}}{{}}}
+\bibcite{Knill1997}{{23}{}{{}}{{}}}
+\bibcite{Wiseman2009}{{24}{}{{}}{{}}}
+\bibcite{PazSilva2012}{{25}{}{{}}{{}}}
+\bibcite{Itano1990}{{26}{}{{}}{{}}}
+\bibcite{Geerlings2013}{{27}{}{{}}{{}}}
+\bibdata{research_TDAQEC1Notes}
+\bibcite{Note1}{{28}{}{{Note1}}{{}}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {}Conclusion.}{11}{section*.47}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {}References}{11}{section*.48}\protected@file@percent }
+\newlabel{LastBibItem}{{28}{11}{}{section*.48}{}}
+\@writefile{toc}{\appendix }
+\@writefile{toc}{\contentsline {section}{\numberline {A}Proof of the Fundamental Cooling Inequality (Theorem 1)}{11}{section*.49}\protected@file@percent }
+\newlabel{app:proof-thm1}{{A}{11}{}{section*.49}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Proof of the CKL Conditions (Theorem 5)}{12}{section*.50}\protected@file@percent }
+\newlabel{app:proof-thm5}{{B}{12}{}{section*.50}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1}Proof of Symmetry (5a)}{12}{section*.51}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2}Proof of Balance (5b): Gapped Return}{13}{section*.52}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3}Lemma 1 (Drift--Gap Equivalence)}{13}{section*.53}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {C}Proof of the Latency-Aware Threshold (Theorem 2)}{13}{section*.54}\protected@file@percent }
+\newlabel{app:proof-thm2}{{C}{13}{}{section*.54}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Discrete-time.}{13}{section*.55}\protected@file@percent }
+\citation{BreuerBook}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Continuous-time.}{14}{section*.56}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {D}Proof of the Thermodynamic Energy Bound (Theorem 3)}{14}{section*.57}\protected@file@percent }
+\newlabel{app:proof-thm3}{{D}{14}{}{section*.57}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Spohn Inequality under Quantum Detailed Balance.}{14}{section*.58}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Entropy-Heat Balance.}{14}{section*.59}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {c}Coarse-Graining and Data Processing.}{15}{section*.60}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {d}Averaging and Implementation Inefficiency.}{15}{section*.61}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {E}Proof of the Cooling-Gain Condition (Theorem 4)}{15}{section*.62}\protected@file@percent }
+\newlabel{app:proof-thm4}{{E}{15}{}{section*.62}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Cooling-Gain Matrix.}{15}{section*.63}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Perron-Frobenius Witness.}{15}{section*.64}\protected@file@percent }
+\citation{Reiter2012,BreuerBook,Kessler2012,Macieszczak2016}
+\@writefile{toc}{\contentsline {section}{\numberline {F}Proof of Expected Boundedness (Theorem 7)}{16}{section*.65}\protected@file@percent }
+\newlabel{app:proof-thm7}{{F}{16}{}{section*.65}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Supermartingale Construction.}{16}{section*.66}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Tower property and induction.}{16}{section*.67}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {G}Proof of the Logical Lifetime Scaling Law (CKL Condition 5c)}{16}{section*.68}\protected@file@percent }
+\newlabel{app:proof-thm6}{{G}{16}{}{section*.68}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Setup and Projectors.}{16}{section*.69}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Effective dynamics.}{16}{section*.70}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {c}Spectral Gap and Drazin Inverse.}{17}{section*.71}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {d}Distance-$d$ Selection Rule.}{17}{section*.72}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {e}Effective Logical Transition Amplitude.}{17}{section*.73}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {f}Logical Error Rate from Amplitude.}{17}{section*.74}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {g}The Scaling Law.}{17}{section*.75}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {h}Auxiliary Lemma A (Selection rule for code distance $d$).}{18}{section*.76}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {i}Auxiliary Lemma B (Series construction).}{18}{section*.77}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {H}Model-Dependence of the Logical Lifetime Scaling Law}{18}{section*.78}\protected@file@percent }
+\newlabel{app:model-dependence}{{H}{18}{}{section*.78}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1}Coherent Errors (e.g., Weak Unitary Rotation)}{18}{section*.79}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Physics.}{18}{section*.80}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Derivation.}{18}{section*.81}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {c}Result.}{18}{section*.82}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2}Conclusion and Implications}{18}{section*.83}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {I}Proof of High-Probability Bound (Theorem 8)}{18}{section*.84}\protected@file@percent }
+\newlabel{app:proof-thm8}{{I}{18}{}{section*.84}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Martingale Difference Decomposition.}{18}{section*.85}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {J}General Framework for $\mathcal  {L}_{\text  {cool}}$ on Surface Codes of Arbitrary Distance d}{19}{section*.86}\protected@file@percent }
+\newlabel{app:lcool-surface-code}{{J}{19}{}{section*.86}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Generalized Jump Operator Structure.}{19}{section*.87}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {K}Framework for Correlated Error Correction (CE-TDAqEC)}{19}{section*.88}\protected@file@percent }
+\newlabel{app:correlated-errors}{{K}{19}{}{section*.88}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}General Construction.}{19}{section*.89}\protected@file@percent }
+\citation{Ghosh2013}
+\bibstyle{apsrev4-2}
+\citation{REVTEX42Control}
+\citation{apsrev42Control}
+\providecommand\NAT@force@numbers{}\NAT@force@numbers
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Example: Two-Qubit Correlated Error.}{20}{section*.90}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {L}Framework for Non-Pauli Error Correction via Leakage-Reducing Operators}{20}{section*.91}\protected@file@percent }
+\newlabel{app:non-pauli-errors}{{L}{20}{}{section*.91}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Modeling Amplitude Damping.}{20}{section*.92}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Leakage-Reducing Operators (LROs).}{20}{section*.93}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {c}Extending the CKL Framework: The Confinement Condition.}{20}{section*.94}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {}Proof of confinement Lemma}{20}{section*.95}\protected@file@percent }
+\newlabel{LastPage}{{}{20}{}{}{}}
+\gdef \@abspage@last{20}

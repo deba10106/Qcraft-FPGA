@@ -1,0 +1,49 @@
+\section{Model-Dependence of the Logical Lifetime Scaling Law}
+\label{app:model-dependence}
+
+The exponent of the physical error rate, $\gammaphys$, in the scaling law depends on the nature of the underlying physical error model. The derivation in Appendix~\ref{app:proof-thm6} assumes an incoherent error model. Here, we compare this to a coherent error model to demonstrate the differences.
+
+%\subsection{Model 1: Incoherent Pauli Errors (e.g., Depolarizing Channel)}
+
+%This is the standard model assumed in the main text. 
+
+%\paragraph{Physics.} The error process is described by a sum of dissipative jump operators, $L_{\mathrm{phys},j}$, corresponding to stochastic Pauli errors. For a depolarizing channel with rate $\gammaphys$, the amplitude of the jump operators scales as $\|L_{\mathrm{phys},j}\| \propto \sqrt{\gammaphys}$.
+
+%\paragraph{Derivation.} As shown in Appendix~\ref{app:proof-thm6}, a logical error requires a sequence of $d$ physical error operators. The amplitude of this $d$-th order process, $A_{\mathrm{logical}}$, therefore scales as:
+%\begin{equation}
+%|A_{\mathrm{logical}}| \propto (\sqrt{\gammaphys})^d = \gammaphys^{d/2}.
+%\end{equation}
+%The logical error rate, $\Gamma_L$, is proportional to the square of this amplitude:
+%\begin{equation}
+%\Gamma_L \propto |A_{\mathrm{logical}}|^2 \propto (\gammaphys^{d/2})^2 = \gammaphys^d.
+%\end{equation}
+
+%\paragraph{Result.} For incoherent error models, the scaling law is:
+%\begin{equation}
+%\Gamma_L \propto \frac{\gammaphys^{d}}{\gammacool^{2(d-1)}}.
+%\end{equation}
+
+\subsection{Coherent Errors (e.g., Weak Unitary Rotation)}
+
+\paragraph{Physics.} The error process is described by a weak, coherent Hamiltonian, $H_{\mathrm{err}}$, with strength $\varepsilon$. The generator is purely Hamiltonian: $\cL_{\mathrm{phys}}(\rho) = -i[\varepsilon H_{\mathrm{err}}, \rho]$. We identify the characteristic physical error `rate' with the strength of this coherent perturbation, $\gammaphys \sim \varepsilon$.
+
+\paragraph{Derivation.} In the perturbative expansion for the effective logical operator, each application of $\cL_{\mathrm{phys}}$ contributes a factor of $\varepsilon$. The $d$-th order amplitude, $A_{\mathrm{logical}}$, therefore involves $d$ applications of $\cL_{\mathrm{phys}}$ and scales as: $|A_{\mathrm{logical}}| \propto \varepsilon^d = \gammaphys^d$.
+%\begin{equation}
+%|A_{\mathrm{logical}}| \propto \varepsilon^d = \gammaphys^d.
+%\end{equation}
+%Again, the logical error rate $\Gamma_L$ is proportional to the square of this amplitude:
+%\begin{equation}
+%\Gamma_L \propto |A_{\mathrm{logical}}|^2 \propto (\gammaphys^d)^2 = \gammaphys^{2d}.
+%\end{equation}
+
+\paragraph{Result.} Again, the logical error rate $\Gamma_L$ is proportional to the square of this amplitude. For coherent error models, the scaling law is:
+\begin{equation}
+\Gamma_L \propto |A_{\mathrm{logical}}|^2 \propto (\gammaphys^d)^2\Big/\gammacool^{2(d-1)} = \gammaphys^{2d}\Big/\gammacool^{2(d-1)}
+%\Gamma_L \propto \frac{\gammaphys^{2d}}{\gammacool^{2(d-1)}}.
+\end{equation}
+
+\subsection{Conclusion and Implications}
+
+The scaling with respect to the physical error rate is significantly worse for coherent errors (exponent $2d$) than for incoherent errors (exponent $d$). This means that TDAqEC is inherently less effective at suppressing coherent noise.
+
+This finding reinforces the synergy between TDAqEC and Quantum Optimal Control (QOC). QOC is exceptionally good at identifying and canceling small, coherent unitary errors by refining control pulses. A complete fault-tolerance strategy would therefore use QOC to eliminate coherent errors (improving the effective $\gammaphys$), while TDAqEC provides broad, passive protection against the remaining stochastic, incoherent errors. This division of labor makes the overall hybrid system far more robust.

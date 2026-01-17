@@ -1,0 +1,18 @@
+\section{General Framework for $\cL_{\text{cool}}$ on Surface Codes of Arbitrary Distance d}
+\label{app:lcool-surface-code}
+
+The construction of the cooling operators for the surface code can be generalized to any code distance $d$, demonstrating the scalability of the TDAqEC framework. The goal is to define a set of jump operators that correct any single Pauli error while satisfying the CKL Symmetry condition.
+
+\paragraph{Generalized Jump Operator Structure.} The total cooling Liouvillian is a sum of dissipators for X-type and Z-type errors, $\cL_{\text{cool}} = \sum_{j} \mathcal{D}[L_{j}^{X}] + \sum_{k} \mathcal{D}[L_{k}^{Z}]$. The individual jump operators are constructed from three key components:
+\begin{itemize}
+    \item A cooling rate, $\gamma_{\text{cool}}$, set by the external drive power.
+    \item A recovery operator, $R$, which is the local Pauli operator that corrects the error.
+    \item A syndrome projector, $P^{(-)}$, that ensures the operator is active only on the error manifold.
+\end{itemize}
+
+For any distance $d$, the jump operators targeting a Z-type stabilizer $S_j^Z$ (to correct an X-error) and an X-type stabilizer $S_k^X$ (to correct a Z-error) are given by:
+\begin{align}
+    L_{j}^{X} &= \sqrt{\gamma_{\text{cool}}^{X}} \cdot X_{q} \cdot \frac{1}{2}(I - S_{j}^{Z}) \\
+    L_{k}^{Z} &= \sqrt{\gamma_{\text{cool}}^{Z}} \cdot Z_{r} \cdot \frac{1}{2}(I - S_{k}^{X})
+\end{align}
+where $X_q$ and $Z_r$ are Pauli operators acting on data qubits that are part of the respective stabilizer boundaries. This construction guarantees that the CKL Symmetry condition is met for any distance, as the projectors ensure the operators annihilate any state within the code space. The significance of this result is that the TDAqEC protection scheme is not limited to small, toy models but is a scalable solution applicable to arbitrarily large, fault-tolerant quantum computers.

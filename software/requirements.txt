@@ -1,0 +1,17 @@
+# TDAqEC Software Dependencies
+
+# Core
+numpy>=1.21.0
+scipy>=1.7.0
+matplotlib>=3.4.0
+
+# IBM Quantum (optional - for cloud experiments)
+qiskit>=1.0.0
+qiskit-ibm-runtime>=0.20.0
+
+# Simulation
+qutip>=4.7.0  # Optional: advanced quantum simulation
+
+# Development
+pytest>=7.0.0
+black>=22.0.0

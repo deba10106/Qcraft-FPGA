@@ -1,0 +1,36 @@
+\section{Proof of the Latency-Aware Threshold (Theorem 2)}
+\label{app:proof-thm2}
+
+\paragraph{Discrete-time.} We first derive the threshold condition in a discrete-time model. We assume a single-actuation latency model, where a cooling operation is triggered only once at the end of a latency window of $k_\ell$ steps. Over the indices $n,\ldots,n+k_\ell-1$,
+\begin{align}
+S_L[n+k_\ell]-S_L[n] 
+     = \sum_{j=0}^{k_\ell-1} \Big(\dSL[,\mathrm{err}][n+j] - \dSL[,\mathrm{cool}][n+j]\Big).
+\end{align}
+If cooling is triggered once at the end of the window, then $\dSL[,\mathrm{cool}][n+j]=0$ for $j<k_\ell-1$ and
+\begin{align}
+\begin{split}
+S_L[n+k_\ell]-S_L[n] &= \sum_{j=0}^{k_\ell-1} \dSL[,\mathrm{err}][n+j]  - \dSL[,\mathrm{cool}][n+k_\ell-1].
+\end{split}
+\end{align}
+Requiring $S_L[n+k_\ell]\le S_L[n]$ for all $n$ yields
+\begin{equation}
+\dSL[,\mathrm{cool}] \;\ge\; \sup_{n}\sum_{j=0}^{k_\ell-1}\max\{\dSL[,\mathrm{err}][n+j],0\}.
+\end{equation}
+The $\max\{\cdot, 0\}$ is included to account for the worst-case scenario where the error process only ever increases the logical entropy.
+
+\paragraph{Continuous-time.} The continuous-time model provides a more general formulation. Here, we assume an impulse-at-latency model, where the cooling operation is a Dirac delta function impulse occurring at the end of a latency window $\tau_\ell$. We also assume that the logical-entropy injection rate from noise, $\lambda_{\mathrm{err}}(t)$, is an integrable function. Over a latency window from $t$ to $t+\tau_\ell$,
+\begin{equation}
+S_L(t+\tau_\ell)-S_L(t) 
+= \int_t^{t+\tau_\ell} \! \lambda_{\mathrm{err}}(s)\,ds - \Delta S_{L, \mathrm{cool}}(t+\tau_\ell).
+\end{equation}
+Demanding $S_L(t+\tau_\ell)\le S_L(t)$ for all $t$ gives
+\begin{equation}
+\int_{t}^{t+\tau_\ell} \! \lambda_{\mathrm{err}}(s)\,ds \;\le\; \Delta S_{L, \mathrm{cool}}(t+\tau_\ell),
+\end{equation}
+To see that this is the $\Delta t \to 0$ limit of the discrete inequality, let each discrete step have duration $\Delta t$, so that $t = n \Delta t$ and $\tau_\ell = k_\ell \Delta t$. The discrete entropy increment can be written as $\dSL[,\mathrm{err}][n+j] = \lambda_\mathrm{err}((n+j)\Delta t) \Delta t$. The sum then becomes a Riemann sum:
+\begin{equation}
+\begin{split}
+\sum_{j=0}^{k_\ell-1} \dSL[,\mathrm{err}][n+j] &= \sum_{j=0}^{k_\ell-1} \lambda_\mathrm{err}((n+j)\Delta t) \Delta t \xrightarrow{\Delta t \to 0} \int_{t}^{t+\tau_\ell} \lambda_\mathrm{err}(s)\,ds.
+\end{split}
+\end{equation}
+This confirms the continuous form.

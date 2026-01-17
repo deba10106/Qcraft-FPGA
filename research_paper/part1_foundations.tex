@@ -1,0 +1,94 @@
+% PART I: FOUNDATIONAL THEORY
+\section{Part I: Foundational Theory}
+
+\begin{center}
+\fbox{
+\begin{tabular}{lp{0.65\linewidth}}
+\multicolumn{2}{c}{\textbf{Notation Summary}} \\
+\hline
+Symbol & Definition \\
+\hline
+$d$ & Distance of the quantum error-correcting code. \\
+$\gammaphys$ & Characteristic physical error rate. \\
+$\gammacool$ & Characteristic autonomous cooling rate. \\
+$\SL$ & Von Neumann entropy of the logical state. \\
+$\dSL$ & Per-step change in logical entropy. \\
+$\mathcal{M}_\mathrm{err}$ & Subspace of correctable errors. \\
+$\Gamma_L$ & Logical error rate ($1/T_L$). \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+\subsection{The Physical Necessity of Cooling: Thermodynamic Bounds}
+Before introducing the algebraic conditions for fault tolerance, we first establish the necessary physical constraints that any hardware implementation of autonomous cooling must satisfy. These constraints are expressed as a set of thermodynamic inequalities governing entropy, latency, and energy.
+
+\paragraph{Modeling Assumptions.} \label{sec:main-assumptions}
+Unless otherwise specified, our analysis relies on a common set of physical modeling assumptions. We assume all Hilbert spaces are finite-dimensional and the system dynamics are Markovian, governed by a GKLS-form Lindblad master equation \cite{BreuerBook}. 
+%The error-correcting code is a stabilizer code with projector $\Pi_\cC$. 
+The cooling operators are assumed to satisfy the CKL symmetry conditions (engineered to be QND with respect to the code space), and the physical noise is local. When invoking thermodynamic bounds, we assume the cooling process satisfies quantum detailed balance with respect to a thermal reservoir. The proofs in the appendices rely on these assumptions.
+
+\paragraph{Logical Entropy and Cooling.} We consider a physical system with Hilbert space $\cH_\mathrm{phys}$ containing a $|\cH_L|$-dimensional logical subspace $\cH_L$ defined by the projector $\Pi_L$. For a given physical state $\rho$, the logical state is the normalized projection $\widetilde{\rho}_L = \Pi_L (\rho)$. The disorder within this logical subspace is quantified by the von Neumann entropy $\SL(\rho) = -\Tr(\widetilde{\rho}_L \log \widetilde{\rho}_L)$.
+
+Errors, modeled by a CPTP map $\cE_\mathrm{err}$, inject entropy into the logical subspace, while a cooling map $\cE_\mathrm{cool}$ is engineered to remove it. In a discrete-time model with step $\Delta t$, the state evolves as $\rho_{n+1} = \cE_\mathrm{cool}\circ \cE_\mathrm{err}(\rho_n)$. We define the per-step entropy increments due to error and cooling as $\dSL[,\mathrm{err}][n]$ and $\dSL[,\mathrm{cool}][n]$, respectively.
+
+\medskip\noindent
+\textbf{Theorem 1 (Fundamental Cooling Inequality).} In a discrete-time evolution governed by completely positive trace-preserving (CPTP) maps, for the logical entropy $\SL$ of a state $\rho_n$ to be non-increasing, the entropy removed by the cooling map $\cE_\mathrm{cool}$ must, at every step, be at least as great as the entropy injected by the error map $\cE_\mathrm{err}$:
+\begin{equation}
+\label{eq:basic-threshold}
+\dSL[,\mathrm{cool}][n] \ge \dSL[,\mathrm{err}][n].
+\end{equation}
+This inequality provides a minimal, model-agnostic condition for stability (see Appendix~\ref{app:proof-thm1} for a proof). In practice, it must be satisfied even in the presence of control latency and finite energy budgets.
+
+\emph{Remark.} The definition of $S_L$ involves normalization by $\Tr(\Pi_L(\rho))$ (absorbed within the super-operator $\Pi_L$) and may be undefined if this weight vanishes. For continuous-time drift analyses and global stability we often prefer the linear Lyapunov $V(\rho)=\Tr(\Pi_{\rm err}(\rho))$, which avoids normalization subtleties and yields clean differential inequalities (see the ``latency corollary" and the ``balance" proof).
+
+\paragraph{Latency and Energy Constraints.} Real-world controllers exhibit a latency, $T_\mathrm{fb}$, between error occurrence and corrective action. Over this window, entropy can accumulate. This leads to a more stringent, latency-aware condition where the cooling applied in a single action must overcome the total entropy injected during the latency window. Furthermore, we know from Landauer’s principle that any physical cooling process consumes power. The efficiency of this process, $\eta$ (in nats per Joule), is limited by the temperature of the thermal reservoir, $\eta \le 1/k_B T_\mathrm{res}$, where $T_\mathrm{res}$ is reservoir temperature. With an available power budget $P$, the average rate of entropy removal is bounded. These physical realities lead to two additional critical theorems, with the latency-aware requirement illustrated in Fig.~\ref{fig:latency-threshold}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{figures/latency_threshold.png}
+  \caption{The thermodynamic cost of control latency (Theorem 2). This plot shows the required cooling strength ($\Delta S_\mathrm{cool}$) needed to compensate for entropy accumulated during a control latency window of length $k_\ell$. The linear relationship demonstrates a direct trade-off: longer latencies demand proportionally stronger cooling actions to maintain stability. This establishes a fundamental thermodynamic constraint on the hardware speed required for any autonomous correction scheme.}
+  \label{fig:latency-threshold}
+\end{figure}
+
+\FloatBarrier
+\medskip\noindent
+\textbf{Theorem 2 (Latency-Aware Threshold).} In a discrete-time model with a single cooling actuation of strength $\dSL[,\mathrm{cool}]$ at the end of a latency window of $k_\ell$ steps, for the logical entropy $\SL$ to remain bounded, the cooling must exceed the maximum possible entropy accumulation during that window:
+\begin{equation}
+\dSL[,\mathrm{cool}] \ge \sup_{n} \sum_{j=0}^{k_\ell-1} \max\{\dSL[,\mathrm{err}][n+j], 0\}.
+\end{equation}
+(See Appendix~\ref{app:proof-thm2} for a proof).
+
+\medskip\noindent
+\textbf{Theorem 3 (Thermodynamic Energy Bound).} For a cooling process defined by Liouvillian $\cL_{\mathrm{cool}}$ that satisfies quantum detailed balance with respect to a thermal reference state at reservoir temperature $T_{\mathrm{res}}$, let $P$ denote the mean heat current (power) into the reservoir and let $\bar{\lambda}$ be the average logical-entropy injection rate from noise. Then, assuming a Markovian noise environment, the second law of thermodynamics (Spohn's inequality) implies a Landauer-type bound:
+\begin{equation}
+P \;\ge\; k_B T_{\mathrm{res}}\,\bar{\lambda}.
+\end{equation}
+More generally, including implementation inefficiency $0<\eta_{\mathrm{impl}}\le 1$, we have $P\,\eta_{\mathrm{impl}} \ge k_B T_{\mathrm{res}}\,\bar{\lambda}$. 
+
+See Appendix~\ref{app:proof-thm3} for a proof. These bounds are model-agnostic. Our analysis assumes a Markovian noise environment; strongly non-Markovian effects would require an extended treatment.
+
+\emph{Note.} When $\bar{\lambda}$ is interpreted as a \emph{logical} entropy-removal rate (coarse-grained on the QEC code), the inequality is conservative: physical entropy erasure in the bath lower-bounds logical irreversibility under a consistent coarse-graining.
+
+\paragraph{Thermodynamic Cost and Power Scaling.} Theorem 3 establishes that cooling power must overcome noise-injected entropy. The cooling process itself has a fundamental thermodynamic cost. According to Landauer's principle, erasing one bit of information requires a minimum energy ($Q_{\rm min}$) of $k_B T_{\mathrm{res}} \ln 2$. The total power consumption, $P_{\mathrm{cool}}$, is the product of this heat per correction and the rate of corrections. For a surface code of distance $d$, this rate is proportional to the number of stabilizers ($\mathcal{O}(d^2)$) and the physical error rate, $\gammaphys$. The total power consumption for the entire code therefore scales as:
+\begin{equation}
+P_{\mathrm{cool}} \propto \gammaphys d^2 T_{\mathrm{res}}.
+\end{equation}
+This reveals a critical insight: while TDAqEC allows for a smaller code distance $d$ (a quadratic saving in qubit count), the power cost still scales quadratically with the chosen $d$. This highlights that TDAqEC trades qubit resources for power resources.
+
+\paragraph{A Refined Numerical Example.} Let's revisit the numerical example with this improved model. Consider a distance $d=5$ surface code ($N=50$ qubits, $\approx 48$ stabilizers) operating at $T_{\mathrm{res}} = 10\,$mK with a physical error rate of $\gammaphys = 1000\,$s$^{-1}$ per qubit. The total error rate across the chip is roughly $50 \times 1000 = 5 \times 10^4$ errors/sec. The minimum heat per correction is $Q_{\mathrm{min}} \approx 1.38 \times 10^{-25}\,\mathrm{J}$. The total continuous heat load would be:
+\begin{equation}
+\begin{split}
+P_{\mathrm{cool}} &\approx (1.38 \times 10^{-25}\,\mathrm{J/error}) \times (5 \times 10^4 \,\mathrm{errors/s}) \\
+&\approx 6.9 \times 10^{-21}\,\mathrm{W}.
+\end{split}
+\end{equation}
+While minuscule, this constant heat load reinforces the trade-off between algorithmic complexity (digital QEC) and energy consumption (TDAqEC).
+
+\paragraph{Generalization of Theorem 1 to correlated scenario.} Theorem 1 can be generalized for multi-sector logical spaces and in the presence of more complex error profiles. 
+
+\textbf{Theorem 4 (Cooling-Gain Condition for Correlated Errors).} For a system partitioned into $m$ sectors with correlated errors, described by a vector of logical entropies $\vec{S}_L$ and component-wise error increments $\vec{\Delta S}_\mathrm{err}$, if there exists a non-negative \emph{cooling gain} matrix $K$ such that the cooling action satisfies $\vec{\Delta S}_\mathrm{cool} \succeq K\,\vec{\Delta S}_\mathrm{err}$ (component-wise), and a non-negative weight vector $w$ can be found such that $w^\top K \succeq w^\top$, then the weighted total entropy $V = w^\top \vec{S}_L$ is a non-increasing quantity, ensuring stability against the correlated noise. 
+
+For constructive designs of $K$ in concrete noise models, see Sec.~\ref{sec:correlated-constructive} and the extension to 2D surface codes therein.
+
+

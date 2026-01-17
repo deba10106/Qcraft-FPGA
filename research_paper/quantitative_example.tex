@@ -1,0 +1,37 @@
+\subsection{Quantitative Resource-Saving Example}
+
+To illustrate the practical impact of the scaling law, we compare the resource requirements for TDAQEC against standard digital QEC for a target logical error rate of $\Gamma_L^* = 10^{-15}$ and a physical error rate of $\gammaphys = 10^{-3}$.
+
+\paragraph{Digital QEC Baseline.} In a standard digital scheme, the logical error rate for the surface code scales approximately as $\Gamma_L \propto (\gammaphys)^{(d+1)/2}$ \cite{Fowler2012}. To achieve the target, one must solve $10^{-15} \approx (10^{-3})^{(d+1)/2}$, which implies $(d+1)/2 = 5$. This requires a distance $d=9$ code, with a resource cost of $2d^2-1 = 2(81)-1 = 161$ physical qubits.
+
+\paragraph{TDAQEC Requirements.} With TDAQEC, we use the corrected scaling law, $\Gamma_L \propto \gammaphys^d / \gammacool^{2(d-1)}$. Let's first consider a cooling rate of $\gammacool = 10^{-2}$ (10x faster than $\gammaphys$). The scaling becomes:
+\begin{align*}
+\Gamma_L &\propto \frac{(10^{-3})^d}{(10^{-2})^{2(d-1)}} = \frac{10^{-3d}}{10^{-4d+4}} = 10^{d-4}.
+\end{align*}
+To achieve $\Gamma_L \approx 10^{-15}$, we need $d-4 \approx -15$, which gives $d= -11$. This is unphysical, as it would require a negative code distance, and thus shows that a 10x cooling rate is insufficient.
+
+Let's find the break-even cooling rate where TDAQEC can also achieve the target with a $d=9$ code. We set $d=9$ and solve for $\gammacool$:
+\begin{align*}
+\frac{(10^{-3})^9}{\gammacool^{2(9-1)}} &= \frac{10^{-27}}{\gammacool^{16}}\approx 10^{-15}\\
+\implies \gammacool^{16} &\approx 10^{-12} \\
+\implies \gammacool &\approx 10^{-12/16} = 10^{-0.75} \approx 0.178.
+\end{align*}
+This rigorous analysis reveals a crucial insight: to match the performance of a standard $d=9$ digital code, the autonomous cooling rate must be nearly 180 times faster than the physical error rate ($\gammacool \approx 0.178$). While demanding, cooling rates of this magnitude are within reach of engineered dissipation in circuit QED platforms, where parametric drives can achieve rates exceeding MHz, as demonstrated in experiments on fast qubit reset \cite{Geerlings2013}. The continuous power cost, as analyzed in the thermodynamic bound (Theorem 3), scales as $P_{\mathrm{cool}} \propto \gamma_{\mathrm{phys}} d^2 T_{\mathrm{res}}$, which for our example yields a minuscule but continuous load of $\approx 7 \times 10^{-21}$ W. Table~\ref{tab:cooling-tradeoff} summarizes the required code distance for different cooling rates, illustrating this trade-off. If a cooling rate of $\approx$316x the physical error rate were achievable, the required code distance would drop to $d=7$, offering a substantial resource saving.
+
+\begin{table}[htbp]
+  \caption{Required code distance $d$ to achieve $\Gamma_L^* = 10^{-15}$ given $\gammaphys = 10^{-3}$ for various cooling rates.}
+  \begin{small}
+\begin{tabular}{ccc}
+    \hline
+    Cooling Rate ($\gammacool$) & Multiple of $\gammaphys$ & Required Distance ($d$) \\
+    \hline
+    $0.01$ & 10x & (unstable) \\
+    $0.1$ & 100x & 13 \\
+    $0.178$ & $\approx$180x & 9 (break-even) \\
+    $0.316$ & $\approx$316x & 7 \\
+    %$1$ & 1000x & 5 \\
+    \hline
+  \end{tabular}
+\end{small}
+  \label{tab:cooling-tradeoff}
+\end{table}

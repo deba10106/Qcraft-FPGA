@@ -1,0 +1,23 @@
+\subsection{Extension to Stochastic and Adaptive Policies}
+While the CKL conditions are deterministic, the framework can be extended to stochastic or adaptive (e.g., Reinforcement Learning) policies where the cooling rate itself is a random variable dependent on the system's state and the agent's policy. In such cases, the hard condition $\gammacool > \gammaphys$ is replaced by conditions on the expected drift and the variance of the cooling process. We define the net single-step change in logical entropy as $X_n := \dSL[,\mathrm{err}][n] - \dSL[,\mathrm{cool}][n]$. A stable policy must ensure this quantity is, on average, negative. Figure~\ref{fig:rl-bound} illustrates the resulting dynamics.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/rl_bound.png}
+  \caption{Stability under a stochastic (e.g., RL-driven) cooling policy. The plot shows 200 Monte Carlo simulations of the cumulative net entropy change, $\sum_{i=1}^n X_i$. Despite the random policy, the median trajectory (solid blue line) shows a clear negative drift, indicating that entropy is removed on average. The high-probability bound from Freedman's inequality (Theorem 8, red line) contains the vast majority of trajectories, proving that large, unfavorable deviations are exponentially rare. This confirms the robustness of the framework beyond deterministic cooling.}
+  \label{fig:rl-bound}
+\end{figure}
+
+\medskip\noindent
+\textbf{Theorem 7 (Expected Boundedness).} Let the cooling policy at step $n$ be $\pi_n$, and suppose the net increments $X_n=\dSL[,\mathrm{err}][n]-\dSL[,\mathrm{cool}][n]$ are integrable (e.g., uniformly bounded). If the policy ensures a negative expected drift, $\E_{\pi_n}[X_n\mid\mathcal{F}_n] \le -m_\mathrm{eff} < 0$, then $\E[\SL(t)] \le \SL(0)$ for all $t$. (See Appendix~\ref{app:proof-thm7} for proof.)
+
+\medskip\noindent
+\textbf{Theorem 8 (High-Probability Bound).} Suppose $\{Y_k\}$ is the martingale difference part of the net increments with $|Y_k|\le b$ and predictable quadratic variation $V_T=\sum_{k\le T}\E[Y_k^2\mid\mathcal{F}_{k-1}]\le v$. If the expected drift condition from Theorem 7 holds, then Freedman's inequality implies for any $\delta>0$,
+\begin{equation}
+\mathbb{P}\Big(\sup_{t\le T} M_t \ge \delta\Big) \;\le\; \exp\!\left( -\frac{\delta^2}{2\,(v + b\,\delta/3)} \right),
+\end{equation}
+so large unfavorable deviations are exponentially rare. (See Appendix~\ref{app:proof-thm8}.)
+
+\emph{Note.} Physically, $b$ can be chosen from per-step bounds on entropy injection and removal (max error burst and maximal cooling impulse), and $v$ from the variance of these increments under the policy and hardware noise.
+
+\FloatBarrier

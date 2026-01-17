@@ -1,0 +1,36 @@
+\subsection{Hardware Implementation with RL-driven Policies}
+
+The framework presented can be powerfully combined with Reinforcement Learning (RL) to discover optimal, state-dependent cooling policies that can be deployed on fast, local hardware like FPGAs or SoCs. An RL agent can be trained to dynamically adjust the cooling strength, $\gammacool$, based on syndrome information or other system observables, aiming to maximize the logical lifetime while minimizing energy consumption.
+
+\paragraph{Latency and Hardware Co-design.} The effectiveness of such a policy is critically dependent on control latency, $\tau_\mathrm{fb}$. As shown in Theorem 2, any delay allows entropy to accumulate, demanding stronger corrective actions. A successful hardware implementation must therefore co-design the physical system and the control stack to minimize this latency. Table~\ref{tab:latency-taxonomy} breaks down the primary sources of latency and the corresponding engineering levers to reduce them.
+
+\begin{table}[htbp]
+  \caption{Latency taxonomy for RL-driven cooling and corresponding hardware optimization levers. Reducing any component of the total feedback latency, $T_\mathrm{fb}$, lowers the required cooling strength.}
+  \begin{tabularx}{\linewidth}{l p{0.7\linewidth}}
+    \hline
+    Component & Primary Levers \\
+    \hline
+    ADC & Faster digitizers, decimation, on-FPGA preprocessing \\
+    DSP/Compute & FPGA/SoC inference, lower-precision arithmetic, pipeline parallelism \\
+    DAC & Hardware-timed waveform queues, pre-arming triggers \\
+    Routing/I/O & Cryo-FPGA proximity, dedicated high-speed links \\
+    \hline
+  \end{tabularx}
+  \label{tab:latency-taxonomy}
+\end{table}
+
+\paragraph{Mathematical Framework for RL Policies.} In the stochastic setting, where the cooling strength is chosen by an RL policy, the per-step change in logical entropy, $X_n = \dSL[,\mathrm{err}][n] - \dSL[,\mathrm{cool}][n]$, becomes a random variable. The goal of the RL agent is to learn a policy $\pi$ that ensures a negative drift. This is formalized by requiring that the expected change in entropy, conditioned on the history $\mathcal{F}_n$, is negative:
+\begin{equation}
+\mathbb{E}[X_n | \mathcal{F}_n] \le -m_\mathrm{eff},
+\end{equation}
+where $m_\mathrm{eff}$ is the effective drift margin. A positive margin ensures that, on average, the cooling is stronger than the error injection. This approach connects our thermodynamic framework to the rich literature on RL for quantum control \cite{ZengPRL2023} and provides a clear objective for the learning agent.
+
+\paragraph{RL Environment Specification.} To frame this as a concrete learning problem, one would define the following:
+\begin{itemize}
+    \item \textbf{State:} The observables available to the agent, which could include proxies for syndrome information (e.g., resonator transmission amplitudes) or other system parameters.
+    \item \textbf{Action:} The set of control knobs the agent can manipulate, such as selecting from a discrete set of cooling rates (drive amplitudes) or adjusting the frequencies of the cooling tones.
+    \item \textbf{Reward:} The reward function to be maximized. A natural choice is a function of the logical state fidelity, penalized by the energy cost of the chosen action, e.g., $R_t = \mathrm{Fidelity}(\rho_L) - \alpha P_t$, where $P_t$ is the power consumed by the cooling action at time $t$ and $\alpha$ is a weighting factor.
+    \item \textbf{Safety Constraints:} The agent must operate within the physical limits of the hardware, such as maximum drive power, thermal budget of the cryostat, and minimum time between actions.
+  \end{itemize}
+
+\FloatBarrier

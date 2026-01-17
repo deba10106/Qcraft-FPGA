@@ -1,0 +1,875 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 13.2' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[     39677,        867]
+NotebookOptionsPosition[     38100,        832]
+NotebookOutlinePosition[     38514,        848]
+CellTagsIndexPosition[     38471,        845]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"\[CapitalGamma]", "=", 
+   RowBox[{"10", "^", 
+    RowBox[{"(", 
+     RowBox[{"-", "15"}], ")"}]}]}], ";", " ", 
+  RowBox[{"n1", "=", "100"}], ";"}]], "Input",
+ CellChangeTimes->{{3.9714279724677706`*^9, 3.9714280797426*^9}, 
+   3.9714290815246515`*^9, {3.971429438986316*^9, 3.971429452620903*^9}, {
+   3.9714296645754223`*^9, 3.971429709745192*^9}, {3.9714301684437094`*^9, 
+   3.9714301981448555`*^9}, {3.9714304905317826`*^9, 3.971430491153884*^9}, {
+   3.971524155989216*^9, 3.971524156829664*^9}, {3.9715246351826844`*^9, 
+   3.971524635934329*^9}, {3.971524679534861*^9, 3.971524680137293*^9}, {
+   3.971524735463098*^9, 3.971524736147191*^9}, {3.971524769094812*^9, 
+   3.971524774178092*^9}, {3.971588340352416*^9, 3.9715883411544356`*^9}},
+ CellLabel->"In[1]:=",ExpressionUUID->"65ae8dc7-72df-4652-bc2e-7811e7ff3e33"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"dQEC", "[", "x_", "]"}], ":=", 
+   RowBox[{
+    RowBox[{"2", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"Log", "[", "\[CapitalGamma]", "]"}], "/", 
+       RowBox[{"Log", "[", "x", "]"}]}], ")"}]}], "-", "1"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"dTDA", "[", "x_", "]"}], ":=", " ", 
+   RowBox[{
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"Log", "[", "\[CapitalGamma]", "]"}], "-", 
+      RowBox[{"2", 
+       RowBox[{"Log", "[", 
+        RowBox[{"n1", " ", "x"}], "]"}]}]}], ")"}], "/", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"Log", "[", "x", "]"}], "-", 
+      RowBox[{"2", 
+       RowBox[{"Log", "[", 
+        RowBox[{"n1", " ", "x"}], "]"}]}]}], ")"}]}]}], ";"}]}], "Input",
+ CellChangeTimes->{{3.9714281070685873`*^9, 3.9714281937790527`*^9}, {
+  3.971428260312815*^9, 3.971428318191697*^9}, {3.971428641634354*^9, 
+  3.9714287095745244`*^9}, {3.9714293928565445`*^9, 3.971429504386195*^9}, {
+  3.9715240635102215`*^9, 3.971524068122346*^9}, {3.971588344534856*^9, 
+  3.9715883521814857`*^9}},
+ CellLabel->"In[2]:=",ExpressionUUID->"349e1035-8c72-4d60-b631-a85d9c1e4a61"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Plot", "[", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"dQEC", "[", "x", "]"}], ",", 
+     RowBox[{"dQEC", "[", 
+      RowBox[{"x", "/", "10"}], "]"}], ",", 
+     RowBox[{"dTDA", "[", "x", "]"}]}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"x", ",", " ", 
+     RowBox[{"4", " ", 
+      SuperscriptBox["10", 
+       RowBox[{"-", "4"}]]}], ",", 
+     SuperscriptBox["10", 
+      RowBox[{"-", "2"}]]}], "}"}], ",", " ", 
+   RowBox[{"PlotLabel", "->", 
+    RowBox[{"Style", "[", 
+     RowBox[{"\"\<Comparison of QEC strategies\>\"", ",", " ", "Bold"}], 
+     "]"}]}], ",", 
+   RowBox[{"PlotLegends", "->", 
+    RowBox[{"Placed", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "\"\<Standard QEC\>\"", ",", " ", 
+        "\"\<with QOC/QES (10x error suppression)\>\"", ",", " ", 
+        "\"\<TDAqEC (\!\(\*SubscriptBox[\(\[Gamma]\), \
+\(cool\)]\)/\!\(\*SubscriptBox[\(\[Gamma]\), \(phys\)]\)=100)\>\""}], "}"}], 
+      ",", 
+      RowBox[{"{", 
+       RowBox[{"Center", ",", "Top"}], " ", "}"}]}], "]"}]}], ",", 
+   RowBox[{"PlotStyle", "->", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"Black", ",", " ", "Dashed"}], "}"}], ",", " ", 
+      RowBox[{"{", "Blue", "}"}], ",", " ", 
+      RowBox[{"{", 
+       RowBox[{"Red", ",", "Thick"}], "}"}]}], "}"}]}], ",", " ", 
+   RowBox[{"PlotTheme", "->", "\"\<Detailed\>\""}], ",", " ", 
+   RowBox[{"FrameLabel", "->", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"Style", "[", 
+       RowBox[{
+       "\"\<Physical error rate (\!\(\*SubscriptBox[\(\[Gamma]\), \
+\(phys\)]\))\>\"", ",", "Bold"}], "]"}], ",", " ", 
+      RowBox[{"Style", "[", 
+       RowBox[{"\"\<Required code distance (d)\>\"", ",", "Bold"}], "]"}]}], 
+     "}"}]}]}], "]"}]], "Input",
+ CellChangeTimes->{{3.9714287201349187`*^9, 3.9714288324408283`*^9}, {
+   3.971428873758355*^9, 3.971428877488615*^9}, {3.971428909674127*^9, 
+   3.971428966753727*^9}, {3.971429013366626*^9, 3.9714290271689615`*^9}, {
+   3.9714291288154078`*^9, 3.971429137781743*^9}, {3.971430475012941*^9, 
+   3.971430480481105*^9}, {3.9714362598270516`*^9, 3.971436261703617*^9}, 
+   3.971438584278567*^9, {3.97144005531527*^9, 3.9714402916634398`*^9}, {
+   3.971440328218966*^9, 3.9714403373721237`*^9}, {3.9714404231305637`*^9, 
+   3.9714406180587983`*^9}, {3.9714407640198603`*^9, 3.971440793735724*^9}, {
+   3.971440828309757*^9, 3.9714408314858046`*^9}, {3.9714411966083384`*^9, 
+   3.9714412122142715`*^9}, {3.9714414774735193`*^9, 3.971441552279278*^9}, {
+   3.9714415858939505`*^9, 3.9714416151113567`*^9}, {3.9714416930373087`*^9, 
+   3.9714417909448633`*^9}, {3.971441893360464*^9, 3.9714419171686287`*^9}, {
+   3.9715241318510313`*^9, 3.971524132916334*^9}, {3.971524177653463*^9, 
+   3.971524200855523*^9}, {3.971524244383198*^9, 3.9715242467795863`*^9}, {
+   3.97152452924234*^9, 3.9715245452697735`*^9}, {3.971524576160386*^9, 
+   3.9715245900652275`*^9}, {3.9715246204085016`*^9, 3.971524621153825*^9}, {
+   3.971524662207762*^9, 3.9715246704637346`*^9}, {3.9715883608729243`*^9, 
+   3.9715883732173414`*^9}, {3.9715884964547195`*^9, 3.971588580404175*^9}, {
+   3.9715886455422945`*^9, 3.971588694725587*^9}, {3.9715888707699647`*^9, 
+   3.9715888928146534`*^9}, {3.971588938871623*^9, 3.9715889508459067`*^9}, {
+   3.971589004748459*^9, 3.9715891081220284`*^9}, {3.9715891836664333`*^9, 
+   3.971589217964489*^9}, {3.971589254613673*^9, 3.9715892984001083`*^9}},
+ CellLabel->"In[18]:=",ExpressionUUID->"3176def3-1e11-4aaf-877b-e249683483d2"],
+
+Cell[BoxData[
+ TagBox[
+  GraphicsBox[{{{{}, {}, 
+      TagBox[
+       {GrayLevel[0], AbsoluteThickness[1.6], Opacity[1.], 
+        Dashing[{Small, Small}], LineBox[CompressedData["
+1:eJwV0Hk41AkcBvDOjXZSTbokZhhz/XSpmEjfr8aGUWJINLlGCWlMjk1SGD8p
+VJJVsynSZXYt5WobZFWi4pFK90ETZitDlEjY2T/e530+z/P+9dLF4cLtE8aN
+G+etzf8tCjh4U2VpDalLasvrXI2Rqt4c6hRsDZpjDLadtzE2SDjUYrk19MYv
+eHwlwBgt4xoDYn9YQ2G1JnJXhHZ/kjp+5k0beP/5bKffCe2+8Sys2WALo81b
+uxweGaNBjsi3cRlCse7R4mEzGqZMiXrJdORDf1hEyFAmDfPqNQe7xXz4xykj
+KDybhsqUEIuy/XxYtGlCV7uchpopfoftSvmgKGs6UZVHQw8dgdVWI3tIl8Ym
+ORXRkK5LO3H8iz0cVbGONDTQsHJqo+BH3jpQvs/YmT5Mw55pDGXLkBNY3/pY
+IfGmo+a9M/MhVQCG3aJ03a10/FQZmfmQEIDfUYvsfF86qkNuhT7yEcC0Kgv3
+5kA6ttWJF7TWCiBwQW7dLAkdH+w/F/fssDMIb/MpzjI6Xuk2grfzN8A1myWl
+yQo6Xu+kiAcMXWH49fnIwn463rFcsU64yB0qHprP3bbHBOVGpw05CZ6QW+6z
+OGrABL+/u6DD+90b/GvU2RUBpkgHTWftwFZ4XiQdxkZTvDfZgtpE94fMDJM5
+XeYMFGy5YdP6ZwDcUHodME9kYFFs6BuDzYHw7kbbLpOnDPTSVaf96NgGi12T
+2sabmiH7wXDw5F1BsCpZad4SYoYvxUtqnGcHQ73CLpVWaoatgStoi8+FgGvW
+xmXyL2ZYstT7+waXnWA/njJQwWNi+Ur9Sb/1h8F17urBkRgmjhXkzYuJk8DF
+1Hv6z0qYOCeK6b5+lhRwIc8tqYeJDwTbc7kvpJDWZXt8C5OFcVNWFFy+uhuY
+MyiUUT8W2rQ1OfKSI+D5S92WD9ksXCh9oMkWREJ66lOrhgYWfu4Qu2XRoiAg
+d5VH1AgL1VTf637qKJh9t58auoiNfSLG9TWF0fDpgl6gj4iNmtTY6KqEX6FU
+6fZ5bjobp+1eZaXjsAcKZk2mZP3NRiPbQ+V9C2PAJUNkW9/FxrVm+fd7e2PA
+1nMlyZzNwcO3GV1V5XshLCDt3uU1HLzpZFXDSosFak4P+1EoB40OluT4C/cB
+x8LiqssJDh55Mzjzr9lxgLuFInclBzWGzfxT/8ZBeJ7VpC8qDkZQ9fa5Fe+H
+oNcfh1hTuajufiVRJB+AL6f9q9UWXExM0A9u3hAP+ROfXPP14mL2ybS4SboJ
+YHk8Ky0jjosd7R7npZEJIPr8gmd3not3Uh423nqSAKsVbV+f3+FiLu2UR9Da
+RDipo9Om+sRFmQO/gFqYCO/Y1OnXZhL47W7+6EU9GUwsqKs+u5zAbSAoPbRX
+Bryk2DUfNhMYOONSqPC1DDr0xZv89xK4M7yr2wySoLK1eEajnMCwWmmzoyIJ
+LtYFTzxWReCYpKhUSCGhQ1U7cPYVgcIEVTdFjwRLSrL7otcEXjg+j10/nYQR
+oVBRqbVjmSzHZhYJNeLp+OwNgRlDnskMAxK+pi81mNlOoAk55jnAIiFt40Bi
+YgeB9nLX73I+CZzJ1UwfDYHZfySv8PiFhHmWNy990FpdqZToOZDgsq7POKaH
+0P7PUMkEJNyhPB3J7CXwienQ/Z1uJEz1bd7R0EfgjqJzZ2z9SJAVi74u+0ag
+subJ02/+JDx2SdGp0ZrS8jO1REwC61G3/vpBAq/0Rx9kBpFAI8PnBw0ROMgT
+hE/fRUKLc0CLfJhAgSBecVdCwvLn8UXMHwTmiMpUSVISHHntZKnWdgeMvAYj
+Scj0kS5sGiEw65h7Zkm09h/DvLfeowR25h1qDNtDQviZOac7teaVVP/E2kuC
+6tXjjZFjBKbe6sP2WBJGW1+OjGn9H4KghJ8=
+         "]]},
+       Annotation[#, "Charting`Private`Tag$17444#1"]& ], 
+      TagBox[
+       {RGBColor[0, 0, 1], AbsoluteThickness[1.6], Opacity[1.], 
+        LineBox[CompressedData["
+1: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
+PCii+w==
+         "]]},
+       Annotation[#, "Charting`Private`Tag$17444#2"]& ], 
+      TagBox[
+       {RGBColor[1, 0, 0], Thickness[Large], Opacity[1.], 
+        LineBox[CompressedData["
+1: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
+SQmx/wfIJUSQ
+         "]]},
+       Annotation[#, "Charting`Private`Tag$17444#3"]& ]}, {}}, InsetBox[
+     TemplateBox[{
+      "\"Standard QEC\"", "\"with QOC/QES (10x error suppression)\"", 
+       "\"TDAqEC (\\!\\(\\*SubscriptBox[\\(\[Gamma]\\), \\(cool\\)]\\)/\\!\\(\
+\\*SubscriptBox[\\(\[Gamma]\\), \\(phys\\)]\\)=100)\""},
+      "LineLegend",
+      DisplayFunction->(FormBox[
+        StyleBox[
+         StyleBox[
+          PaneBox[
+           TagBox[
+            GridBox[{{
+               TagBox[
+                GridBox[{{
+                   GraphicsBox[{{
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    Opacity[1.], 
+                    AbsoluteThickness[1.6], 
+                    GrayLevel[0], 
+                    Dashing[{Small, Small}]], {
+                    LineBox[{{0, 10}, {40, 10}}]}}, {
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    Opacity[1.], 
+                    AbsoluteThickness[1.6], 
+                    GrayLevel[0], 
+                    Dashing[{Small, Small}]], {}}}, AspectRatio -> Full, 
+                    ImageSize -> {40, 10}, PlotRangePadding -> None, 
+                    ImagePadding -> Automatic, 
+                    BaselinePosition -> (Scaled[0.1] -> Baseline)], #}, {
+                   GraphicsBox[{{
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    Opacity[1.], 
+                    AbsoluteThickness[1.6], 
+                    RGBColor[0, 0, 1]], {
+                    LineBox[{{0, 10}, {40, 10}}]}}, {
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    Opacity[1.], 
+                    AbsoluteThickness[1.6], 
+                    RGBColor[0, 0, 1]], {}}}, AspectRatio -> Full, 
+                    ImageSize -> {40, 10}, PlotRangePadding -> None, 
+                    ImagePadding -> Automatic, 
+                    BaselinePosition -> (Scaled[0.1] -> Baseline)], #2}, {
+                   GraphicsBox[{{
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    Opacity[1.], 
+                    AbsoluteThickness[1.6], 
+                    RGBColor[1, 0, 0], 
+                    Thickness[Large]], {
+                    LineBox[{{0, 10}, {40, 10}}]}}, {
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    Opacity[1.], 
+                    AbsoluteThickness[1.6], 
+                    RGBColor[1, 0, 0], 
+                    Thickness[Large]], {}}}, AspectRatio -> Full, 
+                    ImageSize -> {40, 10}, PlotRangePadding -> None, 
+                    ImagePadding -> Automatic, 
+                    BaselinePosition -> (Scaled[0.1] -> Baseline)], #3}}, 
+                 GridBoxAlignment -> {
+                  "Columns" -> {Center, Left}, "Rows" -> {{Baseline}}}, 
+                 AutoDelete -> False, 
+                 GridBoxDividers -> {
+                  "Columns" -> {{False}}, "Rows" -> {{False}}}, 
+                 GridBoxItemSize -> {"Columns" -> {{All}}, "Rows" -> {{All}}},
+                  GridBoxSpacings -> {
+                  "Columns" -> {{0.5}}, "Rows" -> {{0.8}}}], "Grid"]}}, 
+             GridBoxAlignment -> {"Columns" -> {{Left}}, "Rows" -> {{Top}}}, 
+             AutoDelete -> False, 
+             GridBoxItemSize -> {
+              "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, 
+             GridBoxSpacings -> {"Columns" -> {{1}}, "Rows" -> {{0}}}], 
+            "Grid"], Alignment -> Left, AppearanceElements -> None, 
+           ImageMargins -> {{5, 5}, {5, 5}}, ImageSizeAction -> 
+           "ResizeToFit"], LineIndent -> 0, StripOnInput -> False], {
+         FontFamily -> "Arial"}, Background -> Automatic, StripOnInput -> 
+         False], TraditionalForm]& ),
+      Editable->True,
+      InterpretationFunction:>(RowBox[{"LineLegend", "[", 
+         RowBox[{
+           RowBox[{"{", 
+             RowBox[{
+               RowBox[{"Directive", "[", 
+                 RowBox[{
+                   RowBox[{"Opacity", "[", "1.`", "]"}], ",", 
+                   RowBox[{"AbsoluteThickness", "[", "1.6`", "]"}], ",", 
+                   
+                   TemplateBox[<|"color" -> GrayLevel[0]|>, 
+                    "GrayLevelColorSwatchTemplate"], ",", 
+                   RowBox[{"Dashing", "[", 
+                    RowBox[{"{", 
+                    RowBox[{"Small", ",", "Small"}], "}"}], "]"}]}], "]"}], 
+               ",", 
+               RowBox[{"Directive", "[", 
+                 RowBox[{
+                   RowBox[{"Opacity", "[", "1.`", "]"}], ",", 
+                   RowBox[{"AbsoluteThickness", "[", "1.6`", "]"}], ",", 
+                   
+                   TemplateBox[<|"color" -> RGBColor[0, 0, 1]|>, 
+                    "RGBColorSwatchTemplate"]}], "]"}], ",", 
+               RowBox[{"Directive", "[", 
+                 RowBox[{
+                   RowBox[{"Opacity", "[", "1.`", "]"}], ",", 
+                   RowBox[{"AbsoluteThickness", "[", "1.6`", "]"}], ",", 
+                   
+                   TemplateBox[<|"color" -> RGBColor[1, 0, 0]|>, 
+                    "RGBColorSwatchTemplate"], ",", 
+                   RowBox[{"Thickness", "[", "Large", "]"}]}], "]"}]}], "}"}],
+            ",", 
+           RowBox[{"{", 
+             RowBox[{#, ",", #2, ",", #3}], "}"}], ",", 
+           RowBox[{"LegendMarkers", "\[Rule]", "None"}], ",", 
+           RowBox[{"LabelStyle", "\[Rule]", 
+             RowBox[{"{", "}"}]}], ",", 
+           RowBox[{"LegendLayout", "\[Rule]", "\"Column\""}]}], "]"}]& )], 
+     Scaled[{0.5, 0.99}], ImageScaled[{0.5, 1}],
+     BaseStyle->{FontSize -> Larger},
+     FormatType->StandardForm]},
+   AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+   Axes->{False, False},
+   AxesLabel->{None, None},
+   AxesOrigin->{0.0004000000000000009, 5.821375778627711},
+   DisplayFunction->Identity,
+   Frame->{{True, True}, {True, True}},
+   FrameLabel->{{
+      FormBox[
+       TagBox[
+        StyleBox[
+        "\"Required code distance (d)\"", Bold, StripOnInput -> False], 
+        HoldForm], TraditionalForm], None}, {
+      FormBox[
+       TagBox[
+        StyleBox[
+        "\"Physical error rate (\\!\\(\\*SubscriptBox[\\(\[Gamma]\\), \\(phys\
+\\)]\\))\"", Bold, StripOnInput -> False], HoldForm], TraditionalForm], None}},
+   FrameStyle->Automatic,
+   FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+   GridLines->{Automatic, Automatic},
+   GridLinesStyle->Directive[
+     GrayLevel[0.4, 0.5], 
+     AbsoluteThickness[1], 
+     AbsoluteDashing[{1, 2}]],
+   ImagePadding->All,
+   Method->{
+    "DefaultBoundaryStyle" -> Automatic, 
+     "DefaultGraphicsInteraction" -> {
+      "Version" -> 1.2, "TrackMousePosition" -> {True, False}, 
+       "Effects" -> {
+        "Highlight" -> {"ratio" -> 2}, "HighlightPoint" -> {"ratio" -> 2}, 
+         "Droplines" -> {
+          "freeformCursorMode" -> True, 
+           "placement" -> {"x" -> "All", "y" -> "None"}}}}, 
+     "DefaultMeshStyle" -> AbsolutePointSize[6], "ScalingFunctions" -> None, 
+     "CoordinatesToolOptions" -> {"DisplayFunction" -> ({
+         (Identity[#]& )[
+          Part[#, 1]], 
+         (Identity[#]& )[
+          Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+         (Identity[#]& )[
+          Part[#, 1]], 
+         (Identity[#]& )[
+          Part[#, 2]]}& )}},
+   PlotLabel->FormBox[
+     StyleBox[
+     "\"Comparison of QEC strategies\"", Bold, StripOnInput -> False], 
+     TraditionalForm],
+   PlotRange->NCache[{{
+       Rational[1, 2500], 
+       Rational[1, 100]}, {5.821375778627698, 20.270598066640964`}}, {{0.0004,
+      0.01}, {5.821375778627698, 20.270598066640964`}}],
+   PlotRangeClipping->True,
+   PlotRangePadding->{{
+      Scaled[0.02], 
+      Scaled[0.02]}, {
+      Scaled[0.05], 
+      Scaled[0.05]}},
+   Ticks->{Automatic, Automatic}],
+  InterpretTemplate[Legended[
+    Graphics[{{{{}, {}, 
+        Annotation[{
+          Directive[
+           Opacity[1.], 
+           AbsoluteThickness[1.6], 
+           GrayLevel[0], 
+           Dashing[{Small, Small}]], 
+          Line[CompressedData["
+1:eJwV0Hk41AkcBvDOjXZSTbokZhhz/XSpmEjfr8aGUWJINLlGCWlMjk1SGD8p
+VJJVsynSZXYt5WobZFWi4pFK90ETZitDlEjY2T/e530+z/P+9dLF4cLtE8aN
+G+etzf8tCjh4U2VpDalLasvrXI2Rqt4c6hRsDZpjDLadtzE2SDjUYrk19MYv
+eHwlwBgt4xoDYn9YQ2G1JnJXhHZ/kjp+5k0beP/5bKffCe2+8Sys2WALo81b
+uxweGaNBjsi3cRlCse7R4mEzGqZMiXrJdORDf1hEyFAmDfPqNQe7xXz4xykj
+KDybhsqUEIuy/XxYtGlCV7uchpopfoftSvmgKGs6UZVHQw8dgdVWI3tIl8Ym
+ORXRkK5LO3H8iz0cVbGONDTQsHJqo+BH3jpQvs/YmT5Mw55pDGXLkBNY3/pY
+IfGmo+a9M/MhVQCG3aJ03a10/FQZmfmQEIDfUYvsfF86qkNuhT7yEcC0Kgv3
+5kA6ttWJF7TWCiBwQW7dLAkdH+w/F/fssDMIb/MpzjI6Xuk2grfzN8A1myWl
+yQo6Xu+kiAcMXWH49fnIwn463rFcsU64yB0qHprP3bbHBOVGpw05CZ6QW+6z
+OGrABL+/u6DD+90b/GvU2RUBpkgHTWftwFZ4XiQdxkZTvDfZgtpE94fMDJM5
+XeYMFGy5YdP6ZwDcUHodME9kYFFs6BuDzYHw7kbbLpOnDPTSVaf96NgGi12T
+2sabmiH7wXDw5F1BsCpZad4SYoYvxUtqnGcHQ73CLpVWaoatgStoi8+FgGvW
+xmXyL2ZYstT7+waXnWA/njJQwWNi+Ur9Sb/1h8F17urBkRgmjhXkzYuJk8DF
+1Hv6z0qYOCeK6b5+lhRwIc8tqYeJDwTbc7kvpJDWZXt8C5OFcVNWFFy+uhuY
+MyiUUT8W2rQ1OfKSI+D5S92WD9ksXCh9oMkWREJ66lOrhgYWfu4Qu2XRoiAg
+d5VH1AgL1VTf637qKJh9t58auoiNfSLG9TWF0fDpgl6gj4iNmtTY6KqEX6FU
+6fZ5bjobp+1eZaXjsAcKZk2mZP3NRiPbQ+V9C2PAJUNkW9/FxrVm+fd7e2PA
+1nMlyZzNwcO3GV1V5XshLCDt3uU1HLzpZFXDSosFak4P+1EoB40OluT4C/cB
+x8LiqssJDh55Mzjzr9lxgLuFInclBzWGzfxT/8ZBeJ7VpC8qDkZQ9fa5Fe+H
+oNcfh1hTuajufiVRJB+AL6f9q9UWXExM0A9u3hAP+ROfXPP14mL2ybS4SboJ
+YHk8Ky0jjosd7R7npZEJIPr8gmd3not3Uh423nqSAKsVbV+f3+FiLu2UR9Da
+RDipo9Om+sRFmQO/gFqYCO/Y1OnXZhL47W7+6EU9GUwsqKs+u5zAbSAoPbRX
+Bryk2DUfNhMYOONSqPC1DDr0xZv89xK4M7yr2wySoLK1eEajnMCwWmmzoyIJ
+LtYFTzxWReCYpKhUSCGhQ1U7cPYVgcIEVTdFjwRLSrL7otcEXjg+j10/nYQR
+oVBRqbVjmSzHZhYJNeLp+OwNgRlDnskMAxK+pi81mNlOoAk55jnAIiFt40Bi
+YgeB9nLX73I+CZzJ1UwfDYHZfySv8PiFhHmWNy990FpdqZToOZDgsq7POKaH
+0P7PUMkEJNyhPB3J7CXwienQ/Z1uJEz1bd7R0EfgjqJzZ2z9SJAVi74u+0ag
+subJ02/+JDx2SdGp0ZrS8jO1REwC61G3/vpBAq/0Rx9kBpFAI8PnBw0ROMgT
+hE/fRUKLc0CLfJhAgSBecVdCwvLn8UXMHwTmiMpUSVISHHntZKnWdgeMvAYj
+Scj0kS5sGiEw65h7Zkm09h/DvLfeowR25h1qDNtDQviZOac7teaVVP/E2kuC
+6tXjjZFjBKbe6sP2WBJGW1+OjGn9H4KghJ8=
+           "]]}, "Charting`Private`Tag$17444#1"], 
+        Annotation[{
+          Directive[
+           Opacity[1.], 
+           AbsoluteThickness[1.6], 
+           RGBColor[0, 0, 1]], 
+          Line[CompressedData["
+1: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
+PCii+w==
+           "]]}, "Charting`Private`Tag$17444#2"], 
+        Annotation[{
+          Directive[
+           Opacity[1.], 
+           AbsoluteThickness[1.6], 
+           RGBColor[1, 0, 0], 
+           Thickness[Large]], 
+          Line[CompressedData["
+1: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
+SQmx/wfIJUSQ
+           "]]}, "Charting`Private`Tag$17444#3"]}}, {}}, {
+     DisplayFunction -> Identity, Ticks -> {Automatic, Automatic}, 
+      AxesOrigin -> {0.0004000000000000009, 5.821375778627711}, 
+      FrameTicks -> {{Automatic, Automatic}, {Automatic, Automatic}}, 
+      GridLines -> {Automatic, Automatic}, DisplayFunction -> Identity, 
+      PlotRangePadding -> {{
+         Scaled[0.02], 
+         Scaled[0.02]}, {
+         Scaled[0.05], 
+         Scaled[0.05]}}, PlotRangeClipping -> True, ImagePadding -> All, 
+      DisplayFunction -> Identity, AspectRatio -> GoldenRatio^(-1), 
+      Axes -> {False, False}, AxesLabel -> {None, None}, 
+      AxesOrigin -> {0.0004, 5.821375778627698}, DisplayFunction :> Identity, 
+      Frame -> {{True, True}, {True, True}}, FrameLabel -> {{
+         HoldForm[
+          Style["Required code distance (d)", Bold]], None}, {
+         HoldForm[
+          Style[
+          "Physical error rate (\!\(\*SubscriptBox[\(\[Gamma]\), \
+\(phys\)]\))", Bold]], None}}, FrameStyle -> Automatic, 
+      FrameTicks -> {{Automatic, Automatic}, {Automatic, Automatic}}, 
+      GridLines -> {Automatic, Automatic}, GridLinesStyle -> Directive[
+        GrayLevel[0.4, 0.5], 
+        AbsoluteThickness[1], 
+        AbsoluteDashing[{1, 2}]], 
+      Method -> {
+       "DefaultBoundaryStyle" -> Automatic, 
+        "DefaultGraphicsInteraction" -> {
+         "Version" -> 1.2, "TrackMousePosition" -> {True, False}, 
+          "Effects" -> {
+           "Highlight" -> {"ratio" -> 2}, "HighlightPoint" -> {"ratio" -> 2}, 
+            "Droplines" -> {
+             "freeformCursorMode" -> True, 
+              "placement" -> {"x" -> "All", "y" -> "None"}}}}, 
+        "DefaultMeshStyle" -> AbsolutePointSize[6], "ScalingFunctions" -> 
+        None, "CoordinatesToolOptions" -> {"DisplayFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& )}}, PlotLabel -> 
+      Style["Comparison of QEC strategies", Bold], PlotRange -> {{
+         Rational[1, 2500], 
+         Rational[1, 100]}, {5.821375778627698, 20.270598066640964`}}, 
+      PlotRangeClipping -> True, PlotRangePadding -> {{
+         Scaled[0.02], 
+         Scaled[0.02]}, {
+         Scaled[0.02], 
+         Scaled[0.02]}}, Ticks -> {Automatic, Automatic}}], 
+    Placed[
+     Unevaluated[
+      LineLegend[{
+        Directive[
+         Opacity[1.], 
+         AbsoluteThickness[1.6], 
+         GrayLevel[0], 
+         Dashing[{Small, Small}]], 
+        Directive[
+         Opacity[1.], 
+         AbsoluteThickness[1.6], 
+         RGBColor[0, 0, 1]], 
+        Directive[
+         Opacity[1.], 
+         AbsoluteThickness[1.6], 
+         RGBColor[1, 0, 0], 
+         Thickness[Large]]}, {
+       "Standard QEC", "with QOC/QES (10x error suppression)", 
+        "TDAqEC (\!\(\*SubscriptBox[\(\[Gamma]\), \
+\(cool\)]\)/\!\(\*SubscriptBox[\(\[Gamma]\), \(phys\)]\)=100)"}, 
+       LegendMarkers -> None, LabelStyle -> {}, LegendLayout -> "Column"]], {
+     Center, Top}, Identity]]& ],
+  AutoDelete->True,
+  Editable->True,
+  SelectWithContents->False,
+  Selectable->True]], "Output",
+ CellChangeTimes->{{3.9714402319228354`*^9, 3.9714402570246873`*^9}, 
+   3.9714402940141015`*^9, 3.971440630887315*^9, 3.9714407951948957`*^9, 
+   3.9714408328270082`*^9, 3.971441228351821*^9, {3.971441506526414*^9, 
+   3.9714415534945087`*^9}, {3.9714416065145264`*^9, 
+   3.9714416161969376`*^9}, {3.971441697232752*^9, 3.971441753264713*^9}, 
+   3.9714417921387005`*^9, 3.9714419254244037`*^9, 3.971524093881049*^9, {
+   3.9715241634940825`*^9, 3.971524202239975*^9}, 3.971524255106863*^9, {
+   3.971524539241188*^9, 3.971524547157618*^9}, {3.9715245802322783`*^9, 
+   3.9715245920402966`*^9}, {3.9715246430787015`*^9, 3.9715246837135386`*^9}, 
+   3.971524740331478*^9, 3.971588383031829*^9, 3.9715885476112776`*^9, 
+   3.9715885817206125`*^9, {3.9715886490857286`*^9, 3.9715886614084625`*^9}, 
+   3.9715888939130588`*^9, 3.9715889523597593`*^9, {3.9715890087292233`*^9, 
+   3.9715890353888555`*^9}, {3.9715890856983056`*^9, 3.9715891092320476`*^9}, 
+   3.9715891887668176`*^9, 3.9715892193421335`*^9, {3.971589278361478*^9, 
+   3.971589299713538*^9}},
+ CellLabel->"Out[18]=",ExpressionUUID->"bcc5effe-f84f-4caa-831b-5e35b4bbeda6"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"10", "^", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"-", "1"}], "/", "2"}], "}"}]}], "//", "N"}]], "Input",
+ CellChangeTimes->{{3.9717616722169724`*^9, 3.971761688767116*^9}, {
+  3.97176602784062*^9, 3.9717660309728622`*^9}},
+ CellLabel->"In[1]:=",ExpressionUUID->"92a0161a-3b3f-4b0c-9ecd-7895496a867a"],
+
+Cell[BoxData[
+ RowBox[{"{", "0.31622776601683794`", "}"}]], "Output",
+ CellChangeTimes->{3.9717616901264777`*^9, 3.9717660319948063`*^9},
+ CellLabel->"Out[1]=",ExpressionUUID->"6b500cf3-ab62-45d4-929e-e085446a623d"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"10", "^", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"-", "3"}], "d"}], "}"}]}], "/", 
+   RowBox[{"(", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{"1", "/", "2"}], ")"}], "^", 
+     RowBox[{"{", 
+      RowBox[{"2", 
+       RowBox[{"(", 
+        RowBox[{"d", "-", "1"}], ")"}]}], "}"}]}], ")"}]}], "//", 
+  "Simplify"}]], "Input",
+ CellChangeTimes->{{3.971761936205613*^9, 3.971761979894229*^9}, {
+  3.9717621267939577`*^9, 3.9717621384328365`*^9}, {3.9717622840208535`*^9, 
+  3.9717622911379857`*^9}},
+ CellLabel->"In[7]:=",ExpressionUUID->"ba9e7e6f-21b5-4027-86b0-aee954b765c8"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   SuperscriptBox["2", 
+    RowBox[{
+     RowBox[{"-", "2"}], "-", "d"}]], " ", 
+   SuperscriptBox["5", 
+    RowBox[{
+     RowBox[{"-", "3"}], " ", "d"}]]}], "}"}]], "Output",
+ CellChangeTimes->{{3.971761972984825*^9, 3.9717619804971805`*^9}, 
+   3.9717621398152056`*^9, 3.9717622921942515`*^9},
+ CellLabel->"Out[7]=",ExpressionUUID->"ab0f31a7-625c-4a62-8e78-427d7dac758f"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"500", " ", 
+  RowBox[{"10", "^", 
+   RowBox[{"{", 
+    RowBox[{"-", "3"}], "}"}]}]}]], "Input",
+ CellChangeTimes->{{3.971762224110653*^9, 3.9717622539264154`*^9}},
+ CellLabel->"In[6]:=",ExpressionUUID->"ba6cbbce-f78d-4b46-ae43-a713a9e59ae0"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  FractionBox["1", "2"], "}"}]], "Output",
+ CellChangeTimes->{{3.971762250078351*^9, 3.9717622549531784`*^9}},
+ CellLabel->"Out[6]=",ExpressionUUID->"e07d9b3f-841b-4043-afb4-c733d7dc6c18"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"(", 
+    RowBox[{"15", "-", 
+     RowBox[{"2", 
+      RowBox[{"Log", "[", 
+       RowBox[{"10", ",", "2"}], "]"}]}]}], ")"}], "/", 
+   RowBox[{"(", 
+    RowBox[{
+     RowBox[{"3", 
+      RowBox[{"Log", "[", 
+       RowBox[{"10", ",", "5"}], "]"}]}], "+", 
+     RowBox[{"Log", "[", 
+      RowBox[{"10", ",", "2"}], "]"}]}], ")"}]}], "//", "N"}]], "Input",
+ CellChangeTimes->{{3.9717624235517464`*^9, 3.9717624244617205`*^9}, {
+  3.971762454868391*^9, 3.9717625136255636`*^9}},
+ CellLabel->"In[8]:=",ExpressionUUID->"31efd8dc-4181-4097-87d6-9b94eae4732d"],
+
+Cell[BoxData["6.004295335413966`"], "Output",
+ CellChangeTimes->{3.971762514642194*^9},
+ CellLabel->"Out[8]=",ExpressionUUID->"81bc6e7d-d711-4461-9d14-6ad80bdbac30"]
+}, Open  ]]
+},
+WindowSize->{573.75, 556.5},
+WindowMargins->{{248.25, Automatic}, {10.125, Automatic}},
+FrontEndVersion->"13.2 for Microsoft Windows (64-bit) (January 30, 2023)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"721b39c5-58f2-4b48-aed0-9ed2ce7cc597"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[558, 20, 862, 15, 28, "Input",ExpressionUUID->"65ae8dc7-72df-4652-bc2e-7811e7ff3e33"],
+Cell[1423, 37, 1174, 32, 48, "Input",ExpressionUUID->"349e1035-8c72-4d60-b631-a85d9c1e4a61"],
+Cell[CellGroupData[{
+Cell[2622, 73, 3515, 73, 207, "Input",ExpressionUUID->"3176def3-1e11-4aaf-877b-e249683483d2"],
+Cell[6140, 148, 28936, 583, 266, "Output",ExpressionUUID->"bcc5effe-f84f-4caa-831b-5e35b4bbeda6"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[35113, 736, 340, 8, 28, "Input",ExpressionUUID->"92a0161a-3b3f-4b0c-9ecd-7895496a867a"],
+Cell[35456, 746, 215, 3, 55, "Output",ExpressionUUID->"6b500cf3-ab62-45d4-929e-e085446a623d"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[35708, 754, 633, 19, 28, "Input",ExpressionUUID->"ba9e7e6f-21b5-4027-86b0-aee954b765c8"],
+Cell[36344, 775, 413, 11, 37, "Output",ExpressionUUID->"ab0f31a7-625c-4a62-8e78-427d7dac758f"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[36794, 791, 265, 6, 28, "Input",ExpressionUUID->"ba6cbbce-f78d-4b46-ae43-a713a9e59ae0"],
+Cell[37062, 799, 217, 4, 48, "Output",ExpressionUUID->"e07d9b3f-841b-4043-afb4-c733d7dc6c18"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[37316, 808, 600, 17, 28, "Input",ExpressionUUID->"31efd8dc-4181-4097-87d6-9b94eae4732d"],
+Cell[37919, 827, 165, 2, 32, "Output",ExpressionUUID->"81bc6e7d-d711-4461-9d14-6ad80bdbac30"]
+}, Open  ]]
+}
+]
+*)
+

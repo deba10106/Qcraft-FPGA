@@ -1,0 +1,13 @@
+\section{Proof of the Cooling-Gain Condition (Theorem 4)}
+\label{app:proof-thm4}
+
+\paragraph{Cooling-Gain Matrix.} We consider a system partitioned into $m$ sectors, where the logical entropy in each sector is given by the vector $\vec{S}_L$. We assume the existence of a non-negative cooling-gain matrix, $K \in \mathbb{R}_+^{m \times m}$, which characterizes the cooling process such that $\vec{\Delta S}_{\mathrm{cool}} \succeq K\,\vec{\Delta S}_{\mathrm{err}}$ (component-wise). To prove stability, we construct a Lyapunov function, $V = w^\top \vec{S}_L$, where $w \in \mathbb{R}_+^m$ is a non-negative weight vector. The change in $V$ over one step is:
+\begin{align}
+\Delta V(n)
+&= w^\top(\vec{\Delta S}_{\mathrm{err}}-\vec{\Delta S}_{\mathrm{cool}})
+\;\le\; w^\top(\id-K)\,\vec{\Delta S}_{\mathrm{err}}.
+\end{align}
+(using the assumption $\vec{\Delta S}_{\mathrm{cool}} \succeq K\,\vec{\Delta S}_{\mathrm{err}}$)
+If in addition $w^\top K \succeq w^\top$ (component-wise), then $w^\top(\id-K)\preceq 0$, hence $\Delta V(n)\le 0$ for any nonnegative $\vec{\Delta S}_{\mathrm{err}}$. This proves the monotonicity claim. For a concrete 2x2 example, consider a system with two error sectors, where errors in sector 1 can leak into sector 2. The cooling-gain matrix might look like $K = \begin{pmatrix} k_{11} & k_{12} \\ 0 & k_{22} \end{pmatrix}$, where $k_{11}$ and $k_{22}$ are the direct cooling rates for each sector, and $k_{12}$ represents the rate at which cooling in sector 2 also removes errors from sector 1. The condition $w^\top K \succeq w^\top$ then provides a specific, algebraic constraint on the required cooling rates to ensure stability.
+
+\paragraph{Perron-Frobenius Witness.} The existence of a suitable weight vector $w$ is guaranteed by the Perron-Frobenius theorem. For any non-negative matrix $K$, there exists a non-negative left eigenvector, $w \ge 0$, corresponding to its spectral radius, $\lambda_{PF} \ge 0$. If we choose this eigenvector as our weight vector, then $w^\top K = \lambda_{PF} w^\top$. The condition $w^\top K \succeq w^\top$ is then satisfied if $\lambda_{PF} \ge 1$. In cases where the correlated noise can be modeled by a non-negative propagation matrix $K_{\rm corr}$ that is a contraction (i.e., $\Phi(K_{\rm corr}) < 1$), an equivalent sufficient condition for stability is that the cooling-gain matrix dominates the noise propagation, i.e., $K \succeq K_{\rm corr}$ in the Loewner order.

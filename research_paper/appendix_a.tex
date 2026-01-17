@@ -1,0 +1,22 @@
+\section{Proof of the Fundamental Cooling Inequality (Theorem 1)}
+\label{app:proof-thm1}
+
+We model the discrete-time evolution of the system over a single step as a sequence of two completely positive trace-preserving (CPTP) maps. First, the error map, $\cE_\mathrm{err}$, acts on the state $\rho_n$, followed by the cooling map, $\cE_\mathrm{cool}$. The intermediate state is $\rho_n^\mathrm{pre} = \cE_\mathrm{err}(\rho_n)$, and the final state is $\rho_{n+1} = \cE_\mathrm{cool}(\rho_n^\mathrm{pre})$. The logical entropy, $S_L$, is defined for any state $\rho$ by first projecting it onto the code space $\cC$ and then calculating the von Neumann entropy of the resulting normalized state:
+\begin{equation}
+S_L(\rho) := S(\Pi_L (\rho) ),
+\end{equation}
+where $S(\xi) = -\Tr(\xi \log \xi)$ for arbitrary density matrix $\xi$. This quantity is well-defined for any state with non-zero support on the code space (i.e., $\Tr(\Pi_\cC \rho) > 0$). The change in logical entropy at each stage is defined as:
+\begin{align*}
+  \dSL[,\mathrm{err}][n] &:= S_L(\rho_n^\mathrm{pre}) - S_L(\rho_n), \\
+  \dSL[,\mathrm{cool}][n] &:= S_L(\rho_n^\mathrm{pre}) - S_L(\rho_{n+1}).
+\end{align*}
+The total change in logical entropy over one step is:
+\begin{align*}
+S_L(\rho_{n+1}) - S_L(\rho_n) &= (S_L(\rho_{n+1}) - S_L(\rho_n^\mathrm{pre})) + (S_L(\rho_n^\mathrm{pre}) - S_L(\rho_n)) \\
+&= -\dSL[,\mathrm{cool}][n] + \dSL[,\mathrm{err}][n].
+\end{align*}
+The condition for the logical entropy to be non-increasing, $S_L(\rho_{n+1}) \le S_L(\rho_n)$, is therefore equivalent to $-\dSL[,\mathrm{cool}][n] + \dSL[,\mathrm{err}][n] \le 0$, which directly yields the inequality:
+\begin{equation}
+\dSL[,\mathrm{cool}][n] \ge \dSL[,\mathrm{err}][n].
+\end{equation}
+This completes the proof.

@@ -1,0 +1,16 @@
+\section{Framework for Correlated Error Correction (CE-TDAqEC)}
+\label{app:correlated-errors}
+
+A unique advantage of TDAqEC is its ability to mitigate spatially correlated errors, which are notoriously difficult for standard digital QEC decoders. The key is to engineer non-local jump operators that match the structure of the correlated noise channel, $\cL_{\text{corr}}$.
+
+\paragraph{General Construction.} A correlated error, $E_{\text{corr}}$ (e.g., $X_i X_j$), violates a set of stabilizers, $\mathbf{S}_{\text{violated}}$. The corresponding corrective jump operator must be proportional to the error itself and project onto the composite syndrome manifold where all violated stabilizers are in their $-1$ eigenspace. The operator takes the form:
+\begin{equation}
+    L_{\text{corr}} = \sqrt{\gamma_{\text{corr}}} \cdot E_{\text{corr}} \cdot P_{\text{corr}}^{(-)}
+\end{equation}
+where the composite projector is $P_{\text{corr}}^{(-)} = \bigotimes_{k \in \text{violated}} [\frac{1}{2}(I - S_k)]$.
+
+\paragraph{Example: Two-Qubit Correlated Error.} Consider a common correlated error, $E_{\text{corr}} = X_i X_j$, on two adjacent data qubits. This error violates two adjacent Z-stabilizers, $S_1^Z$ and $S_2^Z$. Following the framework, the corrective jump operator is:
+\begin{equation}
+    L_{X_i X_j} = \sqrt{\gamma_{\text{corr}}} \cdot X_i X_j \cdot \frac{1}{4}(I - S_1^Z)(I - S_2^Z)
+\end{equation}
+This non-local jump operator selectively applies the $X_i X_j$ recovery operation only when ``both" stabilizers are simultaneously violated, thus autonomously cancelling the correlated error. The ability to design cooling Liouvillians that directly counteract the structure of dominant, non-local noise channels is a significant advantage of the TDAqEC paradigm, offering a path to building quantum devices that are robust to a much wider class of realistic hardware errors. 

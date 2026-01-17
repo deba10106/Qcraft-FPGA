@@ -1,0 +1,36 @@
+\section{Framework for Non-Pauli Error Correction via Leakage-Reducing Operators}
+\label{app:non-pauli-errors}
+
+A complete fault-tolerance scheme must address non-Pauli errors, the most prominent of which is amplitude damping (T1 decay), which can cause leakage out of the computational basis. The TDAqEC framework can be extended to handle such errors by augmenting the cooling Liouvillian with a set of \textit{Leakage-Reducing Operators (LROs)} \cite{Ghosh2013}.
+
+\paragraph{Modeling Amplitude Damping.}
+An amplitude damping channel on a single qubit is described by the Kraus operators:
+\begin{align}
+    E_0 = \begin{pmatrix} 1 & 0 \\ 0 & e^{-\gamma_1 t/2} \end{pmatrix}, \quad
+    E_1 = \begin{pmatrix} 0 & \sqrt{1 - e^{-\gamma_1 t}} \\ 0 & 0 \end{pmatrix},
+\end{align}
+where $\gamma_1$ is the T1 decay rate. The operator $E_1$ causes a decay from $\ket{1}$ to $\ket{0}$. In a multi-level system like a transmon, an analogous process can cause leakage to a third state, e.g., $\ket{2}$, which takes the state out of the computational subspace entirely.
+
+\paragraph{Leakage-Reducing Operators (LROs).}
+The strategy is to introduce a new set of dissipative jump operators, $\{L_m^{\text{LRO}}\}$, whose purpose is to force population from the leakage subspace back into the computational subspace. This process typically converts the leakage error into a standard Pauli error, which the primary CKL cooling operators can then correct. For example, an LRO for a transmon qubit might be engineered to drive a transition from the second excited state $\ket{2}$ back to the first excited state $\ket{1}$, described by a jump operator $L^{\text{LRO}} = \sqrt{\gamma_{\text{LRO}}} \ket{1}\bra{2}$. This converts a leakage error into the computational basis, where it appears as either an identity or a correctable Pauli error.
+
+\paragraph{Extending the CKL Framework: The Confinement Condition.}
+To formally incorporate this, we augment the CKL framework with a fourth condition:
+
+\medskip\noindent
+\textbf{(5d) Confinement (Leakage Suppression):} The total Liouvillian must exponentially suppress population in any non-computational leakage subspace $\mathcal{H}_\text{leak}$. This is achieved if the LRO cooling rate, $\gamma_\text{LRO}$, is much faster than the rate of leakage, $\gamma_\text{leak}$. A sufficient condition is:
+\begin{equation}
+    \gamma_\text{LRO} \gg \gamma_\text{leak}.
+\end{equation}
+This ensures that any state population that leaks out of the computational basis is rapidly returned, preventing the accumulation of uncorrectable errors. The complete, leakage-aware TDAqEC framework therefore requires satisfying all four conditions: Symmetry, Balance, Survival, and Confinement. This extension demonstrates that the TDAqEC paradigm is not restricted to Pauli errors and can be made robust to the dominant error channels in many leading quantum hardware platforms.
+
+\subsection*{Proof of confinement Lemma}
+Let $\Pi_{\mathrm{leak}}$ project onto $\cH_{\mathrm{leak}}$ and define, Lyapunov function $V(t):=\Tr(\Pi_{\mathrm{leak}}\,(\rho_t))$. Model leakage influx by a rate $\gamma_{\mathrm{leak}}$ and LRO return by a GKLS generator $\cL_{\mathrm{LRO}}$ acting as an absorptive return on $\cH_{\mathrm{leak}}$. Then for GKLS dynamics,
+\begin{align}
+\frac{d}{dt} \, V(t)
+&= \Tr\!\big(\Pi_{\mathrm{leak}}\,\cL_{\mathrm{phys}}(\rho_t)\big)
+ \, + \, \Tr\!\big(\Pi_{\mathrm{leak}}\,\cL_{\mathrm{LRO}}(\rho_t)\big) \\
+&\le \gamma_{\mathrm{leak}}\; -\; \gamma_{\mathrm{LRO}}\,U(t).
+\end{align}
+Thus $V(t) \le e^{-\gamma_{\mathrm{LRO}} t} V(0) + \gamma_{\mathrm{leak}}/\gamma_{\mathrm{LRO}}$, yielding exponential suppression when $\gamma_{\mathrm{LRO}} > \gamma_{\mathrm{leak}}$.
+

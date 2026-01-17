@@ -1,0 +1,46 @@
+\section{Proof of the Thermodynamic Energy Bound (Theorem 3)}
+\label{app:proof-thm3}
+
+\paragraph{Spohn Inequality under Quantum Detailed Balance.} We begin by assuming that the cooling Liouvillian, $\cL_{\mathrm{cool}}$, satisfies the condition of quantum detailed balance (QDB) with respect to a thermal Gibbs state $\rho_\beta \propto e^{-\beta H}$ at the reservoir temperature $T_{\mathrm{res}}$. For any dynamics described by a GKLS master equation that satisfies QDB, the entropy production rate is non-negative. This is formally expressed by Spohn's inequality:
+\begin{equation}
+\sigma(\rho) \,=\, -\Tr\big[(\cL_{\mathrm{cool}}(\rho))(\log\rho - \log\rho_\beta)\big] \;\ge\; 0.
+\end{equation}
+
+\paragraph{Entropy-Heat Balance.} Under the same assumption of QDB, the entropy production rate can be related to the heat flow. For a system with a time-independent Hamiltonian, the first law of thermodynamics gives the balance identity:
+\begin{equation}
+\begin{split}
+\sigma(\rho_t) &\;=\; \frac{d}{dt} S(\rho_t) \; -\; \beta \, P(t) \;\ge\; 0, \\
+&\qquad \beta=(k_B T_{\mathrm{res}})^{-1},
+\end{split}
+\end{equation}
+where $P(t)$ is the heat current into the reservoir (first law with time-independent $H$).
+Thus
+\begin{equation}
+P(t) \;\ge\; k_B T_{\mathrm{res}}\,\frac{d}{dt} S(\rho_t).
+\end{equation}
+
+\paragraph{Coarse-Graining and Data Processing.} To connect the physical entropy production to the logical entropy, we introduce a coarse-graining map, $\Phi$, which is a completely positive trace-preserving (CPTP) map that takes the physical state to the logical state (e.g., by projection onto the code space followed by normalization). The data processing inequality for relative entropy states that relative entropy is non-increasing under CPTP maps. Applying this to the relative entropy with respect to the thermal state, we find:
+\begin{equation}
+\frac{d}{dt} D\big(\Phi(\rho_t)\,\big\|\,\Phi(\rho_\beta)\big) \;\le\; \frac{d}{dt} D\big(\rho_t\,\big\|\,\rho_\beta\big) \;=\; -\sigma(\rho_t) \,\le\, 0.
+\end{equation}
+Here, the equality $\frac{d}{dt} D(\rho_t \| \rho_\beta) = -\sigma(\rho_t)$ is a standard result for systems satisfying QDB, where $D(\rho \| \xi) = \Tr(\rho(\log\rho - \log\xi))$ is the quantum relative entropy \cite{BreuerBook}.
+Hence the logical entropy removal rate $\dot S_L(t)$ is \emph{at most} the physical entropy removal rate, yielding the conservative bound
+\begin{equation}
+P(t) \;\ge\; k_B T_{\mathrm{res}}\,\dot S_L(t).
+\end{equation}
+
+\paragraph{Averaging and Implementation Inefficiency.}
+Finally, we average over time. Let $P_\mathrm{ideal} = \langle P(t) \rangle$ be the average heat current, which represents the minimum thermodynamic power required to counteract the average logical entropy injection rate, $\bar\lambda := \langle \dot S_L^{\,\mathrm{err}}\rangle$. This gives the ideal Landauer-type inequality:
+\begin{equation}
+P_\mathrm{ideal} \ge k_B T_{\mathrm{res}}\, \bar\lambda.
+\end{equation}
+Any real-world physical implementation will be irreversible and thus less efficient, consuming an actual power $P_\mathrm{actual} \ge P_\mathrm{ideal}$. We define the implementation inefficiency, $0 < \eta_{\mathrm{impl}} \le 1$, as the ratio of the ideal power to the actual power consumed:
+\begin{equation}
+\eta_{\mathrm{impl}} := \frac{P_\mathrm{ideal}}{P_\mathrm{actual}}.
+\end{equation}
+This factor is a phenomenological parameter that captures all sources of real-world irreversibility in the control hardware, such as amplifier noise, finite switching times, and impedance mismatches.
+
+From the definition of inefficiency, we have $P_\mathrm{actual} = P_\mathrm{ideal} / \eta_\mathrm{impl}$. Combining this with the thermodynamic bound on $P_\mathrm{ideal}$ yields the final, practical bound that accounts for irreversible losses in the control hardware:
+\begin{equation}
+P_\mathrm{actual} \ge \frac{k_B T_{\mathrm{res}}\,\bar\lambda}{\eta_{\mathrm{impl}}}.
+\end{equation}

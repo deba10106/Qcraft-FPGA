@@ -1,0 +1,13 @@
+\subsection{Resource Savings and the TDAqEC Threshold}
+The logical lifetime scaling law, $\Gamma_L \propto \gammaphys^d / \gammacool^{2(d-1)}$, provides a direct, quantitative tool for assessing resource tradeoffs. It demonstrates that a high cooling rate $\gammacool$ can compensate for a high physical error rate $\gammaphys$ or enable the use of a smaller, less resource-intensive code (lower $d$) while achieving the same target logical error rate.
+
+This relationship defines a `TDAqEC threshold boundary' in the parameter space of ($d$, $\gammaphys$, $\gammacool$). We can define the threshold as the maximum physical error rate, $\gammaphys^{*}$, for which a given cooling rate $\gammacool$ and code distance $d$ can achieve a target logical error rate $\Gamma_L^*$.  For a fixed target logical lifetime $T_L^* = 1/\Gamma_L^*$, the required code distance $d$ can be plotted against the physical error rate $\gammaphys$ for different cooling rates $\gammacool$. As shown in Fig.~\ref{fig:threshold-boundary}, increasing the cooling rate shifts the performance curve, effectively raising the error threshold for a given code distance or, conversely, lowering the required distance for a given error rate.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/threshold_boundary.png}
+  \caption{The TDAqEC resource trade-off, derived from the logical lifetime scaling law (Eq.~\ref{eq:scaling-law}). The plot shows the required code distance $d$ to achieve a target logical error rate of $\Gamma_L^* = 10^{-15}$ as a function of the physical error rate $\gammaphys$. Each curve corresponds to a different cooling rate $\gammacool$. The key takeaway is that for a fixed physical error rate, a stronger cooling rate significantly reduces the required code distance. This demonstrates the central trade-off of our framework: investing in cooling power allows for the use of a smaller code distance $d$ to achieve the same target error rate, which, for codes like the surface code, translates to a quadratic reduction in the number of physical qubits ($d^2$) needed for fault tolerance.}
+  \label{fig:threshold-boundary}
+\end{figure}
+
+This provides a powerful engineering choice: instead of focusing solely on improving physical qubit fidelity (reducing $\gammaphys$) or building larger codes (increasing $d$), one can invest in more efficient, hardware-level cooling to achieve fault tolerance.

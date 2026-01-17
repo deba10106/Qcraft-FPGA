@@ -1,0 +1,16 @@
+\section{Proof of High-Probability Bound (Theorem 8)}
+\label{app:proof-thm8}
+
+\paragraph{Martingale Difference Decomposition.} To prove a high-probability bound on the logical entropy, we decompose the entropy change into its expected value and a martingale difference sequence. Let $Y_k = \dSL[,\mathrm{err}][k] - \dSL[,\mathrm{cool}][k]$ be the net entropy change at step $k$. We decompose this into its conditional expectation and a fluctuation term, $Z_k$, which forms a martingale difference sequence:
+\begin{equation}
+Y_k = \E[Y_k\mid\mathcal{F}_k] + Z_k, \qquad \E[Z_k\mid\mathcal{F}_k]=0.
+\end{equation}
+Define the martingale $M_n:=\sum_{k< n} Z_k$ and predictable quadratic variation $V_n:=\sum_{k< n}\E[Z_k^2\mid\mathcal{F}_k]$. Then
+\begin{equation}
+\SL[n] = \SL[0] + \sum_{k< n}\E[Y_k\mid\mathcal{F}_k] + M_n.
+\end{equation}
+By the negative drift assumption, $\sum_{k< n}\E[Y_k\mid\mathcal{F}_k]\le 0$, so $\SL[n]\le \SL[0]+M_n$. If $|Z_k|\le b$ a.s. and $V_n\le v$, Freedman's inequality gives
+\begin{equation}
+\mathbb{P}\Big(\sup_{t\le n} M_t \ge \delta\Big) \;\le\; \exp\!\left(-\frac{\delta^2}{2\,(v + b\,\delta/3)}\right),
+\end{equation}
+proving that large unfavorable deviations are exponentially unlikely.

@@ -1,0 +1,131 @@
+\section{Proof of the Logical Lifetime Scaling Law (CKL Condition 5c)}
+\label{app:proof-thm6}
+We now provide a step-by-step perturbative derivation based on Lindbladian Schrieffer–Wolff (LSW) / Kato adiabatic elimination \cite{Reiter2012, BreuerBook, Kessler2012, Macieszczak2016}. The key insight is that the logical error rate is not given by the norm of the effective Liouvillian, but by the square of the effective transition ``amplitude" that connects different logical states.
+
+\paragraph{Setup and Projectors.}
+Let $\cL=\cL_{\mathrm{cool}}+\cL_{\mathrm{phys}}$ with $\cL_{\mathrm{cool}}$ the `fast' cooling generator and $\cL_{\mathrm{phys}}$ the `slow' physical noise, which is composed of jump operators $L_{\mathrm{phys},j} \propto \sqrt{\gammaphys}$. Let $\Pi_L$ be the superoperator projecting onto the code-manifold algebra and $\Pi_{\rm err}=\id-\Pi_L$. We assume Symmetry (5a), so the code space is a decoherence-free subspace for $\cL_{\mathrm{cool}}$. 
+
+\paragraph{Effective dynamics.}
+Now, the dynamics of the density matrix $\rho$, i.e., $d\rho/dt=\cL(\rho)$, can be written as
+\begin{align}
+\frac{d(\Pi_L+\Pi_{\rm err})(\rho)}{dt}=(\Pi_L+\Pi_{\rm err}) \cL (\Pi_L+\Pi_{\rm err}) ((\Pi_L+\Pi_{\rm err})\rho).
+\end{align}
+This will lead to two dynamics, one for the logical state $\rho_L=\Pi_L(\rho)$ and another for error state $\rho_{\rm err}=\Pi_{\rm err}(\rho)$ respectively, 
+\begin{align}
+\frac{d\rho_L}{dt}=\Pi_L\cL \Pi_L(\rho_L)+ \Pi_L\cL \Pi_{\rm err}(\rho_{\rm err}),
+\,\quad\, \frac{d\rho_{\rm err}}{dt}=\Pi_{\rm err}\cL \Pi_L(\rho_L)+ \Pi_{\rm err}\cL \Pi_{\rm err}(\rho_{\rm err}),
+\end{align}
+where we have used the fact that $\Pi_L(\rho_{\rm err})=0$ and $\Pi_{\rm err}(\rho_L)=0$. Also, due to our assumptions that the dynamics is dominated by $\cL_{\rm cool}$, $d\rho_{\rm err}/dt=0$ (error dynamics are fast and reach the steady state quickly), which implies, 
+\begin{align}
+\rho_{\rm err}\approx -\left(\Pi_{\rm err}\cL \Pi_{\rm err}\right)^{-1}\Pi_{\rm err}\cL \Pi_L(\rho_L).
+\end{align}
+Therefore, we end up with an effective dynamics for $\rho_L$ as,
+\begin{align}
+\frac{d\rho_L}{dt}\approx \Pi_L\cL \Pi_L(\rho_L)- \Pi_L\cL \Pi_{\rm err}\left(\Pi_{\rm err}\cL \Pi_{\rm err}\right)^{-1}\Pi_{\rm err}\cL \Pi_L(\rho_L)=\cL_{\rm eff} (\rho_L),
+\end{align}
+where the effective Liouvillian $\cL_{\rm eff}$ is defined as,
+\begin{align}
+\cL_{\rm eff}=\Pi_L\cL \Pi_L -\Pi_L\cL \Pi_{\rm err}\left(\Pi_{\rm err}\cL \Pi_{\rm err}\right)^{-1}\Pi_{\rm err}\cL \Pi_L.
+\end{align}
+
+\paragraph{Spectral Gap and Drazin Inverse.}
+As $\cL_{\rm cool}$ has zero eigenvalues in logical/code space, it is not inverible generally. Assume $\cL_{\mathrm{cool}}|_{\cM_{\rm err}}$ is invertible with spectral gap $\Delta_{\mathrm{cool}}>0$. The Drazin inverse (reduced resolvent) $\mathcal{R} = (\cL_{\mathrm{cool}}|_{\cM_{\rm err}})^{-1} \Pi_{\rm err}$ exists and its norm is bounded by $\|\mathcal{R}\|\le \Delta_{\mathrm{cool}}^{-1}$. Therefore, we can express, $(\Pi_{\rm err}\cL \Pi_{\rm err})^{-1}$ as 
+\begin{align}
+-\left(\Pi_{\rm err}\cL \Pi_{\rm err}\right)^{-1}=\mathcal{R}\sum_{k=0}^{\infty} \left(\Pi_{\rm err}\cL_{\rm noise} \Pi_{\rm err} \mathcal{R}\right)^k,
+\end{align}
+where we are identifying $\cL_{\rm noise}=\cL_{\rm phys}$ due the fact that it is considered perturbation in this analysis. Then, effective Liouvillian $\cL_{\rm eff}$ is,
+\begin{align}
+\cL_{\rm eff}\approx\Pi_L\cL_{\rm noise} \Pi_L +\sum_{k=0}^{\infty} \Pi_L\cL_{\rm noise} \Pi_{\rm err} \mathcal{R} \left(\Pi_{\rm err}\cL_{\rm noise} \Pi_{\rm err} \mathcal{R}\right)^k\Pi_{\rm err}\cL_{\rm noise} \Pi_L,
+\end{align}
+where we assume $\Pi_L\cL_{\rm cool} \Pi_L\approx 0$ as $\cL_{\rm cool}$ is designed to keep logical space stable.
+
+
+\paragraph{Distance-$d$ Selection Rule.}
+For a code of distance $d$, a logical error requires a sequence of at least $d$ physical errors. The lowest-order process that can map one logical state to another is therefore a virtual transition of order $d$.
+
+\paragraph{Effective Logical Transition Amplitude.}
+The amplitude, $A_{\mathrm{logical}}$, for a transition between two logical states is given by a $d$-th order term in the perturbative expansion. This involves $d$ applications of the physical error channel and $d-1$ propagations through the gapped error manifold, mediated by the resolvent $\mathcal{R}$. Now, $d$-th order term in the amplitude is given by, 
+\begin{equation}
+A_{\mathrm{logical}} \sim \Pi_L\cL_{\rm noise} \Pi_{\rm err} \mathcal{R} \left(\Pi_{\rm err}\cL_{\rm noise} \Pi_{\rm err} \mathcal{R}\right)^{d-2}\Pi_{\rm err}\cL_{\rm noise} \Pi_L.
+%\Pi_{\cC} \, [\text{Error}] \, \mathcal{R} \, [\text{Error}] \, \cdots \, \mathcal{R} \, [\text{Error}] \, \Pi_{\cC}.
+\end{equation}
+Considering $\Pi_L\cL_{\rm noise} \Pi_{\rm err}=\cL_{1}$ and $\Pi_{\rm err}\cL_{\rm noise} \Pi_{\rm err}=\cL_2$, we expand above as,
+\begin{equation}
+A_{\mathrm{logical}} \sim \cL_{1} \underbrace{\mathcal{R} \cL_2 \mathcal{R} \cL_2\cdots \mathcal{R} \cL_2}_{(d-2)\,\, \text{times}} \mathcal{R}\cL_1.
+%\Pi_{\cC} \, [\text{Error}] \, \mathcal{R} \, [\text{Error}] \, \cdots \, \mathcal{R} \, [\text{Error}] \, \Pi_{\cC}.
+\end{equation}
+
+Each `incoherent error' term (denoted by $\cL_{1}$ and $\cL_{2}$) is generated by a physical jump operator. In Lindblad form,
+\begin{equation}
+  \cL_{\mathrm{phys}}(\rho) = \sum_j \Big(L_{\mathrm{phys},j} \, \rho \, L_{\mathrm{phys},j}^\dagger - \tfrac12\{L_{\mathrm{phys},j}^\dagger L_{\mathrm{phys},j},\rho\}\Big),
+\end{equation}
+with jump operators $L_{\mathrm{phys},j} = \sqrt{\gamma_{\mathrm{phys},j}} \, \tilde{L}_j$ and $\|\tilde{L}_j\| = O(1)$. The characteristic physical error rate is $\gammaphys := \max_j \gamma_{\mathrm{phys},j}$.
+
+\emph{Amplitude scaling.} In the perturbative Schrieffer--Wolff picture, the effective logical transition amplitude is obtained from products of jump operators and resolvents (not from the norm of $\cL_{\mathrm{phys}}$ directly). A typical $d$-th order contribution to the matrix element between logical states has the structure
+\begin{equation}
+  A_{fi} \sim \langle \psi_f |_L \, L_1 \, \mathcal{R} \, L_2 \, \mathcal{R} \cdots \mathcal{R} \, L_d \, | \psi_i \rangle_L,
+\end{equation}
+where each $L_j$ is one of the $L_{\mathrm{phys},j}$. Since $\|L_j\| \sim \sqrt{\gammaphys}$, a chain of $d$ such factors contributes $(\sqrt{\gammaphys})^d = \gammaphys^{d/2}$ to the amplitude. The $d-1$ resolvents contribute $\|\mathcal{R}\|^{d-1}$.
+
+By the gap assumption on $\cL_{\mathrm{cool}}$, the reduced resolvent satisfies $\|\mathcal{R}\| \le \Delta_{\mathrm{cool}}^{-1}$. Collecting factors and absorbing all $O(1)$ numerical prefactors and path-counting combinatorics into $C_{\mathrm{paths}}$, we obtain the bound
+\begin{equation}
+|A_{\mathrm{logical}}| \lesssim C_{\mathrm{paths}} \, \gammaphys^{d/2}\, \Delta_{\mathrm{cool}}^{-(d-1)}.
+\end{equation}
+
+\paragraph{Logical Error Rate from Amplitude.}
+The logical error rate $\Gamma_L$ is the transition probability per unit time between logical states. In the weak-coupling, Markovian regime, this is governed by Fermi's golden rule.
+
+\emph{Physical assumptions:}
+\begin{enumerate}
+  \item Weak coupling: $\gammaphys \ll \Delta_{\mathrm{cool}}$, so that cooling dynamics are much faster than noise-induced logical transitions.
+  \item Markovian environment: bath correlation times are short compared to the logical timescale, justifying a Lindblad description.
+  \item Born--Markov--secular approximation: second-order perturbation theory in $\cL_{\mathrm{phys}}$ with rapidly oscillating terms averaged out.
+\end{enumerate}
+
+Under these conditions, the transition rate from $|\psi_i\rangle_L$ to $|\psi_f\rangle_L$ is
+\begin{equation}
+  \Gamma_{i \to f} = 2\pi \, |M_{fi}|^2 \, \rho_f,
+\end{equation}
+where $M_{fi}$ is the effective matrix element (here $M_{fi} \sim A_{\mathrm{logical}}$) and $\rho_f$ is the density of final states. For a discrete logical code space, $\rho_f = O(1)$, so the scaling relation
+\begin{equation}
+  \Gamma_L \propto |A_{\mathrm{logical}}|^2
+\end{equation}
+holds.
+
+Substituting the amplitude bound gives
+\begin{align}
+\Gamma_L &\lesssim C' \, \gammaphys^{d}\, \Delta_{\mathrm{cool}}^{-2(d-1)},
+\end{align}
+for some $O(1)$ constant $C'$, which yields the desired scaling once we identify $\Delta_{\mathrm{cool}} \sim \gammacool$.
+\paragraph{The Scaling Law.}
+Identifying the physical error rate $\gammaphys$ and the cooling gap $\Delta_{\mathrm{cool}} \sim \gammacool$, we arrive at the final, correct scaling law:
+\begin{equation}
+\boxed{
+\Gamma_L \propto \gammaphys^{d}\Big/\gammacool^{2(d-1)}.
+}
+\end{equation}
+
+The power of TDAqEC comes from the squared dependence on the cooling gap in the denominator, which arises because the rate is proportional to the square of the suppressed transition amplitude.\hfill$\square$
+
+\paragraph{Auxiliary Lemma A (Selection rule for code distance $d$).}
+Let $\cC$ be a distance $d$ stabilizer code. If $\cL_{\mathrm{phys}}$ decomposes into a sum of local generators of weight $\le 1$, then for all $j<d$, any $j$-th order term in the perturbative expansion of the effective Liouvillian, $\Pi_L\,\cL_{\mathrm{phys}}\,(\mathcal{R}\,\cL_{\mathrm{phys}})^{j-1} \Pi_L$, cannot connect distinct logical states. 
+
+\emph{Proof.} A $j$-th order term in the effective generator arises from a sequence of $j$ applications of $\cL_{\mathrm{phys}}$ interleaved with resolvents $\mathcal{R}$. Each application of $\cL_{\mathrm{phys}}$ introduces at most one local error (weight-1). Thus any such term creates an error pattern of weight at most $j$.
+
+For a stabilizer code of distance $d$, any error of weight $< d$ is correctable. The Knill--Laflamme conditions state that for any correctable error operator $E$ and any pair of logical code states $|\psi_i\rangle_L, |\psi_f\rangle_L$, one has
+\begin{equation}
+  \langle \psi_f | E | \psi_i \rangle_L = \delta_{fi} \, \lambda_E,
+\end{equation}
+where $\lambda_E$ is independent of the logical labels $i,f$. That is, correctable errors act as a scalar on the logical subspace and cannot induce transitions between distinct logical states.
+
+The interleaved resolvents $\mathcal{R}$ describe propagation within the error manifold but do not increase the error weight. Consequently, for $j<d$, all operators appearing in $\Pi_L\,\cL_{\mathrm{phys}}\,(\mathcal{R}\,\cL_{\mathrm{phys}})^{j-1} \Pi_L$ correspond to correctable error paths, and their matrix elements between distinct logical states vanish. Therefore, any $j$-th order contribution with $j<d$ can only renormalize phases of logical states and cannot change the logical information.\hfill$\square$
+
+\paragraph{Auxiliary Lemma B (Series construction).}
+Let $\cL=\cL_{\rm cool}+\varepsilon \mathcal{V}$ with $ \Pi_L (L_k)=0$ $\forall k$, where $L_k \in \cL_{\rm cool}$ and $\cL_{\rm cool}|_{\cM_{\rm err}}$ gapped. The effective generator can be derived via a similarity transform $e^G \cL e^{-G}$ that block-diagonalizes $\cL$ order-by-order in $\varepsilon$. The generator $G$ is purely off-diagonal. Alternatively, the integral representation $\mathcal{R}=\int_0^\infty e^{t\cL_{\rm cool}} \Pi_{\rm err}\,dt$ can be used to obtain a Neumann series for the resolvent of the full Liouvillian, whose projection onto the slow subspace yields the effective dynamics. Convergence holds for $\varepsilon \|\mathcal{R}\| \|\mathcal{V}\| < 1$ (small noise compared to the gap).\hfill$\square$ 
+
+
+
+
+
+
+

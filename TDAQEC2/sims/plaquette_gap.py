@@ -1,7 +1,7 @@
 import os
 import numpy as np
 import qutip as qt
-from sims.common import pauli_ops, projector_minus, liouvillian_gap
+from common import pauli_ops, projector_minus, liouvillian_gap
 
 out_dir = os.path.join(os.path.dirname(__file__), '..', 'results')
 os.makedirs(out_dir, exist_ok=True)

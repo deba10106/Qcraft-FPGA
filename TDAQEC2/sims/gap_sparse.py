@@ -2,7 +2,7 @@ import os
 import numpy as np
 import qutip as qt
 import scipy.sparse.linalg as spla
-from sims.common import pauli_ops, projector_minus
+from common import pauli_ops, projector_minus
 
 out_dir = os.path.join(os.path.dirname(__file__), '..', 'results')
 os.makedirs(out_dir, exist_ok=True)
@@ -41,24 +41,43 @@ def cooling_from_css(N, SX_list, SZ_list, gamma):
 
 def smallest_nonzero_real_gap_sparse(H, c_ops, k=6):
     L = qt.liouvillian(H, c_ops).data.as_scipy()
+    evals = None
+
+    # Prefer computing rightmost eigenvalues (largest real part), which should
+    # include the full 0-eigenspace and the slowest decaying mode.
     try:
-        evals = spla.eigs(L, k=k, sigma=0.0, which='LM', return_eigenvectors=False, tol=1e-7, maxiter=2000)
+        evals = spla.eigs(L, k=k, which='LR', return_eigenvectors=False, tol=1e-10, maxiter=20000)
     except Exception:
-        vals = qt.liouvillian(H, c_ops).eigenenergies()
-        evals = np.array(vals)
-    rp = np.real(evals)
-    rp = rp[np.isfinite(rp)]
-    rp_sorted = np.sort(rp)
-    negatives = [r for r in rp_sorted if r < -1e-9]
-    if not negatives:
+        try:
+            # Shift-invert around 0 as a fallback.
+            evals = spla.eigs(L, k=k, sigma=0.0, which='LM', return_eigenvectors=False, tol=1e-10, maxiter=20000)
+        except Exception:
+            vals = qt.liouvillian(H, c_ops).eigenenergies()
+            evals = np.array(vals)
+
+    evals = np.asarray(evals)
+    evals = evals[np.isfinite(evals)]
+
+    # Filter out (approximately) stationary modes.
+    zero_tol = 1e-8
+    nz = evals[np.abs(evals) > zero_tol]
+    if nz.size == 0:
         return 0.0
-    return -negatives[-1]
+
+    rp = np.real(nz)
+    negatives = rp[rp < -1e-12]
+    if negatives.size == 0:
+        return 0.0
+
+    # Gap is the smallest non-zero decay rate, i.e. the eigenvalue with
+    # real part closest to 0 from below.
+    return float(-np.max(negatives))
 
 
 def run():
     rows = []
     sizes = [(4, 'plaquette'), (6, 'two_plaquettes')]
-    gammas = [0.2, 0.5, 1.0, 2.0]
+    gammas = [0.5, 1.0, 2.0]
     for N, label in sizes:
         X, Y, Z, I = pauli_ops(N)
         H = 0*I
@@ -69,13 +88,33 @@ def run():
             SX_list, SZ_list = two_plaquettes_ops(N)
         for g in gammas:
             c_ops = cooling_from_css(N, SX_list, SZ_list, g)
-            gap = smallest_nonzero_real_gap_sparse(H, c_ops)
+            gap = smallest_nonzero_real_gap_sparse(H, c_ops, k=40)
             rows.append((N, label, g, gap))
     path = os.path.join(out_dir, 'gap_sparse.csv')
     with open(path, 'w') as f:
         f.write('N,label,gamma,gap\n')
         for N, label, g, gap in rows:
             f.write(f'{N},{label},{g},{gap}\n')
+    try:
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+
+        plt.figure(figsize=(4.8, 3.4))
+        for N, label in sizes:
+            xs = [g for (NN, ll, g, gap) in rows if NN == N and ll == label]
+            ys = [gap for (NN, ll, g, gap) in rows if NN == N and ll == label]
+            plt.plot(xs, ys, 'o-', label=label)
+        plt.xlabel(r'$\gamma_{\rm cool}$')
+        plt.ylabel(r'$\Delta(\mathcal{L})$')
+        plt.title('Liouvillian gap estimate (sparse eigensolver)')
+        plt.grid(alpha=0.25)
+        plt.legend(fontsize=8)
+        plt.tight_layout()
+        plt.savefig(os.path.join(out_dir, 'gap_sparse.png'), dpi=150)
+        plt.close()
+    except Exception:
+        pass
     print('Saved:')
     print(path)
 

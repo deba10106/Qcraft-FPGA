@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.10.16)  18 NOV 2025 09:46
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.10.16)  26 MAR 2026 07:03
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -319,6 +319,15 @@ Package bm Info: No bold for \U/msb/m/n, using \pmb.
 LaTeX Font Info:    Redeclaring math alphabet \mathbf on input line 149.
 LaTeX Info: Redefining \bm on input line 219.
 )
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/color.sty
+Package: color 2022/01/06 v1.3d Standard LaTeX Color (DPC)
+
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package color Info: Driver file: pdftex.def on input line 149.
+
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/mathcolor.ltx))
 (/usr/share/texlive/texmf-dist/tex/latex/hyperref/hyperref.sty
 Package: hyperref 2024-01-20 v7.01h Hypertext links for LaTeX
 
@@ -460,10 +469,10 @@ Package: balance 1999/02/23 4.3 (PWD)
 )
 \c@theorem=\count303
 Class revtex4-2 Info: Unrecognized LaTeX tabular. Please update this document c
-lass! (Proceeding with fingers crossed.) on input line 68.
-Class revtex4-2 Info: cite was not loaded (OK!) on input line 68.
-Class revtex4-2 Info: mcite was not loaded (OK!) on input line 68.
-Class revtex4-2 Info: multicol was not loaded (OK!) on input line 68.
+lass! (Proceeding with fingers crossed.) on input line 69.
+Class revtex4-2 Info: cite was not loaded (OK!) on input line 69.
+Class revtex4-2 Info: mcite was not loaded (OK!) on input line 69.
+Class revtex4-2 Info: multicol was not loaded (OK!) on input line 69.
 
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
@@ -473,37 +482,37 @@ File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 (./paper.aux)
 \openout1 = `paper.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 68.
-LaTeX Font Info:    ... okay on input line 68.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 68.
-LaTeX Font Info:    ... okay on input line 68.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 68.
-LaTeX Font Info:    ... okay on input line 68.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 68.
-LaTeX Font Info:    ... okay on input line 68.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 68.
-LaTeX Font Info:    ... okay on input line 68.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 68.
-LaTeX Font Info:    ... okay on input line 68.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 68.
-LaTeX Font Info:    ... okay on input line 68.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 68.
-LaTeX Font Info:    ... okay on input line 68.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 68.
-LaTeX Font Info:    ... okay on input line 68.
-LaTeX Info: Redefining \microtypecontext on input line 68.
-Package microtype Info: Applying patch `item' on input line 68.
-Package microtype Info: Applying patch `toc' on input line 68.
-Package microtype Info: Applying patch `eqnum' on input line 68.
-Package microtype Info: Applying patch `footnote' on input line 68.
-Package microtype Info: Applying patch `verbatim' on input line 68.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 69.
+LaTeX Font Info:    ... okay on input line 69.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 69.
+LaTeX Font Info:    ... okay on input line 69.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 69.
+LaTeX Font Info:    ... okay on input line 69.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 69.
+LaTeX Font Info:    ... okay on input line 69.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 69.
+LaTeX Font Info:    ... okay on input line 69.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 69.
+LaTeX Font Info:    ... okay on input line 69.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 69.
+LaTeX Font Info:    ... okay on input line 69.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 69.
+LaTeX Font Info:    ... okay on input line 69.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 69.
+LaTeX Font Info:    ... okay on input line 69.
+LaTeX Info: Redefining \microtypecontext on input line 69.
+Package microtype Info: Applying patch `item' on input line 69.
+Package microtype Info: Applying patch `toc' on input line 69.
+Package microtype Info: Applying patch `eqnum' on input line 69.
+Package microtype Info: Applying patch `footnote' on input line 69.
+Package microtype Info: Applying patch `verbatim' on input line 69.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
 Package microtype Info: Automatic font expansion enabled (level 2),
 (microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
 Package microtype Info: Using default expansion set `alltext-nott'.
-LaTeX Info: Redefining \showhyphens on input line 68.
+LaTeX Info: Redefining \showhyphens on input line 69.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
@@ -533,16 +542,16 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-Package hyperref Info: Link coloring OFF on input line 68.
+Package hyperref Info: Link coloring OFF on input line 69.
 
 (./paper.out) (./paper.out)
 \@outlinefile=\write4
 \openout4 = `paper.out'.
 
-Class revtex4-2 Info: Taking \maketitle back from hyperref on input line 68.
+Class revtex4-2 Info: Taking \maketitle back from hyperref on input line 69.
 \openout3 = `paperNotes.bib'.
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 80.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 82.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
@@ -551,7 +560,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 80.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 82.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -560,34 +569,34 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
-Underfull \hbox (badness 2393) in paragraph at lines 107--108
+Underfull \hbox (badness 4108) in paragraph at lines 93--94
+[]\OT1/cmr/m/n/10 (+20) Our re-sults com-ple-ment the Con-tin-u-ous Knill--
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 93--94
+\OT1/cmr/m/n/10 (+20) Laflamme (CKL) per-spec-tive de-vel-oped in
+ []
+
+
+Underfull \hbox (badness 1755) in paragraph at lines 93--94
+\OT1/cmr/m/n/10 (+20) ter-i-za-tion and ex-plicit con-ver-gence and ro-bust-nes
+s
+ []
+
+
+Underfull \hbox (badness 2393) in paragraph at lines 101--102
 []\OT1/cmr/m/n/10 (+20) Our work es-tab-lishes a rig-or-ous foun-da-tion for
  []
 
-[1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/en
-c/dvips/cm-super/cm-super-ts1.enc}]
-Overfull \hbox (16.29404pt too wide) detected at line 114
-[][][]\OML/cmm/m/it/10 P[] \OT1/cmr/m/n/10 := []\OML/cmm/m/it/10 ;  P[] \OT1/cm
-r/m/n/10 + \OML/cmm/m/it/10 P[] \OT1/cmr/m/n/10 = \OML/cmm/m/it/10 I;  P[]P[] \
-OT1/cmr/m/n/10 = \OML/cmm/m/it/10 P[]:
- []
-
-
-Overfull \hbox (45.35976pt too wide) detected at line 136
-[][][]\OML/cmm/m/it/10 U[] \OT1/cmr/m/n/10 : [](\OML/cmm/m/it/10 P[]\OT1/cmr/m/
-n/10 ) \OMS/cmsy/m/n/10 ! []\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 P[]\OT1/cmr/m/n/1
-0 )\OML/cmm/m/it/10 ;  U[]P[] \OT1/cmr/m/n/10 = \OML/cmm/m/it/10 U[];  P[]U[] \
-OT1/cmr/m/n/10 = 0\OML/cmm/m/it/10 :
- []
-
-
-Underfull \hbox (badness 1354) in paragraph at lines 155--156
+[1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
+Underfull \hbox (badness 1354) in paragraph at lines 150--151
  []\OT1/cmr/bx/n/10 (+20) No ad-di-tional con-served quan-ti-ties: \OT1/cmr/m/n
 /10 (+20) Be-
  []
 
 [2]
-Overfull \hbox (9.86406pt too wide) detected at line 182
+Overfull \hbox (9.86406pt too wide) detected at line 176
 []\OT1/cmr/m/n/10 (\OMS/cmsy/m/n/10 L\OT1/cmr/m/n/10 ) = []\OML/cmm/m/it/10 ^^Z
  \OMS/cmsy/m/n/10 2 B[]\OT1/cmr/m/n/10 (\OMS/cmsy/m/n/10 H\OT1/cmr/m/n/10 ) : \
 OML/cmm/m/it/10 ^^Z \OMS/cmsy/m/n/10 ^^U \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 ;  [
@@ -595,87 +604,83 @@ OML/cmm/m/it/10 ^^Z \OMS/cmsy/m/n/10 ^^U \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 ;  [
 t/10 P[] ^^Z P[][]:
  []
 
-
-Overfull \hbox (42.71942pt too wide) detected at line 224
-[][][]\OML/cmm/m/it/10 v[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 t\OT1/cmr/m/n/10 ) 
-\OMS/cmsy/m/n/10 ^^T \OML/cmm/m/it/10 e[]v[]\OT1/cmr/m/n/10 (0)\OML/cmm/m/it/10
- ;  V\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 t\OT1/cmr/m/n/10 ) \OMS/cmsy/m/n/10 ^^T 
-\OML/cmm/m/it/10 e[]V\OT1/cmr/m/n/10 (0)\OML/cmm/m/it/10 ;  []\OT1/cmr/m/n/10 ^
-^@[] := [] ^^@[]\OML/cmm/m/it/10 :
+[3]
+<v.0/results/gap_sparse.png, id=271, 346.896pt x 245.718pt>
+File: v.0/results/gap_sparse.png Graphic file (type png)
+<use v.0/results/gap_sparse.png>
+Package pdftex.def Info: v.0/results/gap_sparse.png  used on input line 251.
+(pdftex.def)             Requested size: 184.5pt x 130.68733pt.
+ [4 <./v.0/results/gap_sparse.png>]
+Underfull \hbox (badness 1048) in paragraph at lines 343--344
+[]\OT1/cmr/m/n/10 (+20) [\OML/cmm/m/it/10 P[]^^Z\OT1/cmr/m/n/10 (+20) (\OML/cmm
+/m/it/10 t\OT1/cmr/m/n/10 (+20) )] = \OML/cmm/m/it/10 ^^Z[]\OT1/cmr/m/n/10 (+20
+) (\OML/cmm/m/it/10 t\OT1/cmr/m/n/10 (+20) )$, so the Lya-punov bound of
  []
 
-[3] [4]
-Underfull \hbox (badness 10000) in paragraph at lines 329--330
+[5]
+Underfull \hbox (badness 10000) in paragraph at lines 357--358
  []\OT1/cmr/m/it/10 (+20) d. Reinforcement-learning ap-proaches (Zeng et
  []
 
 
-Underfull \hbox (badness 2671) in paragraph at lines 347--348
+Underfull \hbox (badness 2875) in paragraph at lines 365--366
+ []\OT1/cmr/m/n/10 (+20) TDAQEC1 in-tro-duced the Con-tin-u-ous Knill--
+ []
+
+
+Underfull \hbox (badness 1314) in paragraph at lines 366--367
+ []\OT1/cmr/m/n/10 (+20) The present work fo-cuses on sta-bi-lizer codes
+ []
+
+
+Underfull \hbox (badness 2547) in paragraph at lines 366--367
+ \OT1/cmr/m/n/10 (+20) ex-act char-ac-ter-i-za-tion of fixed points (The-o-
+ []
+
+
+Underfull \hbox (badness 2671) in paragraph at lines 373--374
 []\OT1/cmr/m/n/10 (+20) Our re-sults es-tab-lish a rig-or-ous foun-da-tion for
  []
 
-[5]
-Underfull \hbox (badness 1303) in paragraph at lines 392--393
- []\OT1/cmr/m/n/10 (+20) Dynamical de-cou-pling of cor-re-lated noise
- []
-
-[6]
-<results/plaquette_code_prob.png, id=372, 433.62pt x 289.08pt>
-File: results/plaquette_code_prob.png Graphic file (type png)
-<use results/plaquette_code_prob.png>
-Package pdftex.def Info: results/plaquette_code_prob.png  used on input line 44
-1.
+[6] [7]
+<v.0/results/plaquette_code_prob.png, id=424, 433.62pt x 289.08pt>
+File: v.0/results/plaquette_code_prob.png Graphic file (type png)
+<use v.0/results/plaquette_code_prob.png>
+Package pdftex.def Info: v.0/results/plaquette_code_prob.png  used on input lin
+e 421.
 (pdftex.def)             Requested size: 229.49844pt x 152.99994pt.
-<results/plaquette_stabilizers.png, id=374, 433.62pt x 289.08pt>
-File: results/plaquette_stabilizers.png Graphic file (type png)
-<use results/plaquette_stabilizers.png>
-Package pdftex.def Info: results/plaquette_stabilizers.png  used on input line 
-442.
+<v.0/results/plaquette_stabilizers.png, id=425, 433.62pt x 289.08pt>
+File: v.0/results/plaquette_stabilizers.png Graphic file (type png)
+<use v.0/results/plaquette_stabilizers.png>
+Package pdftex.def Info: v.0/results/plaquette_stabilizers.png  used on input l
+ine 422.
 (pdftex.def)             Requested size: 229.49844pt x 152.99994pt.
-<results/mapping_T1_100.png, id=381, 433.62pt x 289.08pt>
-File: results/mapping_T1_100.png Graphic file (type png)
-<use results/mapping_T1_100.png>
-Package pdftex.def Info: results/mapping_T1_100.png  used on input line 449.
-(pdftex.def)             Requested size: 163.20374pt x 108.80171pt.
-<results/mapping_T1_200.png, id=382, 433.62pt x 289.08pt>
-File: results/mapping_T1_200.png Graphic file (type png)
-<use results/mapping_T1_200.png>
-Package pdftex.def Info: results/mapping_T1_200.png  used on input line 450.
-(pdftex.def)             Requested size: 163.20374pt x 108.80171pt.
-<results/mapping_T1_400.png, id=383, 433.62pt x 289.08pt>
-File: results/mapping_T1_400.png Graphic file (type png)
-<use results/mapping_T1_400.png>
-Package pdftex.def Info: results/mapping_T1_400.png  used on input line 451.
-(pdftex.def)             Requested size: 163.20374pt x 108.80171pt.
-<results/mapping_Tphi_200.png, id=384, 433.62pt x 289.08pt>
-File: results/mapping_Tphi_200.png Graphic file (type png)
-<use results/mapping_Tphi_200.png>
-Package pdftex.def Info: results/mapping_Tphi_200.png  used on input line 452.
-(pdftex.def)             Requested size: 163.20374pt x 108.80171pt.
-<results/mapping_Tphi_400.png, id=385, 433.62pt x 289.08pt>
-File: results/mapping_Tphi_400.png Graphic file (type png)
-<use results/mapping_Tphi_400.png>
-Package pdftex.def Info: results/mapping_Tphi_400.png  used on input line 453.
-(pdftex.def)             Requested size: 163.20374pt x 108.80171pt.
-<results/mapping_Tphi_800.png, id=386, 433.62pt x 289.08pt>
-File: results/mapping_Tphi_800.png Graphic file (type png)
-<use results/mapping_Tphi_800.png>
-Package pdftex.def Info: results/mapping_Tphi_800.png  used on input line 454.
-(pdftex.def)             Requested size: 163.20374pt x 108.80171pt.
-<results/cooling_chain_fidelity.png, id=391, 433.62pt x 289.08pt>
-File: results/cooling_chain_fidelity.png Graphic file (type png)
-<use results/cooling_chain_fidelity.png>
-Package pdftex.def Info: results/cooling_chain_fidelity.png  used on input line
- 461.
+<v.0/results/mapping_T1_overlay.png, id=436, 332.442pt x 245.718pt>
+File: v.0/results/mapping_T1_overlay.png Graphic file (type png)
+<use v.0/results/mapping_T1_overlay.png>
+Package pdftex.def Info: v.0/results/mapping_T1_overlay.png  used on input line
+ 429.
+(pdftex.def)             Requested size: 244.79782pt x 180.93611pt.
+<v.0/results/mapping_Tphi_overlay.png, id=437, 332.442pt x 245.718pt>
+File: v.0/results/mapping_Tphi_overlay.png Graphic file (type png)
+<use v.0/results/mapping_Tphi_overlay.png>
+Package pdftex.def Info: v.0/results/mapping_Tphi_overlay.png  used on input li
+ne 430.
+(pdftex.def)             Requested size: 244.79782pt x 180.93611pt.
+<v.0/results/cooling_chain_fidelity.png, id=444, 433.62pt x 289.08pt>
+File: v.0/results/cooling_chain_fidelity.png Graphic file (type png)
+<use v.0/results/cooling_chain_fidelity.png>
+Package pdftex.def Info: v.0/results/cooling_chain_fidelity.png  used on input 
+line 437.
 (pdftex.def)             Requested size: 229.49844pt x 152.99994pt.
-<results/gate_interference_fidelity.png, id=392, 433.62pt x 289.08pt>
-File: results/gate_interference_fidelity.png Graphic file (type png)
-<use results/gate_interference_fidelity.png>
-Package pdftex.def Info: results/gate_interference_fidelity.png  used on input 
-line 462.
+<v.0/results/gate_interference_fidelity.png, id=445, 433.62pt x 289.08pt>
+File: v.0/results/gate_interference_fidelity.png Graphic file (type png)
+<use v.0/results/gate_interference_fidelity.png>
+Package pdftex.def Info: v.0/results/gate_interference_fidelity.png  used on in
+put line 438.
 (pdftex.def)             Requested size: 229.49844pt x 152.99994pt.
 
-Underfull \hbox (badness 8075) in paragraph at lines 470--471
+Underfull \hbox (badness 8075) in paragraph at lines 446--447
  []\OT1/cmr/m/it/10 (+20) Correlated er-rors.[] \OT1/cmr/m/n/10 (+20) In-cor-po
 -rat-ing correlated-error
  []
@@ -685,53 +690,92 @@ Underfull \hbox (badness 1152) in paragraph at lines 171--176
  []\OT1/cmr/m/n/9 (+20) K. Geer-lings, Z. Legh-tas, I. M. Pop, S. Shankar,
  []
 
-) [7] [8 <./results/plaquette_code_prob.png> <./results/plaquette_stabilizers.p
-ng> <./results/mapping_T1_100.png> <./results/mapping_T1_200.png> <./results/ma
-pping_T1_400.png> <./results/mapping_Tphi_200.png> <./results/mapping_Tphi_400.
-png> <./results/mapping_Tphi_800.png>] [9 <./results/cooling_chain_fidelity.png
-> <./results/gate_interference_fidelity.png>] [10] [11] [12] (./paper.aux)
+[8]) [9 <./v.0/results/plaquette_code_prob.png> <./v.0/results/plaquette_stabil
+izers.png> <./v.0/results/mapping_T1_overlay.png> <./v.0/results/mapping_Tphi_o
+verlay.png>] [10 <./v.0/results/cooling_chain_fidelity.png> <./v.0/results/gate
+_interference_fidelity.png>] [11]
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `cmtt' (encoding: OT1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+ [12] (./paper.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
-Package rerunfilecheck Info: File `paper.out' has not changed.
-(rerunfilecheck)             Checksum: 41291825793ED185B7BF977DC60FB890;6400.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+
+Package rerunfilecheck Warning: File `paper.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+Package rerunfilecheck Info: Checksums for `paper.out':
+(rerunfilecheck)             Before: C5BA3469012F4214D66CB8BBD9CC2A90;6428
+(rerunfilecheck)             After:  BEC41938EE86DCB69F7C75EF69C556CB;6428.
  ) 
 Here is how much of TeX's memory you used:
- 15080 strings out of 474222
- 229984 string characters out of 5748732
- 1968975 words of memory out of 5000000
- 36720 multiletter control sequences out of 15000+600000
- 580839 words of font info for 218 fonts, out of 8000000 for 9000
+ 15190 strings out of 474222
+ 231993 string characters out of 5748732
+ 1959975 words of memory out of 5000000
+ 36809 multiletter control sequences out of 15000+600000
+ 580379 words of font info for 212 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,12n,79p,1353b,615s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></us
-r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/shar
-e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx9.pfb></usr/share/texli
-ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/tex
-mf-dist/fonts/type1/public/amsfonts/cmextra/cmex9.pfb></usr/share/texlive/texmf
--dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/
-fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/t
-ype1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/pu
-blic/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/am
-sfonts/cm/cmmi9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/
-cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5
-.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></u
-sr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share
-/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive
-/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/share/texlive/texmf-d
-ist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fo
-nts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/fonts/typ
-e1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/publ
-ic/amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsf
-onts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/c
-m/cmti9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/
-msam10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/m
-sbm10.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1000.pfb>
-Output written on paper.pdf (12 pages, 723090 bytes).
+ 75i,12n,79p,1687b,740s stack positions out of 10000i,1000n,20000p,200000b,200000s
+
+pdfTeX warning (dest): name{equation.4.9} has been referenced but does not exis
+t, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{equation.4.10} has been referenced but does not exi
+st, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{section*.58} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{section*.57} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{section*.56} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{section*.55} has been referenced but does not exist
+, replaced by a fixed one
+
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/
+share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/
+texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx9.pfb></usr/share/texlive
+/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf
+-dist/fonts/type1/public/amsfonts/cmextra/cmex9.pfb></usr/share/texlive/texmf-d
+ist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fo
+nts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/typ
+e1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/publ
+ic/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsf
+onts/cm/cmmi9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm
+/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.p
+fb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr
+/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/t
+exlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/t
+exmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/share/texlive/texmf-dis
+t/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/font
+s/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/fonts/type1
+/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public
+/amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfon
+ts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/
+cmti9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.
+pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.p
+fb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pf
+b>
+Output written on paper.pdf (12 pages, 683953 bytes).
 PDF statistics:
- 657 PDF objects out of 1000 (max. 8388607)
- 559 compressed objects within 6 object streams
- 159 named destinations out of 1000 (max. 500000)
- 39227 words of extra memory for PDF output out of 42996 (max. 10000000)
+ 715 PDF objects out of 1000 (max. 8388607)
+ 617 compressed objects within 7 object streams
+ 186 named destinations out of 1000 (max. 500000)
+ 37676 words of extra memory for PDF output out of 42996 (max. 10000000)
 

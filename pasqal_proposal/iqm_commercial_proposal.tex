@@ -1,0 +1,801 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{
+    arrows.meta,
+    positioning,
+    shapes.geometric,
+    shapes.misc,
+    fit,
+    calc,
+    decorations.pathreplacing,
+    arrows,
+    shapes,
+    backgrounds,
+    patterns,
+    decorations.markings,
+    automata
+}
+
+\DeclareMathOperator{\Tr}{Tr}
+
+% Page layout
+\geometry{
+    a4paper,
+    margin=20mm,
+    top=25mm,
+    bottom=25mm
+}
+
+% Custom colors
+\definecolor{titleblue}{RGB}{0, 51, 102}
+\definecolor{iqmblue}{RGB}{0, 102, 204}
+\definecolor{cloudcolor}{RGB}{100, 149, 237}
+\definecolor{fpgacolor}{RGB}{255, 140, 0}
+\definecolor{qpucolor}{RGB}{34, 139, 34}
+
+% Custom section formatting
+\usepackage{titlesec}
+\titleformat{\section}
+    {\Large\bfseries\color{titleblue}}
+    {\thesection.}
+    {1em}
+    {}
+    [\titlerule]
+
+\titleformat{\subsection}
+    {\large\bfseries\color{titleblue}}
+    {\thesubsection.}
+    {1em}
+    {}
+
+% Title
+\title{\textbf{\LARGE Unified QEC Platform for IQM Hybrid DAQC Systems}\\[0.4cm]
+\large A Strategic Commercial Collaboration Proposal}
+\author{Qcraft Platform \& TDAQEC Project\\[0.2cm]
+\small Principal Investigator: Debasis Mondal\\[0.1cm]
+\small In Partnership with Qruise GmbH}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Executive Summary}
+
+We propose a **16-week strategic collaboration** to integrate the Qcraft unified quantum error correction platform with IQM's hybrid digital-analog quantum computing (DAQC) systems. Our platform uniquely combines traditional syndrome-decode-feedback QEC with thermodynamic autonomous correction, providing the first complete solution optimized for hybrid digital-analog workflows.
+
+\subsection*{Perfect Alignment with IQM's Vision}
+
+IQM's hybrid DAQC approach merges discrete digital gates with continuous analog evolution. This requires error correction that can:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item Protect digital gate operations with fast syndrome extraction and feedback
+    \item Stabilize analog evolution phases without disrupting continuous dynamics
+    \item Seamlessly transition between digital and analog regimes
+    \item Minimize overhead to maximize the efficiency gains of DAQC
+\end{itemize}
+
+\textbf{Qcraft delivers exactly this} through a cloud-FPGA co-design architecture with dual QEC modules.
+
+\subsection*{Key Value Propositions}
+
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+    \item \textbf{Unified platform:} First QEC solution combining digital (Module 1) + autonomous (Module 2) correction for hybrid DAQC
+    \item \textbf{Cloud-FPGA co-design:} Qcraft Cloud orchestrates ML policies while Qcraft-FPGA executes real-time control
+    \item \textbf{Superconducting-optimized:} Native support for IQM's microwave pulse-based control architecture
+    \item \textbf{Proven technology:} Patent-pending FPGA implementation, published theoretical foundations, multi-platform deployment
+    \item \textbf{Scalability:} Designed for 54+ qubit systems with efficient resource utilization
+\end{itemize}
+
+\subsection*{Budget \& Timeline}
+
+\textbf{Budget:} €180,000--€220,000 \quad|\quad \textbf{Duration:} 16 weeks (4 months)
+
+\vspace{0.5cm}
+
+\section{Qcraft Platform Architecture}
+
+\subsection{High-Level System Overview}
+
+Figure~\ref{fig:system_overview} shows the complete Qcraft platform integrated with IQM's quantum control stack.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    node distance=1.5cm,
+    font=\small,
+    cloudbox/.style={
+        draw=cloudcolor,
+        thick,
+        rounded corners,
+        fill=cloudcolor!20,
+        minimum width=3.5cm,
+        minimum height=1.1cm,
+        align=center
+    },
+    fpgabox/.style={
+        draw=fpgacolor,
+        thick,
+        rounded corners,
+        fill=fpgacolor!20,
+        minimum width=3.3cm,
+        minimum height=1cm,
+        align=center
+    },
+    qpubox/.style={
+        draw=qpucolor,
+        thick,
+        rounded corners,
+        fill=qpucolor!20,
+        minimum width=3.5cm,
+        minimum height=1cm,
+        align=center
+    },
+    layer/.style={
+        draw,
+        thick,
+        rounded corners,
+        inner sep=0.4cm
+    }
+]
+
+% Cloud Layer
+\node[layer, fill=cloudcolor!10, minimum width=12cm, minimum height=4cm] (cloud_layer) {};
+\node[cloudbox] at ([xshift=-3.8cm,yshift=1.2cm]cloud_layer.center) (ml_training) {ML Policy\\{\tiny Training}};
+\node[cloudbox] at ([yshift=1.2cm]cloud_layer.center) (circuit_compiler) {Circuit Compiler\\{\tiny \& Optimizer}};
+\node[cloudbox] at ([xshift=3.8cm,yshift=1.2cm]cloud_layer.center) (telemetry) {Telemetry\\{\tiny Analysis}};
+\node[cloudbox] at ([yshift=-0.4cm]cloud_layer.center) (policy_registry) {Policy Registry\\{\tiny \& Deployment}};
+\node at ([yshift=2.2cm]cloud_layer.north) {\textbf{Qcraft Cloud}};
+
+% FPGA Layer
+\node[layer, fill=fpgacolor!10, minimum width=12cm, minimum height=5cm, below=1.0cm of cloud_layer] (fpga_layer) {};
+
+\node[fpgabox, fill=blue!30] at ([xshift=-3.2cm, yshift=1.4cm]fpga_layer.center) (module1) {Module 1\\{\tiny Digital QEC}};
+\node[fpgabox, fill=orange!30] at ([xshift=3.2cm, yshift=1.4cm]fpga_layer.center) (module2) {Module 2\\{\tiny TDAQEC}};
+
+\node[fpgabox, fill=gray!20] at ([yshift=0cm]fpga_layer.center) (mode_control) {Mode Controller\\{\tiny \& Scheduler}};
+\node[fpgabox, fill=gray!20, below=0.5cm of mode_control] (signal_proc) {Signal Processing\\{\tiny \& DAC/ADC}};
+
+\node at ([yshift=2.6cm]fpga_layer.north) {\textbf{Qcraft-FPGA}};
+
+% QPU Layer
+\node[layer, fill=qpucolor!10, minimum width=12cm, minimum height=2.8cm, below=1.0cm of fpga_layer] (qpu_layer) {};
+\node[qpubox] at ([yshift=0.4cm]qpu_layer.center) (iqm_controller) {IQM QPU Controller};
+\node[qpubox, below=0.4cm of iqm_controller] (supercond_qubits) {Superconducting\\{\tiny Qubits}};
+\node at ([yshift=1.3cm]qpu_layer.north) {\textbf{IQM Hardware}};
+
+% Connections
+\draw[<->, very thick, cloudcolor] (circuit_compiler.south) |- ++(0,-0.6) -| node[right, font=\tiny, pos=0.65] {Circuits} (module1.north);
+\draw[<->, very thick, cloudcolor] (policy_registry.south) |- ++(0,-0.6) -| node[left, font=\tiny, pos=0.65] {Policies} (module2.north);
+\draw[->, very thick, cloudcolor] (telemetry.south) |- ++(0,-0.6) -| ([yshift=0.3cm]module2.north);
+\draw[->, very thick, cloudcolor] (ml_training.south) |- ++(0,-0.6) -| ([yshift=0.3cm]module1.north);
+
+\draw[<->, thick] (module1.south) -- (mode_control.north west);
+\draw[<->, thick] (module2.south) -- (mode_control.north east);
+\draw[<->, thick] (mode_control.south) -- (signal_proc.north);
+
+\draw[<->, very thick, fpgacolor] (signal_proc.south) -- node[right, font=\tiny] {Control/Data} (iqm_controller.north);
+\draw[<->, very thick, qpucolor] (iqm_controller.south) -- node[right, font=\tiny] {Pulses/Readout} (supercond_qubits.north);
+
+% External connection
+\draw[<->, very thick, dashed] ([xshift=-6cm]cloud_layer.west) -- (cloud_layer.west) node[midway, above, font=\tiny] {API};
+
+\end{tikzpicture}
+\caption{Qcraft platform architecture integrated with IQM quantum control stack.}
+\label{fig:system_overview}
+\end{figure}
+
+\subsection{Qcraft Cloud: Orchestration \& Intelligence Layer}
+
+Qcraft Cloud is a \textbf{cloud-native platform} that manages quantum error correction workflows:
+
+\textbf{Core Functions:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Circuit Compilation:} Transforms logical circuits into fault-tolerant implementations
+    \item \textbf{Policy Training:} Trains ML decoder models and RL cooling policies offline
+    \item \textbf{Adaptive Optimization:} Analyzes telemetry and updates policies in real-time
+    \item \textbf{Resource Management:} Optimizes qubit allocation and QEC code selection
+\end{itemize}
+
+\textbf{Key Components:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{ML Pipeline:} PyTorch-based training of neural decoders and GNN models
+    \item \textbf{Policy Registry:} Versioned storage of LUTs, FSMs, and ML models
+    \item \textbf{Telemetry Engine:} Real-time syndrome analysis and performance monitoring
+    \item \textbf{Integration APIs:} RESTful and gRPC interfaces to quantum control stacks
+\end{itemize}
+
+\subsection{Qcraft-FPGA: Real-Time Execution Layer}
+
+Qcraft-FPGA implements \textbf{dual-module QEC} on FPGA hardware for sub-microsecond latency.
+
+\subsubsection{Module 1: Digital QEC (Syndrome-Decode-Feedback)}
+
+Figure~\ref{fig:module1_arch} details the Module 1 architecture.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    node distance=1.2cm,
+    font=\footnotesize,
+    box/.style={
+        draw,
+        thick,
+        rounded corners,
+        minimum width=2.5cm,
+        minimum height=0.8cm,
+        align=center,
+        fill=blue!15
+    }
+]
+
+\node[box] (syndrome_stream) {Syndrome\\Stream};
+\node[box, below=of syndrome_stream] (syndrome_buffer) {Syndrome\\Buffer};
+\node[box, below left=0.8cm and 1cm of syndrome_buffer] (lut_decoder) {LUT\\Decoder};
+\node[box, below right=0.8cm and 1cm of syndrome_buffer] (ml_decoder) {ML\\Decoder};
+\node[box, below=1.5cm of syndrome_buffer] (decoder_mux) {Decoder\\Multiplexer};
+\node[box, below=of decoder_mux] (correction_map) {Correction\\Mapping};
+\node[box, below=of correction_map] (feedback_ctrl) {Feedback\\Controller};
+\node[box, below=of feedback_ctrl] (pulse_gen) {Pulse\\Generator};
+
+% Side components
+\node[box, right=2cm of syndrome_buffer, fill=yellow!20] (cloud_lut) {Cloud\\LUT Update};
+\node[box, right=2cm of ml_decoder, fill=yellow!20] (cloud_ml) {Cloud\\ML Update};
+
+% Connections
+\draw[->] (syndrome_stream) -- (syndrome_buffer);
+\draw[->] (syndrome_buffer) -- (lut_decoder);
+\draw[->] (syndrome_buffer) -- (ml_decoder);
+\draw[->] (lut_decoder) -- (decoder_mux);
+\draw[->] (ml_decoder) -- (decoder_mux);
+\draw[->] (decoder_mux) -- (correction_map);
+\draw[->] (correction_map) -- (feedback_ctrl);
+\draw[->] (feedback_ctrl) -- (pulse_gen);
+
+\draw[->, dashed, cloudcolor] (cloud_lut) -- (lut_decoder);
+\draw[->, dashed, cloudcolor] (cloud_ml) -- (ml_decoder);
+
+% Output
+\draw[->, very thick] (pulse_gen) -- ++(0,-0.8) node[below] {To QPU};
+
+% Timing annotation
+\node[draw, dashed, fit=(syndrome_buffer) (decoder_mux), inner sep=0.2cm, label={[font=\tiny]above right:$<$ 1 $\mu$s}] {};
+
+\end{tikzpicture}
+\caption{Module 1 architecture: Digital syndrome-decode-feedback loop with cloud-updated policies.}
+\label{fig:module1_arch}
+\end{figure}
+
+\textbf{Key Features:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Latency:} Sub-microsecond syndrome-to-correction
+    \item \textbf{Decoders:} LUT (fast), ML neural networks, Union-Find, MWPM
+    \item \textbf{Adaptive:} Cloud updates decoder policies based on noise drift
+    \item \textbf{Codes:} Surface, qLDPC, arbitrary stabilizer codes
+\end{itemize}
+
+\subsubsection{Module 2: TDAQEC (Autonomous Thermodynamic Cooling)}
+
+Figure~\ref{fig:module2_arch} details the Module 2 architecture.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    node distance=1.2cm,
+    font=\footnotesize,
+    box/.style={
+        draw,
+        thick,
+        rounded corners,
+        minimum width=2.5cm,
+        minimum height=0.8cm,
+        align=center,
+        fill=orange!15
+    }
+]
+
+\node[box] (syndrome_mon) {Syndrome\\Monitor};
+\node[box, below=of syndrome_mon] (defect_calc) {Defect Weight\\Calculator};
+\node[box, below=of defect_calc] (lyapunov) {Lyapunov\\Monitor};
+\node[box, below left=0.8cm and 1cm of lyapunov] (liouvillian) {Liouvillian\\Engine};
+\node[box, below right=0.8cm and 1cm of lyapunov] (rl_policy) {RL Policy\\Network};
+\node[box, below=1.5cm of lyapunov] (cooling_ctrl) {Cooling Rate\\Controller};
+\node[box, below=of cooling_ctrl] (safety) {Safety\\Interlock};
+\node[box, below=of safety] (waveform_gen) {Cooling\\Waveform Gen};
+
+% Side components
+\node[box, right=2cm of rl_policy, fill=yellow!20] (cloud_rl) {Cloud\\RL Training};
+\node[box, right=2cm of liouvillian, fill=yellow!20] (cloud_calib) {Cloud\\Calibration};
+
+% Connections
+\draw[->] (syndrome_mon) -- (defect_calc);
+\draw[->] (defect_calc) -- (lyapunov);
+\draw[->] (lyapunov) -- (liouvillian);
+\draw[->] (lyapunov) -- (rl_policy);
+\draw[->] (liouvillian) -- (cooling_ctrl);
+\draw[->] (rl_policy) -- (cooling_ctrl);
+\draw[->] (cooling_ctrl) -- (safety);
+\draw[->] (safety) -- (waveform_gen);
+
+\draw[->, dashed, cloudcolor] (cloud_rl) -- (rl_policy);
+\draw[->, dashed, cloudcolor] (cloud_calib) -- (liouvillian);
+
+% Output
+\draw[->, very thick] (waveform_gen) -- ++(0,-0.8) node[below] {To QPU};
+
+% Timing annotation
+\node[draw, dashed, fit=(defect_calc) (cooling_ctrl), inner sep=0.2cm, label={[font=\tiny]above right:$<$ 100 ns}] {};
+
+\end{tikzpicture}
+\caption{Module 2 architecture: TDAQEC autonomous cooling with cloud-optimized policies.}
+\label{fig:module2_arch}
+\end{figure}
+
+\textbf{Key Features:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Latency:} Sub-100ns cooling rate updates
+    \item \textbf{Continuous:} Operates during analog evolution without disruption
+    \item \textbf{Adaptive:} RL optimizes cooling rates based on noise drift
+    \item \textbf{Safe:} Thermodynamic guards enforce CKL conditions
+\end{itemize}
+
+\subsection{Hybrid Operation Modes for IQM DAQC}
+
+Figure~\ref{fig:hybrid_modes} shows how Modules 1 and 2 coordinate during hybrid digital-analog workflows.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    node distance=0.3cm,
+    font=\small,
+    digital/.style={
+        draw,
+        thick,
+        fill=blue!30,
+        minimum width=1.8cm,
+        minimum height=0.8cm,
+        align=center
+    },
+    analog/.style={
+        draw,
+        thick,
+        fill=green!30,
+        minimum width=2.5cm,
+        minimum height=0.8cm,
+        align=center
+    }
+]
+
+% Timeline
+\node[analog] (a1) {Analog\\Evolution};
+\node[digital, right=of a1] (d1) {Digital\\Gate};
+\node[analog, right=of d1] (a2) {Analog\\Evolution};
+\node[digital, right=of a2] (d2) {Digital\\Gate};
+\node[analog, right=of d2] (a3) {Analog\\Evolution};
+
+% Module indicators
+\node[above=0.5cm of a1, font=\footnotesize, color=orange] {Module 2};
+\node[above=0.5cm of d1, font=\footnotesize, color=blue] {Module 1};
+\node[above=0.5cm of a2, font=\footnotesize, color=orange] {Module 2};
+\node[above=0.5cm of d2, font=\footnotesize, color=blue] {Module 1};
+\node[above=0.5cm of a3, font=\footnotesize, color=orange] {Module 2};
+
+% Arrows
+\draw[->, very thick] (a1) -- (d1);
+\draw[->, very thick] (d1) -- (a2);
+\draw[->, very thick] (a2) -- (d2);
+\draw[->, very thick] (d2) -- (a3);
+
+% Time axis
+\draw[->, very thick] ([xshift=-1cm, yshift=-1.5cm]a1.south west) -- ([xshift=1cm, yshift=-1.5cm]a3.south east) node[right] {Time};
+
+% Labels
+\node[below=1cm of a1, font=\tiny, align=center] {Continuous\\cooling};
+\node[below=1cm of d1, font=\tiny, align=center] {Syndrome\\feedback};
+\node[below=1cm of a2, font=\tiny, align=center] {Continuous\\cooling};
+\node[below=1cm of d2, font=\tiny, align=center] {Syndrome\\feedback};
+\node[below=1cm of a3, font=\tiny, align=center] {Continuous\\cooling};
+
+\end{tikzpicture}
+\caption{Hybrid operation: Module 2 (TDAQEC) protects analog phases, Module 1 (digital QEC) protects gate operations.}
+\label{fig:hybrid_modes}
+\end{figure}
+
+\vspace{0.3cm}
+
+\section{Integration with IQM Control Stack}
+
+\subsection{Control Flow Architecture}
+
+Figure~\ref{fig:integration_flow} shows the detailed control and data flow between Qcraft and IQM systems.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    node distance=1.5cm,
+    font=\footnotesize,
+    box/.style={
+        draw,
+        thick,
+        rounded corners,
+        minimum width=2.8cm,
+        minimum height=0.9cm,
+        align=center
+    }
+]
+
+% User layer
+\node[box, fill=gray!20] (user) {User\\Application};
+
+% Cloud layer
+\node[box, below=of user, fill=cloudcolor!30] (cloud_api) {Qcraft Cloud\\API Gateway};
+\node[box, below left=1cm and 0.5cm of cloud_api, fill=cloudcolor!20] (circuit_opt) {Circuit\\Optimizer};
+\node[box, below right=1cm and 0.5cm of cloud_api, fill=cloudcolor!20] (policy_mgr) {Policy\\Manager};
+
+% IQM control
+\node[box, below=2cm of cloud_api, fill=gray!30] (iqm_api) {IQM Control\\API};
+\node[box, below left=1cm and 0.5cm of iqm_api, fill=gray!20] (pulse_scheduler) {Pulse\\Scheduler};
+\node[box, below right=1cm and 0.5cm of iqm_api, fill=gray!20] (calibration) {Calibration\\Manager};
+
+% FPGA layer
+\node[box, below=2cm of iqm_api, fill=fpgacolor!30] (fpga_ctrl) {Qcraft-FPGA\\Controller};
+\node[box, below left=1cm and 0.5cm of fpga_ctrl, fill=blue!20] (mod1_exec) {Module 1\\Executor};
+\node[box, below right=1cm and 0.5cm of fpga_ctrl, fill=orange!20] (mod2_exec) {Module 2\\Executor};
+
+% QPU
+\node[box, below=2cm of fpga_ctrl, fill=qpucolor!30] (qpu) {IQM QPU};
+
+% Connections
+\draw[<->, very thick] (user) -- node[right, font=\tiny] {Job Submit} (cloud_api);
+\draw[<->] (cloud_api) -- (circuit_opt);
+\draw[<->] (cloud_api) -- (policy_mgr);
+
+\draw[<->, very thick] (cloud_api) -- node[right, font=\tiny] {FT Circuit} (iqm_api);
+\draw[<->, dashed, cloudcolor] (policy_mgr) -- node[right, font=\tiny, pos=0.3] {Policies} (fpga_ctrl);
+
+\draw[<->] (iqm_api) -- (pulse_scheduler);
+\draw[<->] (iqm_api) -- (calibration);
+
+\draw[<->, very thick] (iqm_api) -- node[right, font=\tiny] {Pulse Seq} (fpga_ctrl);
+\draw[<->] (fpga_ctrl) -- (mod1_exec);
+\draw[<->] (fpga_ctrl) -- (mod2_exec);
+
+\draw[<->, very thick] (fpga_ctrl) -- node[right, font=\tiny] {Control/Data} (qpu);
+
+% Feedback paths
+\draw[->, thick, dashed] (qpu.east) -- ++(1,0) |- node[right, font=\tiny, pos=0.7] {Telemetry} (cloud_api.east);
+\draw[->, thick, dashed] (fpga_ctrl.west) -- ++(-1,0) |- node[left, font=\tiny, pos=0.3] {Syndrome} (circuit_opt.west);
+
+\end{tikzpicture}
+\caption{Control and data flow integration between Qcraft platform and IQM control stack.}
+\label{fig:integration_flow}
+\end{figure}
+
+\subsection{Interface Specifications}
+
+\textbf{Qcraft Cloud $\leftrightarrow$ IQM Control API:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Protocol:} gRPC with Protocol Buffers
+    \item \textbf{Circuit format:} OpenQASM 3.0 with QEC annotations
+    \item \textbf{Calibration exchange:} JSON schema for gate fidelities, coherence times
+    \item \textbf{Job management:} RESTful API for submission, monitoring, cancellation
+\end{itemize}
+
+\textbf{Qcraft-FPGA $\leftrightarrow$ IQM QPU Controller:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Physical:} PCIe Gen3 x8 or Ethernet (1/10 GbE)
+    \item \textbf{Control plane:} AXI4-Lite for configuration registers
+    \item \textbf{Data plane:} AXI4-Stream for high-throughput syndrome/correction streams
+    \item \textbf{Synchronization:} Hardware trigger lines for gate/cooling coordination
+\end{itemize}
+
+\vspace{0.3cm}
+
+\section{Scientific \& Technical Foundation}
+
+\subsection{TDAQEC Theory for Superconducting Qubits}
+
+For IQM's superconducting platform, TDAQEC provides continuous error suppression through engineered dissipation:
+
+\begin{equation}
+\mathcal{L}(\rho) = \sum_{j,k} \left( L_{j,k} \rho L_{j,k}^\dagger - \frac{1}{2} \{ L_{j,k}^\dagger L_{j,k}, \rho \} \right), \quad L_{j,k} = \sqrt{\gamma_{j,k}} U_{j,k} P_j^{(-)}
+\end{equation}
+
+\textbf{Implementation for superconducting qubits:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Jump operators:} Realized via shaped microwave drives to ancilla systems
+    \item \textbf{Cooling rates:} Controlled by drive amplitudes and duty cycles
+    \item \textbf{Syndrome detection:} Uses dispersive readout without projection
+    \item \textbf{Energy management:} Entropy extracted to environmental modes
+\end{itemize}
+
+\textbf{Key performance metrics:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item Logical lifetime: $\Gamma_L \propto \gamma_{\text{phys}}^d / \gamma_{\text{cool}}^{2(d-1)}$
+    \item Convergence rate: $\Gamma_{\min} = \min_j \sum_k \gamma_{j,k}$
+    \item Steady-state fidelity: $F \geq 1 - \mathcal{O}(\varepsilon/\gamma_{\text{cool}})$
+\end{itemize}
+
+\subsection{Hybrid Digital-Analog QEC Strategy}
+
+For IQM's DAQC workflow:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Digital gate phases:} Module 1 performs fast syndrome extraction and correction
+    \item \textbf{Analog evolution phases:} Module 2 provides continuous thermodynamic stabilization
+    \item \textbf{Transition handling:} Mode controller synchronizes hand-offs between modules
+    \item \textbf{Resource optimization:} Cloud adapts strategy based on circuit structure and noise
+\end{enumerate}
+
+\textbf{Performance advantages:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Reduced overhead:} Fewer syndrome measurements during analog phases
+    \item \textbf{Improved fidelity:} Continuous protection prevents error accumulation
+    \item \textbf{Scalability:} Linear resource scaling vs. quadratic for pure digital QEC
+\end{itemize}
+
+\vspace{0.3cm}
+
+\section{Proposed Work Program}
+
+\subsection{Phase 1: Integration \& Baseline (6 weeks)}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{2.5cm}p{7cm}p{1.5cm}}
+\toprule
+\textbf{Task} & \textbf{Description} & \textbf{Duration} \\
+\midrule
+\textbf{T1.1} & Deploy Qcraft Cloud instance; configure IQM API integration & 1 week \\
+\textbf{T1.2} & Integrate Qcraft-FPGA with IQM QPU controller (PCIe/Ethernet, trigger lines) & 2 weeks \\
+\textbf{T1.3} & Characterize IQM noise model; configure baseline QEC codes (d=3,5 surface code) & 2 weeks \\
+\textbf{T1.4} & Baseline benchmarking: measure syndrome latency, correction fidelity, overhead & 1 week \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Deliverables:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item Qcraft Cloud deployment accessible via IQM control API
+    \item Qcraft-FPGA integrated and validated on IQM testbed
+    \item Baseline performance report with benchmarks
+\end{itemize}
+
+\subsection{Phase 2: Optimization \& Validation (6 weeks)}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{2.5cm}p{7cm}p{1.5cm}}
+\toprule
+\textbf{Task} & \textbf{Description} & \textbf{Duration} \\
+\midrule
+\textbf{T2.1} & Train ML decoders and RL cooling policies on IQM noise data & 2 weeks \\
+\textbf{T2.2} & Implement hybrid digital-analog mode switching; optimize hand-offs & 2 weeks \\
+\textbf{T2.3} & Validate on representative DAQC workloads (optimization, simulation) & 1 week \\
+\textbf{T2.4} & Performance benchmarking: fidelity, overhead, coherence improvement & 1 week \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Deliverables:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item Optimized policies deployed to Qcraft-FPGA
+    \item Hybrid mode validation report
+    \item Comparative performance analysis (baseline vs. optimized)
+\end{itemize}
+
+\subsection{Phase 3: Production Deployment (4 weeks)}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{2.5cm}p{7cm}p{1.5cm}}
+\toprule
+\textbf{Task} & \textbf{Description} & \textbf{Duration} \\
+\midrule
+\textbf{T3.1} & Production hardening; fault tolerance and error handling & 1 week \\
+\textbf{T3.2} & Documentation: integration guide, API reference, best practices & 1 week \\
+\textbf{T3.3} & Knowledge transfer sessions with IQM team & 1 week \\
+\textbf{T3.4} & Joint technical publication preparation & 1 week \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Deliverables:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item Production-ready Qcraft platform deployment
+    \item Comprehensive documentation suite
+    \item Joint technical whitepaper (submitted to peer review)
+    \item Open-source integration modules
+\end{itemize}
+
+\vspace{0.3cm}
+
+\section{Success Criteria \& KPIs}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{6cm}p{4.5cm}}
+\toprule
+\textbf{Performance Metric} & \textbf{Target} \\
+\midrule
+Logical qubit fidelity improvement & $\geq$ 25\% vs. baseline \\
+Digital gate QEC overhead reduction & $\geq$ 30\% fewer syndrome cycles \\
+Analog phase coherence extension & $\geq$ 40\% improvement in T$_2^*$ \\
+Syndrome-to-correction latency (Module 1) & $<$ 1 $\mu$s \\
+Cooling rate update latency (Module 2) & $<$ 100 ns \\
+System uptime during pilot & $\geq$ 95\% \\
+\midrule
+\textbf{Strategic Outcomes} & \\
+\midrule
+Joint technical publication & Submitted to Phys. Rev. X / Nature \\
+Open-source integration modules & Released on GitHub \\
+Customer demonstration & $\geq$ 2 customer demos on IQM systems \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.3cm}
+
+\section{Business Value \& Strategic Impact}
+
+\subsection{Why This Matters for IQM}
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+    \item \textbf{DAQC differentiation:} First unified QEC platform optimized for hybrid digital-analog workflows—a unique competitive advantage.
+    
+    \item \textbf{Performance leadership:} Reduce QEC overhead by 30--40\%, accelerating time-to-quantum-advantage.
+    
+    \item \textbf{Scalability enablement:} Efficient QEC enables scaling to 100+ qubits with manageable overhead.
+    
+    \item \textbf{Customer value:} Offer IQM systems with integrated, production-ready QEC—a key customer requirement.
+    
+    \item \textbf{Ecosystem positioning:} Strengthen IQM's position in European quantum ecosystem through Qruise partnership and joint EU grant applications.
+\end{enumerate}
+
+\subsection{Revenue \& Growth Opportunities}
+
+\textbf{Direct revenue:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item License Qcraft platform to IQM customers (SaaS model)
+    \item Joint product bundles: IQM hardware + Qcraft QEC
+    \item Consulting services for custom QEC implementations
+\end{itemize}
+
+\textbf{Indirect value:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item Competitive differentiation in sales cycles
+    \item Faster customer onboarding and success
+    \item Foundation for future collaborative R\&D programs
+\end{itemize}
+
+\subsection{Risk Mitigation}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Proven technology:} Patent-pending FPGA, published theory, multi-platform deployments
+    \item \textbf{Phased approach:} Clear go/no-go gates between phases
+    \item \textbf{Experienced team:} Track record in quantum control, FPGA design, ML/RL
+    \item \textbf{Established partnership:} Qruise collaboration validates credibility
+\end{itemize}
+
+\vspace{0.3cm}
+
+\section{Budget \& Commercial Terms}
+
+\subsection{Cost Breakdown}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{5cm}p{2.5cm}p{2.5cm}}
+\toprule
+\textbf{Component} & \textbf{Cost} & \textbf{Notes} \\
+\midrule
+Engineering (FPGA, Cloud, ML) & €110,000 & 16 weeks, 3 FTE \\
+Integration \& testing & €35,000 & IQM site visits, lab time \\
+Documentation \& training & €20,000 & Comprehensive docs \\
+Cloud infrastructure & €15,000 & AWS/GCP resources \\
+Publication \& IP support & €10,000 & Joint authorship \\
+\midrule
+\textbf{Base Total} & \textbf{€190,000} & \\
+\midrule
+Optional: Extended validation & +€30,000 & 54+ qubit scaling \\
+\midrule
+\textbf{Total Range} & \textbf{€180--220k} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Payment Terms}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{25\%} upon contract execution and Phase 1 kickoff
+    \item \textbf{35\%} upon Phase 1 completion and Phase 2 start
+    \item \textbf{25\%} upon Phase 2 completion and Phase 3 start
+    \item \textbf{15\%} upon final deliverable acceptance
+\end{itemize}
+
+\subsection{Intellectual Property}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Background IP:} Each party retains ownership of pre-existing IP
+    \item \textbf{Foreground IP:} Joint ownership with negotiable licensing terms
+    \item \textbf{Open-source:} Integration modules released under Apache 2.0 license
+    \item \textbf{Publications:} Joint authorship with mutual approval
+\end{itemize}
+
+\vspace{0.3cm}
+
+\section{Team \& Expertise}
+
+\subsection{Qcraft Core Team}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Quantum Theory:} PhD-level physicists with TDAQEC publications and CKL framework expertise
+    \item \textbf{FPGA Engineering:} 10+ years experience in real-time quantum control, signal processing, PCIe/AXI protocols
+    \item \textbf{ML/RL Engineering:} Expertise in quantum decoder training, policy optimization, hardware deployment
+    \item \textbf{Cloud Architecture:} Microservices, Kubernetes, gRPC, scalable ML serving
+    \item \textbf{Integration:} Multi-platform quantum control experience (QICK, Qubec, IBM Pulse, Rigetti Quil)
+\end{itemize}
+
+\subsection{Relevant Prior Work}
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item TDAQEC1 \& TDAQEC2 theoretical papers establishing CKL framework
+    \item Patent-pending Qcraft-FPGA controller architecture
+    \item Multi-platform RL+GNN digital QEC stack
+    \item Qruise partnership for quantum optimization workflows
+    \item Superconducting qubit control experience (QICK integration)
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\section*{Conclusion}
+
+The Qcraft platform represents a unique opportunity for IQM to establish leadership in hybrid digital-analog quantum error correction. By combining cloud-based intelligence with FPGA-accelerated real-time control, we provide the first complete QEC solution optimized for IQM's DAQC vision.
+
+This 16-week collaboration offers:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Immediate value:} Measurable performance improvements on current hardware
+    \item \textbf{Strategic positioning:} Unique competitive differentiation in the market
+    \item \textbf{Future-proof architecture:} Scalable to 100+ qubits and beyond
+    \item \textbf{Low risk:} Proven technology with phased execution
+\end{itemize}
+
+We look forward to partnering with IQM to accelerate quantum advantage through unified quantum error correction.
+
+\vspace{0.5cm}
+
+\noindent\textbf{Contact:}\\
+Debasis Mondal\\
+Principal Investigator, Qcraft Platform\\
+Email: [contact information]
+
+\vspace{0.3cm}
+
+\noindent\textbf{References:}\\
+[1] TDAQEC1: ``Cooling for Correction: Thermodynamic Constraints on Continuous QEC''\\
+[2] TDAQEC2: ``Syndrome-Activated Cooling for Autonomous QEC''\\
+[3] Qcraft-FPGA Patent Application: ``Real-Time Controller for Hybrid QEC'' (pending)
+
+\end{document}

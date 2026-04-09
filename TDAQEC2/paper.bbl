@@ -6,7 +6,7 @@
 %Control: page (0) single
 %Control: year (1) truncated
 %Control: production of eprint (0) enabled
-\begin{thebibliography}{28}%
+\begin{thebibliography}{29}%
 \makeatletter
 \providecommand \@ifxundefined [1]{%
  \@ifx{#1\undefined}
@@ -221,6 +221,16 @@
   {https://doi.org/10.1103/PhysRevLett.131.050601} {\bibfield  {journal}
   {\bibinfo  {journal} {Physical Review Letters}\ }\textbf {\bibinfo {volume}
   {131}},\ \bibinfo {pages} {050601} (\bibinfo {year} {2023})}\BibitemShut
+  {NoStop}%
+\bibitem [{\citenamefont {Mondal}\ and\ \citenamefont
+  {Sazim}(2025)}]{MondalSazim2025TDAQEC1}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {D.}~\bibnamefont
+  {Mondal}}\ and\ \bibinfo {author} {\bibfnamefont {S.}~\bibnamefont {Sazim}},\
+  }\href {https://osf.io/g24b5} {\bibinfo {title} {Cooling for correction: A
+  continuous knill--laflamme framework for thermodynamic fault tolerance}},\
+  \bibinfo {howpublished} {OSF Preprint} (\bibinfo {year} {2025}),\ \bibinfo
+  {note} {retrieved December 1, 2025, from https://osf.io/g24b5}\BibitemShut
   {NoStop}%
 \bibitem [{\citenamefont {Lindblad}(1976)}]{Lindblad1976}%
   \BibitemOpen

@@ -1,0 +1,333 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{array}
+
+\DeclareMathOperator{\Tr}{Tr}
+
+% Page layout
+\geometry{
+    a4paper,
+    margin=22mm,
+    top=25mm,
+    bottom=25mm
+}
+
+% Custom colors
+\definecolor{titleblue}{RGB}{0, 51, 102}
+\definecolor{pasqalblue}{RGB}{0, 102, 204}
+
+% Custom section formatting
+\usepackage{titlesec}
+\titleformat{\section}
+    {\Large\bfseries\color{titleblue}}
+    {\thesection.}
+    {1em}
+    {}
+    [\titlerule]
+
+\titleformat{\subsection}
+    {\large\bfseries\color{titleblue}}
+    {\thesubsection.}
+    {1em}
+    {}
+
+% Title
+\title{\textbf{\LARGE Thermodynamic Stabilization for Pasqal Analog Quantum Systems}\\[0.4cm]
+\large A Scoped Commercial Pilot Proposal}
+\author{Qcraft Research \& TDAQEC Project\\[0.2cm]
+\small Principal Investigator: Debasis Mondal\\[0.1cm]
+\small In Partnership with Qruise GmbH}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Executive Summary}
+
+We propose a scoped, 8--10 week commercial pilot to demonstrate \textbf{analog-native thermodynamic stabilization} on Pasqal's neutral-atom quantum platform using our Thermodynamic Dissipative Autonomous QEC (TDAQEC) framework. Unlike traditional gate-based error correction, our approach provides \textbf{continuous stabilization of analog Hamiltonian evolution}, directly addressing Pasqal's unique strengths in analog quantum computing.
+
+\subsection*{Key Value Propositions}
+
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+    \item \textbf{Analog-native approach:} TDAQEC stabilizes quantum states during analog evolution—the dominant phase of Pasqal computations—rather than requiring costly gate-based syndrome extraction.
+    \item \textbf{Complementary to IBM partnership:} While IBM evaluates gate-based QEC, we offer analog-optimized thermodynamic stabilization—a non-overlapping, complementary technology.
+    \item \textbf{Immediate value with emulator access:} Phase A requires only Pasqal Cloud emulator and Pulser API—no cryogenic access needed for core deliverables.
+    \item \textbf{Ecosystem alignment:} Leverages our partnership with \textbf{Qruise}, a key Pasqal ecosystem partner, for natural integration pathways.
+    \item \textbf{Low-risk, high-impact:} Clear success criteria, phased approach, and concrete deliverables within 10 weeks.
+\end{itemize}
+
+\subsection*{Budget \& Timeline}
+
+\textbf{Budget:} €95,000--€120,000 \quad|\quad \textbf{Duration:} 8--10 weeks (+ optional 2-week hardware validation)
+
+\vspace{0.3cm}
+
+\section{Scientific \& Technical Background}
+
+\subsection{The TDAQEC Framework: Thermodynamic Stabilization vs. Digital QEC}
+
+Traditional quantum error correction (QEC) relies on discrete \textbf{measure-decode-correct} cycles, introducing latency during which errors accumulate. For analog quantum computers like Pasqal's neutral-atom systems, which operate primarily through long Hamiltonian evolution rather than gate sequences, this overhead is particularly problematic.
+
+\textbf{TDAQEC} takes a fundamentally different approach: instead of discrete correction cycles, we engineer \textbf{continuous dissipative dynamics} that thermodynamically stabilize the quantum state during analog evolution. This is achieved through syndrome-activated cooling mechanisms that create an attractor basin around desired quantum states.
+
+\subsection{Mathematical Foundation: Continuous Knill-Laflamme (CKL) Conditions}
+
+Our recent theoretical work~[1,2] establishes the \textbf{Continuous Knill-Laflamme (CKL)} framework, which generalizes traditional QEC to continuous-time Lindblad evolution. For stabilizer codes, we implement:
+
+\begin{equation}
+\mathcal{L}(\rho) = \sum_{j,k} \left( L_{j,k} \rho L_{j,k}^\dagger - \frac{1}{2} \{ L_{j,k}^\dagger L_{j,k}, \rho \} \right), \quad L_{j,k} = \sqrt{\gamma_{j,k}} U_{j,k} P_j^{(-)}
+\end{equation}
+
+where $P_j^{(-)}$ projects onto syndrome defect manifolds, $U_{j,k}$ are partial isometries returning the state to the code space, and $\gamma_{j,k}$ are engineered cooling rates.
+
+\textbf{Key theoretical results:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Fixed-point theorem:} The logical code space is the unique stable manifold of the dynamics.
+    \item \textbf{Exponential convergence:} Defect weights decay with rate $\Gamma_{\min} = \min_j \sum_k \gamma_{j,k}$.
+    \item \textbf{Robustness to perturbations:} Steady-state leakage scales as $\mathcal{O}(\varepsilon/\gamma_{\text{cool}})$ under weak noise.
+    \item \textbf{Logical lifetime scaling:} $\Gamma_L \propto \gamma_{\text{phys}}^d / \gamma_{\text{cool}}^{2(d-1)}$—faster cooling exponentially improves protection.
+\end{itemize}
+
+\subsection{Adaptation to Pasqal's Analog Architecture}
+
+For Pasqal's neutral-atom platform, TDAQEC provides:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Laser noise mitigation:} Engineered energy penalties and dissipative channels that correct over/under-rotations and phase drift without measurement.
+    \item \textbf{Rydberg decay suppression:} Continuous entropy extraction stabilizing low-excitation subspaces and dark states.
+    \item \textbf{Control drift compensation:} Reinforcement learning (RL) estimates drift parameters online and adapts pulse schedules dynamically.
+    \item \textbf{Atom loss resilience:} RL-driven structural adaptation reconfigures analog evolution to stabilize remaining atom subgraphs.
+\end{enumerate}
+
+\textbf{Critical distinction:} We do \emph{not} implement full logical QEC with syndrome extraction cycles on Pasqal hardware. Instead, we provide \textbf{analog manifold engineering}—thermodynamic stabilization of analog trajectories through pulse modulation and engineered Hamiltonian gaps. This is naturally compatible with Pasqal's pulse-level control via Pulser.
+
+\vspace{0.3cm}
+
+\section{Proposed Work Program}
+
+\subsection{Phase A: Emulator-Based Development \& Validation (8 weeks)}
+
+\textbf{Deliverables:}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{3cm}p{6cm}p{2.5cm}}
+\toprule
+\textbf{Work Package} & \textbf{Description} & \textbf{Duration} \\
+\midrule
+\textbf{WP1: Baseline} & Establish baseline performance metrics on Pasqal emulator for representative analog problems (MIS, QUBO). Characterize noise models (laser, Rydberg decay, drift). & 2 weeks \\
+\midrule
+\textbf{WP2: RL-Adaptive Pulses} & Implement RL policy network for adaptive pulse schedule optimization. Train on emulator with injected drift and noise. Demonstrate $\geq$15\% fidelity improvement. & 3 weeks \\
+\midrule
+\textbf{WP3: TDAQEC Integration} & Integrate thermodynamic stabilization protocol with syndrome-activated cooling. Validate CKL conditions and convergence properties. Benchmark coherence time improvement. & 2 weeks \\
+\midrule
+\textbf{WP4: Analysis \& Reporting} & Performance analysis, comparative benchmarking, joint technical report drafting, and knowledge transfer sessions with Pasqal team. & 1 week \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Hardware requirements (Phase A):}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item Pasqal Cloud emulator access with Pulser API
+    \item Configurable noise models (laser noise, Rydberg decay, atom loss)
+    \item API-level job orchestration for batch RL training
+    \item \textbf{No cryogenic or physical backend access required}
+\end{itemize}
+
+\subsection{Phase B: Hardware Validation (Optional, 2 weeks)}
+
+\textbf{Objective:} Validate Phase A results on limited Pasqal hardware backend runs.
+
+\textbf{Requirements:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item Limited allocation of backend compute time (10--20 representative runs)
+    \item Pulse upload capability for refined adaptive schedules
+    \item Measurement result streaming (batch-based acceptable)
+\end{itemize}
+
+\vspace{0.3cm}
+
+\section{Success Criteria \& Performance Metrics}
+
+\subsection{Technical KPIs}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{6cm}p{5.5cm}}
+\toprule
+\textbf{Metric} & \textbf{Target} \\
+\midrule
+Effective coherence time (T$_2^*$) improvement & $\geq$ 20--30\% vs. baseline \\
+Final state fidelity improvement & $\geq$ 15\% vs. baseline \\
+Run-to-run variance reduction & Measurable, statistically significant \\
+Robustness under injected noise & Demonstrated on $\geq$2 noise models \\
+Cooling convergence validation & Exponential decay of defect weights \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Strategic Outcomes}
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Joint technical whitepaper:} Co-authored publication positioning Pasqal as the first neutral-atom platform with hybrid thermodynamic stabilization.
+    \item \textbf{Performance benchmark data:} Suitable for internal review and potential public showcase at conferences.
+    \item \textbf{IP foundation:} Potential for joint IP filing on analog-native stabilization methods.
+    \item \textbf{Ecosystem strengthening:} Natural integration with Qruise workflows and potential EU Quantum Flagship grant applications.
+\end{enumerate}
+
+\vspace{0.3cm}
+
+\section{Business Value \& Strategic Positioning}
+
+\subsection{Why This Matters for Pasqal}
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+    \item \textbf{Differentiation from gate-based platforms:} IBM's evaluation focuses on gate-based QEC. TDAQEC provides analog-native stabilization during evolution—Pasqal's core strength—creating a unique competitive narrative.
+    
+    \item \textbf{Addresses real customer pain points:} Long analog evolutions suffer from drift and noise accumulation. TDAQEC directly mitigates these issues without requiring costly digital QEC infrastructure.
+    
+    \item \textbf{Low barrier to entry:} Phase A requires only emulator access. Pasqal can evaluate technical feasibility and team capability before committing hardware resources.
+    
+    \item \textbf{Ecosystem amplification:} Our Qruise partnership provides natural integration pathways. Combined Qruise-Qcraft-Pasqal stack offers unique optimization + stabilization capabilities.
+    
+    \item \textbf{Future revenue opportunities:} If successful, opens pathways for:
+    \begin{itemize}[itemsep=1pt]
+        \item Licensing TDAQEC controller IP to Pasqal
+        \item Joint product development for commercial quantum applications
+        \item Collaborative EU grant proposals (Quantum Flagship, Horizon Europe)
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Risk Mitigation}
+
+\textbf{For Pasqal:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Minimal resource commitment:} Phase A uses publicly available emulator—no special access required.
+    \item \textbf{Phased approach:} Clear go/no-go decision point after Phase A before hardware access.
+    \item \textbf{Proven team:} Qcraft has filed patent applications, published theoretical foundations, and built working FPGA prototypes.
+    \item \textbf{Established partnership:} Qruise partnership validates commercial and technical credibility.
+\end{itemize}
+
+\textbf{For Qcraft:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Commercial validation:} Paid engagement validates market demand for TDAQEC technology.
+    \item \textbf{Platform diversity:} Pasqal neutral atoms complement existing superconducting qubit work.
+    \item \textbf{Ecosystem positioning:} Strengthens position in European quantum ecosystem.
+\end{itemize}
+
+\vspace{0.3cm}
+
+\section{Team \& Capabilities}
+
+\subsection{Qcraft Core Team}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{TDAQEC Theory Team:} PhD-level quantum physicists with publications on thermodynamic QEC and Lindblad dynamics.
+    \item \textbf{FPGA/Hardware Team:} Experienced in real-time quantum control, QICK integration, and low-latency signal processing.
+    \item \textbf{ML/RL Team:} Expertise in reinforcement learning for quantum control, policy optimization, and sim-to-real transfer.
+    \item \textbf{Software Integration Team:} Multi-platform quantum control stack development (superconducting, trapped ions, neutral atoms).
+\end{itemize}
+
+\subsection{Relevant Prior Work}
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \textbf{TDAQEC1 \& TDAQEC2 theoretical papers:} Establish CKL framework, scaling laws, and robustness theorems.
+    \item \textbf{Patent-pending FPGA controller:} Implements thermodynamic guard logic, entropy budget scheduling, and real-time cooling rate adaptation.
+    \item \textbf{Multi-platform deployment:} Existing RL+GNN digital QEC stack adaptable to various hardware modalities and connectivity graphs.
+    \item \textbf{Qruise partnership:} Established collaboration with Pasqal ecosystem partner for optimization workflows.
+\end{enumerate}
+
+\vspace{0.3cm}
+
+\section{Budget \& Commercial Terms}
+
+\subsection{Cost Breakdown}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{5cm}p{3cm}p{3cm}}
+\toprule
+\textbf{Component} & \textbf{Phase A} & \textbf{Phase B (Opt.)} \\
+\midrule
+Engineering effort (FPGA, ML, Physics) & €60,000 & €15,000 \\
+Cloud compute resources (emulator time) & €12,000 & -- \\
+Analysis, documentation, reporting & €15,000 & €5,000 \\
+Knowledge transfer \& joint sessions & €8,000 & €5,000 \\
+\midrule
+\textbf{Total} & \textbf{€95,000} & \textbf{+€25,000} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Total pilot budget:} €95,000 (Phase A only) to €120,000 (Phase A + Phase B)
+
+\subsection{Payment Terms}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{30\%} upon contract signing and project kickoff
+    \item \textbf{40\%} upon Phase A milestone completion (Week 8)
+    \item \textbf{30\%} upon final deliverable acceptance (Week 10 or Week 12 if Phase B included)
+\end{itemize}
+
+\subsection{Intellectual Property}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Background IP:} Each party retains ownership of pre-existing IP.
+    \item \textbf{Foreground IP:} Joint ownership of IP developed during pilot, with negotiable licensing terms.
+    \item \textbf{Publication rights:} Joint publication rights with mutual approval for content and timing.
+\end{itemize}
+
+\vspace{0.3cm}
+
+\section{Next Steps}
+
+We propose the following timeline for engagement:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Week 0--1:} Contract negotiation, NDA execution, technical alignment call.
+    \item \textbf{Week 1--2:} Kickoff meeting, access provisioning (Pasqal Cloud, Pulser credentials), baseline definition.
+    \item \textbf{Week 2--10:} Phase A execution with bi-weekly progress reviews.
+    \item \textbf{Week 10:} Go/no-go decision for Phase B hardware validation.
+    \item \textbf{Week 10--12:} Optional Phase B execution if approved.
+    \item \textbf{Week 12+:} Final report delivery, joint publication planning, future collaboration discussion.
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\section*{Conclusion}
+
+This pilot represents a \textbf{low-risk, high-value opportunity} for Pasqal to establish leadership in analog-native quantum error mitigation—a capability that directly leverages Pasqal's core technological strengths and differentiates from gate-based competition.
+
+With clear success criteria, phased execution, and minimal hardware commitment required for initial value delivery, we believe this collaboration can deliver measurable technical advancement while strengthening both organizations' positions in the rapidly evolving quantum computing ecosystem.
+
+We welcome the opportunity to discuss this proposal in detail and look forward to a productive partnership.
+
+\vspace{0.5cm}
+
+\noindent\textbf{Contact:}\\
+Debasis Mondal\\
+Principal Investigator, Qcraft TDAQEC Project\\
+Email: [contact information]
+
+\vspace{0.3cm}
+
+\noindent\textbf{References:}\\
+[1] TDAQEC1: ``Cooling for Correction: Thermodynamic Constraints on Continuous Quantum Error Correction'' (manuscript)\\
+[2] TDAQEC2: ``Syndrome-Activated Cooling for Autonomous Quantum Error Correction'' (manuscript)
+
+\end{document}

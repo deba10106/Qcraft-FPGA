@@ -1,6 +1,6 @@
 import numpy as np
 import qutip as qt
-from sims.common import op_at, pauli_ops, Z1
+from common import op_at, pauli_ops, Z1
 
 kB = 1.380649e-23
 hbar = 1.054571817e-34

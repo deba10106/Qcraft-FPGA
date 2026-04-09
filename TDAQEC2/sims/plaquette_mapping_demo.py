@@ -1,8 +1,8 @@
 import os
 import numpy as np
 import qutip as qt
-from sims.common import pauli_ops, projector_minus, save_curve, apply_error, mesolve_run
-from sims.mapping import amplitude_damping_c_ops, pure_dephasing_c_ops, thermal_relaxation_c_ops, correlated_dephasing_c_ops, zz_crosstalk_hamiltonian
+from common import pauli_ops, projector_minus, save_curve, apply_error, mesolve_run
+from mapping import pure_dephasing_c_ops, thermal_relaxation_c_ops, correlated_dephasing_c_ops, zz_crosstalk_hamiltonian
 
 out_dir = os.path.join(os.path.dirname(__file__), '..', 'results')
 os.makedirs(out_dir, exist_ok=True)
@@ -34,7 +34,6 @@ omega_list = [5.0, 5.0, 5.0, 5.0]
 Temp = 0.02
 
 c_ops_noise = []
-c_ops_noise += amplitude_damping_c_ops(T1_list, N)
 c_ops_noise += pure_dephasing_c_ops(Tphi_list, N)
 c_ops_noise += thermal_relaxation_c_ops(T1_list, omega_ghz_list=omega_list, temp_K=Temp, N=N)
 
@@ -42,27 +41,34 @@ corr_pairs = [(0,1, 0.002), (2,3, 0.002)]
 c_ops_noise += correlated_dephasing_c_ops(corr_pairs, N)
 
 
-gamma_cool = 0.3
 PmZ = projector_minus(SZ)
 PmX = projector_minus(SX)
 
-c_ops_cool = []
-for q in range(4):
-    c_ops_cool.append(np.sqrt(gamma_cool) * (X[q] * PmZ))
-    c_ops_cool.append(np.sqrt(gamma_cool) * (Z[q] * PmX))
+def cooling_ops(gamma_cool: float):
+    c_ops = []
+    for q in range(4):
+        c_ops.append(np.sqrt(gamma_cool) * (X[q] * PmZ))
+        c_ops.append(np.sqrt(gamma_cool) * (Z[q] * PmX))
+    return c_ops
 
 T = 6.0
 steps = 600
 tlist = np.linspace(0.0, T, steps)
 
-res = mesolve_run(H, c_ops_cool + c_ops_noise, psi_err, tlist, [PC, SX, SZ])
+gamma_list = [0.1, 0.3, 0.5, 1.0]
+curves_pc = []
+for g in gamma_list:
+    res = mesolve_run(H, cooling_ops(g) + c_ops_noise, psi_err, tlist, [PC])
+    p_code = np.real(res.expect[0])
+    curves_pc.append((f"gamma={g}", p_code))
 
-p_code = np.real(res.expect[0])
-sx = np.real(res.expect[1])
-sz = np.real(res.expect[2])
+gamma_rep = 0.3
+res_rep = mesolve_run(H, cooling_ops(gamma_rep) + c_ops_noise, psi_err, tlist, [SX, SZ])
+sx = np.real(res_rep.expect[0])
+sz = np.real(res_rep.expect[1])
 
-save_curve(tlist, [("P_code", p_code)], "Plaquette: code-subspace recovery under mapped noise", "Tr(P_code rho)", os.path.join(out_dir, "plaquette_code_prob.png"))
-save_curve(tlist, [("<XXXX>", sx), ("<ZZZZ>", sz)], "Plaquette stabilizers under mapped noise", "Expectation", os.path.join(out_dir, "plaquette_stabilizers.png"))
+save_curve(tlist, curves_pc, "Plaquette: code-subspace recovery under mapped noise", "Tr(P_code rho)", os.path.join(out_dir, "plaquette_code_prob.png"))
+save_curve(tlist, [("<XXXX>", sx), ("<ZZZZ>", sz)], "Plaquette stabilizers under mapped noise (gamma=0.3)", "Expectation", os.path.join(out_dir, "plaquette_stabilizers.png"))
 
 print("Saved:")
 print(os.path.join(out_dir, "plaquette_code_prob.png"))

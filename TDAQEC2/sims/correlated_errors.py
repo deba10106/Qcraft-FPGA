@@ -1,7 +1,7 @@
 import os
 import numpy as np
 import qutip as qt
-from sims.common import pauli_ops, chain_ZZ_stabilizers, correlated_jump, cooling_jump_X_on, product_zero_state, apply_error, mesolve_run, expectation_ops_summary, save_curve
+from common import pauli_ops, chain_ZZ_stabilizers, correlated_jump, cooling_jump_X_on, product_zero_state, apply_error, mesolve_run, expectation_ops_summary, save_curve
 
 out_dir = os.path.join(os.path.dirname(__file__), '..', 'results')
 os.makedirs(out_dir, exist_ok=True)

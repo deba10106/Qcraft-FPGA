@@ -1,7 +1,7 @@
 import os
 import numpy as np
 import qutip as qt
-from sims.common import pauli_ops, projector_minus, save_curve
+from common import pauli_ops, projector_minus, save_curve
 from scipy.optimize import curve_fit
 
 out_dir = os.path.join(os.path.dirname(__file__), '..', 'results')
@@ -46,23 +46,24 @@ def run_qts_fit():
 
     res = qt.mesolve(H, rho0, tlist, c_ops=c_ops, e_ops=[PC], progress_bar=None)
     pC = np.real(res.expect[0])
+    defect = 1.0 - pC
 
     # crude exponential fit on late segment
     mask = slice(steps//2, steps)
     tfit = tlist[mask]
-    yfit = pC[mask]
+    yfit = defect[mask]
 
     def model(t, A, Delta, B):
         return A*np.exp(-Delta*t) + B
 
-    p0 = [0.5, 0.5, 0.5]
+    p0 = [max(float(yfit[0]), 1e-8), 1.0, 0.0]
     try:
-        popt, _ = curve_fit(model, tfit, yfit, p0=p0, bounds=([0, 0, 0], [2, 5, 1]))
+        popt, _ = curve_fit(model, tfit, yfit, p0=p0, bounds=([0, 0, 0], [2, 50, 1]))
         Delta = popt[1]
     except Exception:
         Delta = np.nan
 
-    save_curve(tlist, [("Tr(Pc rho)", pC)], "QTS estimate of gap: code projector decay", "Tr(Pc rho)", os.path.join(out_dir, "gap_qts_pc.png"))
+    save_curve(tlist, [("Tr(Pc rho)", pC), ("1-Tr(Pc rho)", defect)], "QTS estimate of gap: defect weight decay", "Observable", os.path.join(out_dir, "gap_qts_pc.png"))
     with open(os.path.join(out_dir, "gap_qts.txt"), "w") as f:
         f.write(f"Estimated Delta ~ {Delta}\n")
     print("Saved:")

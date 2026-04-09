@@ -1,8 +1,8 @@
 import os
 import numpy as np
 import qutip as qt
-from sims.common import pauli_ops, projector_minus, mesolve_run, save_curve
-from sims.mapping import amplitude_damping_c_ops, pure_dephasing_c_ops, thermal_relaxation_c_ops, correlated_dephasing_c_ops, zz_crosstalk_hamiltonian
+from common import pauli_ops, projector_minus, mesolve_run, save_curve
+from mapping import pure_dephasing_c_ops, thermal_relaxation_c_ops, correlated_dephasing_c_ops, zz_crosstalk_hamiltonian
 
 out_dir = os.path.join(os.path.dirname(__file__), '..', 'results')
 os.makedirs(out_dir, exist_ok=True)
@@ -35,7 +35,6 @@ tlist = np.linspace(0.0, T, steps)
 
 def run_case(gamma_cool, T1_val, Tphi_val):
     c_ops_noise = []
-    c_ops_noise += amplitude_damping_c_ops([T1_val]*N, N)
     c_ops_noise += pure_dephasing_c_ops([Tphi_val]*N, N)
     c_ops_noise += thermal_relaxation_c_ops([T1_val]*N, omega_ghz, TempK, N)
     c_ops_noise += correlated_dephasing_c_ops(corr_pairs, N)
@@ -89,14 +88,40 @@ with open(csv2, 'w') as f:
     for i, Tpv in enumerate(Tphis):
         f.write(str(Tpv) + ',' + ','.join(f'{steady_map_2[i,j]:.4f}' for j in range(len(Gammas))) + '\n')
 
-# Quick visualization: use save_curve-style to dump rows as curves
-from sims.common import save_curve
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+g_arr = np.array(Gammas, dtype=float)
+
+def _plot_steady_vs_gamma(gammas, steady_vals, title, out_path):
+    plt.figure(figsize=(4.6, 3.4))
+    plt.plot(gammas, steady_vals, 'o-', label='steady')
+
+    leakage = 1.0 - np.asarray(steady_vals)
+    mask = np.isfinite(leakage) & (gammas > 0)
+    if np.any(mask):
+        c = float(np.mean(leakage[mask] * gammas[mask]))
+        guide = 1.0 - c / gammas
+        plt.plot(gammas, guide, '--', linewidth=1.2, label=r'$1 - c/\gamma$ fit')
+
+    plt.xlabel(r'$\gamma_{\rm cool}$')
+    plt.ylabel(r'$\mathrm{Tr}(P_{\rm code}\,\rho_{\rm ss})$')
+    plt.title(title)
+    plt.ylim(0.0, 1.02)
+    plt.grid(alpha=0.25)
+    plt.legend(fontsize=8)
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=150)
+    plt.close()
+
+
 for i, T1v in enumerate(T1s):
-    curves = [(f'gamma={g}', steady_map_1[i, j] * np.ones_like(tlist)) for j, g in enumerate(Gammas)]
-    save_curve(tlist, curves, f'Steady Tr(Pc) vs gamma (T1={T1v}, Tphi={Tphi_fixed})', 'Tr(Pc) (steady repeated)', os.path.join(out_dir, f'mapping_T1_{int(T1v)}.png'))
+    y = steady_map_1[i, :]
+    _plot_steady_vs_gamma(g_arr, y, f'Steady Tr(Pc) vs gamma (T1={T1v}, Tphi={Tphi_fixed})', os.path.join(out_dir, f'mapping_T1_{int(T1v)}.png'))
 for i, Tpv in enumerate(Tphis):
-    curves = [(f'gamma={g}', steady_map_2[i, j] * np.ones_like(tlist)) for j, g in enumerate(Gammas)]
-    save_curve(tlist, curves, f'Steady Tr(Pc) vs gamma (Tphi={Tpv}, T1={T1_fixed})', 'Tr(Pc) (steady repeated)', os.path.join(out_dir, f'mapping_Tphi_{int(Tpv)}.png'))
+    y = steady_map_2[i, :]
+    _plot_steady_vs_gamma(g_arr, y, f'Steady Tr(Pc) vs gamma (Tphi={Tpv}, T1={T1_fixed})', os.path.join(out_dir, f'mapping_Tphi_{int(Tpv)}.png'))
 
 print('Saved:')
 print(csv1)

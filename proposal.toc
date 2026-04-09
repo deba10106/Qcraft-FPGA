@@ -1,0 +1,40 @@
+\contentsline {section}{Executive Summary}{2}{Doc-Start}%
+\contentsline {section}{\numberline {1}Excellence}{2}{section.1}%
+\contentsline {section}{Section 1: Excellence}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}State-of-the-Art and Objectives}{2}{subsection.1.1}%
+\contentsline {subsubsection}{\numberline {1.1.1}Positioning Against Prior Art}{3}{subsubsection.1.1.1}%
+\contentsline {subsubsection}{\numberline {1.1.2}How it works (cooling Liouvillians, fixed points, and error manifolds)}{3}{subsubsection.1.1.2}%
+\contentsline {subsubsection}{\numberline {1.1.3}Why this differs from optical/coherent control and why it complements tools like Q-CTRL}{4}{subsubsection.1.1.3}%
+\contentsline {subsubsection}{\numberline {1.1.4}Theoretical foundations: CKL, stabilizer cooling, and performance metrics}{4}{subsubsection.1.1.4}%
+\contentsline {paragraph}{Prior Work and Feasibility Evidence.}{5}{subsubsection.1.1.4}%
+\contentsline {subsubsection}{\numberline {1.1.5}System and controller architecture for productization}{6}{subsubsection.1.1.5}%
+\contentsline {subsubsection}{\numberline {1.1.6}Success Criteria per Objective}{7}{subsubsection.1.1.6}%
+\contentsline {subsection}{\numberline {1.2}Methodology}{8}{subsection.1.2}%
+\contentsline {paragraph}{Quantitative Grounding of KPIs.}{8}{table.2}%
+\contentsline {subsubsection}{\numberline {1.2.1}WP1: Constructive Theory of Cooling for Correlated Noise}{9}{subsubsection.1.2.1}%
+\contentsline {subsubsection}{\numberline {1.2.2}WP2: Multi-Scale Hybrid System Simulator}{9}{subsubsection.1.2.2}%
+\contentsline {subsubsection}{\numberline {1.2.3}WP3: Certified Reinforcement Learning for Policy Optimization}{10}{subsubsection.1.2.3}%
+\contentsline {subsubsection}{\numberline {1.2.4}WP4: Project Management and Dissemination}{11}{subsubsection.1.2.4}%
+\contentsline {subsection}{\numberline {1.3}Resources and Budget Justification}{11}{subsection.1.3}%
+\contentsline {subsubsection}{\numberline {1.3.1}Person-Months per Year (summary)}{12}{subsubsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.4}Principal Investigator Profile}{12}{subsection.1.4}%
+\contentsline {section}{\numberline {2}Impact}{12}{section.2}%
+\contentsline {section}{Section 2: Impact}{12}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Expected Impacts}{12}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Measures to Maximise Impact}{13}{subsection.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.1}Data Management and Open Science (FAIR Principles)}{13}{subsubsection.2.2.1}%
+\contentsline {subsubsection}{\numberline {2.2.2}Dissemination, Exploitation, and Communication}{13}{subsubsection.2.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.3}Ethics, security, and IP governance (grant-generic)}{14}{subsubsection.2.2.3}%
+\contentsline {subsubsection}{\numberline {2.2.4}TRL per Work Package}{15}{subsubsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.3}Long-Term Vision and Technology Readiness}{15}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Implementation}{16}{section.3}%
+\contentsline {section}{Section 3: Implementation}{16}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Work Plan and Timeline}{16}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}WP1: Constructive Theory of Cooling for Correlated Noise (Months 1-36)}{17}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}WP2: Multi-Scale Hybrid System Simulator (Months 6-48)}{17}{subsubsection.3.1.2}%
+\contentsline {subsubsection}{\numberline {3.1.3}WP3: Certified Reinforcement Learning for Policy Optimization (Months 12-54)}{17}{subsubsection.3.1.3}%
+\contentsline {subsubsection}{\numberline {3.1.4}WP4: Management, Dissemination, and Exploitation (Months 1-60)}{17}{subsubsection.3.1.4}%
+\contentsline {subsection}{\numberline {3.2}Project Management and Risk Assessment}{18}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}External Collaboration and Validation}{20}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Ethics and Security}{20}{subsection.3.4}%
+\contentsline {section}{References}{20}{subsection.3.4}%

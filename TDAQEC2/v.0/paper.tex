@@ -1,0 +1,587 @@
+\documentclass[aps,prx,twocolumn,superscriptaddress,longbibliography,floatfix]{revtex4-2}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage{microtype}
+\usepackage{graphicx}
+\graphicspath{{v.0/results/}{results/}}
+\usepackage{booktabs}  % For professional-quality tables
+\usepackage{braket}
+\usepackage{bm, color}
+\usepackage{hyperref}
+\usepackage{balance}
+\allowdisplaybreaks
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{assumption}[theorem]{Assumption}
+
+% Enhanced proof environment with better spacing and symbols
+\makeatletter
+\renewcommand{\qedsymbol}{\ensuremath{\blacksquare}}
+\renewenvironment{proof}[1][\proofname]{\par
+  \pushQED{\qed}
+  \normalfont \topsep6pt\@plus6pt\relax
+  \trivlist
+  \item[\hskip\labelsep
+        \bfseries
+    #1]\ \ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
+
+% Mathematical operators
+\DeclareMathOperator{\Tr}{Tr}  % Trace operator
+\DeclareMathOperator{\spec}{spec}  % Spectrum
+\DeclareMathOperator{\Fix}{Fix}  % Fixed point set
+\DeclareMathOperator{\Ran}{Ran}  % Range
+\renewcommand{\Re}{\mathrm{Re}}  % Real part (redefined to ensure consistency)
+% Identity operator: use $I$ throughout
+
+% Custom commands for frequently used notation
+\newcommand{\code}{\mathrm{code}}  % Code subspace
+\newcommand{\cool}{\mathrm{cool}}  % Cooling related
+\newcommand{\phys}{\mathrm{phys}}  % Physical subspace
+\newcommand{\sss}{\mathrm{ss}}  % Steady state
+\newcommand{\Liou}{\mathcal{L}}  % Liouvillian
+\newcommand{\cN}{\mathcal{N}}  % Noise channel
+\newcommand{\cH}{\mathcal{H}}  % Hilbert space
+\newcommand{\cB}{\mathcal{B}}  % Bounded operators
+
+\begin{document}
+\sloppy
+\title{Syndrome-Activated Cooling for Autonomous Quantum Error Correction: Rigorous Fixed-Point and Lyapunov Analyses}
+\author{Debasis Mondal}
+\email{deba10106@gmail.com}
+\affiliation{Ang Mo Kio, Singapore 560456}
+\author{Sk Sazim}
+\email{sk.sazimsq49@gmail.com}
+\affiliation{Rue Pierre Hap-Lema\^{\i}tre 18, 1040 Brussels, Belgium}
+\date{\today}
+
+\begin{abstract}
+Autonomous quantum error correction (AQEC) stabilizes quantum information through engineered dissipation without measurement or feedback, offering reduced control overhead compared to conventional schemes. We provide a rigorous mathematical analysis of syndrome-activated cooling, a class of AQEC protocols for stabilizer codes in which Lindblad jump operators selectively remove defects while preserving logical information. For finite-dimensional systems with cooling operators $L_{j,k} = \sqrt{\gamma_{j,k}}\, U_{j,k} P_j^{(-)}$ satisfying structural assumptions on the partial isometries $U_{j,k}$, we prove: (1) the code subspace is the unique fixed manifold, (2) defect populations decay exponentially with explicit rate $\Gamma_{\min} = \min_j \sum_k \gamma_{j,k}$ via a Lyapunov function, (3) the Liouvillian spectral gap scales linearly with cooling strength $\gamma$, and (4) under weak noise perturbations, steady-state code-space leakage scales as $\mathcal{O}(\varepsilon/\gamma)$. Numerical simulations on surface-code plaquettes confirm the theoretical predictions and an experimental validation protocol is outlined. These results establish quantitative design principles for AQEC and provide benchmarks for hardware implementations.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Quantum error correction (QEC) is essential for fault-tolerant quantum computation~\cite{Shor1995,Steane1996,Knill1997}, but conventional schemes require repeated syndrome measurements and active feedback operations that impose substantial overhead. An alternative paradigm, \emph{autonomous quantum error correction} (AQEC), has emerged in which engineered dissipation continuously stabilizes a code subspace without measurement or classical feedback~\cite{Kapit2014,Reiter2012,Cohen2015,Albert2016}. Such schemes promise reduced control complexity and are particularly attractive for quantum memories and low-latency error suppression. However, rigorous characterization of their fixed-point structure, convergence rates, and perturbative robustness has remained incomplete.
+
+This paper provides a comprehensive mathematical analysis of \emph{syndrome-activated cooling (SAC)}, a class of AQEC protocols in which Lindblad jump operators selectively remove stabilizer defects. We work within the framework of stabilizer codes on finite-dimensional Hilbert spaces and assume cooling operators of the form $L_{j,k} = \sqrt{\gamma_{j,k}}\, U_{j,k} P_j^{(-)}$, where $P_j^{(-)}$ projects onto the $-1$ eigenspace of the $j$th stabilizer and $U_{j,k}$ is a partial isometry mapping defect states back into the code space while commuting with all other stabilizers. Under these structural assumptions, we establish four main results. First, we prove a unique fixed-point structure (Theorem~\ref{thm:fix}) in which the code subspace is the unique fixed manifold of the cooling Liouvillian with no spurious steady states. Second, we obtain exponential convergence (Lemma~\ref{lem:lyapunov}, Theorem~\ref{thm:convergence}) by constructing a Lyapunov function that quantifies the decay of defect populations at a rate $\Gamma_{\min} = \min_j \sum_k \gamma_{j,k}$, yielding explicit bounds on convergence to the code space. Third, we show linear scaling of the Liouvillian spectral gap with the overall cooling strength $\gamma$ (Theorem~\ref{thm:gap-scaling}), which provides a direct design principle: doubling $\gamma$ halves the mixing time. Fourth, we analyze perturbative noise resilience (Theorem~\ref{thm:perturbative}) and show that, under weak additional noise modeled as a bounded Lindblad perturbation, the steady-state code-space leakage scales as $\mathcal{O}(\varepsilon/\gamma)$, where $\varepsilon$ is the noise strength.
+
+Our results complement the Continuous Knill--Laflamme (CKL) perspective developed in TDAQEC1~\cite{MondalSazim2025TDAQEC1}: while CKL provides general algebraic conditions for fault-tolerant cooling, SAC for stabilizer codes enables exact fixed-manifold characterization and explicit convergence and robustness bounds.
+
+These results extend prior work on dissipative QEC by establishing \emph{exact} fixed-point characterization and \emph{quantitative} convergence and robustness bounds for stabilizer codes with syndrome-resolved cooling. Numerical simulations on small surface-code plaquettes and an experimental validation roadmap illustrate the practical applicability of the framework.
+
+\paragraph{Organization.} Section~\ref{sec:setting} defines the mathematical setting. Section~\ref{sec:main} presents the fixed-point and convergence results. Section~\ref{sec:extended} establishes gap scaling and perturbative robustness. Section~\ref{sec:comparison} compares our framework to prior work. Section~\ref{sec:experiment} outlines an experimental validation protocol. Section~\ref{sec:discussion} discusses practical considerations and open questions.
+
+\section{Mathematical setting}\label{sec:setting}
+We now formalize the stabilizer and Liouvillian structure referenced in the Introduction.
+We work on a finite-dimensional Hilbert space $\mathcal{H}$. Let $\{S_j\}_{j\in J}$ be a finite family of commuting Hermitian involutions (stabilizers), $S_j^2=I$ and $[S_j,S_\ell]=0$ for all $j,\ell$. Define the stabilizer projectors
+\begin{equation}
+  P_j^{(\pm)} := \frac{I\pm S_j}{2},\quad P_j^{(+)}+P_j^{(-)}=I,\quad P_j^{(\pm)}P_j^{(\pm)}=P_j^{(\pm)}.
+\end{equation}
+Since the $S_j$ commute, so do all $P_j^{(\pm)}$. The code projector is
+\begin{equation}
+  P_{\code} := \prod_{j\in J} P_j^{(+)}.
+\end{equation}
+Let $\mathcal{B}_1(\mathcal{H})$ denote the trace-class operators on $\mathcal{H}$. We consider a Lindblad generator $\mathcal{L}:\mathcal{B}_1(\mathcal{H})\to\mathcal{B}_1(\mathcal{H})$ of the form
+\begin{equation}
+  \label{eq:Lindbladian}
+  \mathcal{L}(\rho) = \sum_{j\in J} \sum_{k\in K_j} \left( L_{j,k}\,\rho\, L_{j,k}^\dagger - \tfrac12\{L_{j,k}^\dagger L_{j,k},\rho\}\right),
+\end{equation}
+where each $K_j$ is a finite index set and the jump operators are
+\begin{equation}
+  \label{eq:jumps}
+  L_{j,k} := \sqrt{\gamma_{j,k}}\; U_{j,k} P_j^{(-)},\qquad \gamma_{j,k}>0,
+\end{equation}
+with partial isometries $U_{j,k}$ satisfying the following standing assumptions.
+
+\paragraph{Assumptions.} For each $j\in J$ and $k\in K_j$:
+\begin{enumerate}
+  \item[(A1)] $U_{j,k}$ maps the $-$ve-eigenspace of $S_j$ into the $+$ve-eigenspace and satisfies
+  \begin{align}
+    U_{j,k} : \mathrm{Ran}(P_j^{(-)}) \to \mathrm{Ran}(P_j^{(+)}),\nonumber \\ U_{j,k} P_j^{(-)} = U_{j,k},\quad P_j^{(-)} U_{j,k} = 0,
+  \end{align}
+  where $\mathrm{Ran}(\cdot)$ denotes the range (image) of an operator.
+  \item[(A2)] For all $\ell\neq j$, $[U_{j,k}, P_\ell^{(\pm)}]=0$. Equivalently, $U_{j,k}$ is block-diagonal w.r.t. the joint eigenspace decomposition of $\{S_\ell\}_{\ell\neq j}$ and acts trivially on those labels.
+  \item[(A3)] $U_{j,k}^\dagger U_{j,k} = P_j^{(-)}$ and $U_{j,k}U_{j,k}^\dagger \le P_j^{(+)}$ (partial isometry with initial space $\mathrm{Ran}(P_j^{(-)})$).
+\end{enumerate}
+These assumptions model \emph{syndrome-resolved} cooling that removes a $j$-defect and preserves all other stabilizer labels.
+
+\subsection{Physical realizability and relaxation of assumptions}\label{sec:physical-realization}
+
+Assumptions (A1)--(A3) are idealized structural conditions that ensure algebraic tractability. In realistic implementations, several sources of imperfection arise:
+
+\paragraph{Crosstalk and approximate commutativity.} Assumption (A2) requires exact commutation $[U_{j,k}, P_\ell^{(\pm)}]=0$ for $\ell\neq j$. In hardware, crosstalk and residual interactions typically lead to small violations. We expect that the conclusions of our main results remain qualitatively valid under \emph{approximate} commutativity. For example, if $\|[U_{j,k}, P_\ell^{(\pm)}]\| \le \delta$ for small $\delta$, then the code space should remain an \emph{approximate} fixed point with steady-state infidelity of order $\mathcal{O}(\delta)$. Such systematic errors can in principle be incorporated into the perturbative framework of Theorem~\ref{thm:perturbative}, and a complete treatment is left to future work.
+
+\paragraph{Imperfect isometry and leakage.} Assumption (A3) requires $U_{j,k}$ to be a partial isometry. In practice, cooling operations may leak population outside the ideal code and defect subspaces (e.g., to higher transmon levels in superconducting circuits). Such leakage can be incorporated into the model by extending the Hilbert space and treating leakage errors as additional noise channels in $\cN$ (Theorem~\ref{thm:perturbative}), provided leakage rates remain small compared to cooling rates.
+
+\paragraph{Microscopic derivation.} While we work directly with the Lindblad form Eq. \eqref{eq:Lindbladian}, the jump operators can in principle be derived from microscopic system-bath Hamiltonians via Born-Markov and rotating-wave approximations, as demonstrated in reservoir engineering protocols~\cite{Poyatos1996,Verstraete2009}. For instance, in circuit QED, conditional drives coupling system modes to lossy ancillae can realize effective jumps of the form $L_{j,k} \propto U_{j,k} P_j^{(-)}$ when the ancilla decay rate dominates other timescales~\cite{Blais2004,Geerlings2013}.
+
+\paragraph{Irreducibility and fixed-point uniqueness.} Our proof of Theorem~\ref{thm:fix} relies on two implicit structural properties:
+\begin{enumerate}
+  \item \textbf{Defect connectivity:} Each defect sector (characterized by some $P_j^{(-)}$ having nonzero support) can be reached from any initial state by a sequence of jumps or remains unpopulated.
+  \item \textbf{No additional conserved quantities:} Beyond the stabilizer structure, there are no hidden decoherence-free subspaces (DFS) that commute with all $L_{j,k}$.
+\end{enumerate}
+These conditions are generically satisfied for stabilizer codes with sufficiently many independent cooling channels and can be verified explicitly for specific code families. When additional DFS exist, the fixed-point manifold may be larger than the code space, but each connected component can be analyzed separately.
+
+\paragraph{Well-posedness.} In finite dimension, $\mathcal{L}$ in Eq. \eqref{eq:Lindbladian} generates a norm-continuous quantum Markov semigroup $(e^{t\mathcal{L}})_{t\ge0}$ on $\mathcal{B}_1(\mathcal{H})$ preserving positivity and trace.
+
+\section{Main Results and Physical Insights}\label{sec:main}
+In this section, we present our key theoretical results and their physical interpretations. Detailed mathematical proofs are provided in the Appendix for completeness, but we focus here on the physical insights and practical implications.
+
+We begin by establishing the fundamental properties of our syndrome-activated cooling framework, which ensures that quantum information is protected through autonomous error correction. The core results are illustrated in Figures~\ref{fig:plaquette}--\ref{fig:gate}, which show the relationship between cooling strength, error suppression, and convergence rates.
+
+\subsection{Fixed-Point Structure}
+
+Our first major result establishes that the quantum error-correcting code space is the unique fixed point of the cooling dynamics. This ensures that the system will always converge to a valid code state, regardless of the initial state.
+
+\begin{theorem}[Code Space as Unique Fixed Point]\label{thm:fix}
+For any stabilizer code with syndrome projectors $\{P_j^{(\pm)}\}$ and cooling operators $\{L_{j,k}\}$ satisfying (A1)--(A3), the following holds:
+\begin{enumerate}
+    \item The code space is invariant under the dynamics, and each code state is a stationary state of the semigroup generated by $\Liou$.
+    \item Every stationary state is supported entirely in the code subspace, so the fixed-point set consists of density operators of the form $P_\code \rho P_\code$.
+\end{enumerate}
+Mathematically, the fixed-point set is exactly:
+\begin{equation*}
+  \Fix(\Liou) = \bigl\{ \rho\in\cB_1(\cH) : \rho\ge 0,\; \Tr\rho=1,\; \rho = P_\code\, \rho\, P_\code \bigr\}.
+\end{equation*}
+\end{theorem}
+
+\paragraph{Physical Interpretation} This result guarantees that the code space is invariant and that no stationary state lies outside it, so the long-time behavior of the dynamics is confined to the code subspace without spurious steady states. The proof (Appendix~\ref{app:fixed_point}) shows that any fixed state must have zero defect population for all stabilizers, implying it lies entirely within the code space.
+
+\subsection{Convergence Properties}
+
+While Theorem~\ref{thm:fix} guarantees that the system converges to the code space, it doesn't specify how fast this happens. Our next result provides explicit bounds on the convergence rate.
+
+\begin{theorem}[Exponential Convergence]\label{thm:convergence}
+For any initial state $\rho_0$, the defect populations and the distance to the code space decrease exponentially:
+\begin{align}
+    V(\rho_t) &\le V(\rho_0)\,e^{-\Gamma_{\min} t}, \label{eq:V-decay} \\
+    \|\rho_t - P_\code\rho_t P_\code\|_1 &\le C\, e^{-\Gamma_{\min} t/2}, \label{eq:trace-decay}
+\end{align}
+where $V(\rho) := \sum_{j\in J} \Tr[P_j^{(-)}\rho]$ is the total defect weight,
+$\Gamma_{\min} := \min_{j\in J}\sum_{k\in K_j}\gamma_{j,k}$ (Lemma~\ref{lem:lyapunov}), and $C$ depends on the initial state.
+\end{theorem}
+
+\begin{remark}[On the constant $C$ and the two rates]\label{rem:constant-C}
+The Lyapunov function $V(\rho)$ decays at the full rate $\Gamma_{\min}$ by Lemma~\ref{lem:lyapunov}. The trace-norm bound Eq.~\eqref{eq:trace-decay} has the slower rate $\Gamma_{\min}/2$ because code--noncode coherences in $\rho_t$ are bounded via Cauchy--Schwarz by $\sqrt{V(\rho_t)}$ (see Appendix~\ref{app:convergence}), yielding
+\[
+  \|\rho_t - P_\code\rho_t P_\code\|_1 \le V(\rho_t) + 2\sqrt{V(\rho_t)} \le 3\sqrt{V(\rho_0)}\,e^{-\Gamma_{\min}t/2}.
+\]
+Hence $C = 3\sqrt{V(\rho_0)}$, independent of $t$ and the rates $\gamma_{j,k}$. For the defect-weight metric $V$ the full rate $\Gamma_{\min}$ applies; for the trace-norm distance the halved rate is an artefact of coherence decay and is consistent with the spectral gap (see the single-stabilizer example below).
+\end{remark}
+
+\paragraph{Physical Interpretation} The exponential convergence means that the system can recover from errors in a time scaling as $2\log(1/\epsilon)/\Gamma_{\min}$ to reach trace-norm accuracy $\epsilon$, or $\log(1/\epsilon)/\Gamma_{\min}$ in defect weight. Figure~\ref{fig:plaquette} illustrates faster recovery of the code-space probability and stabilizer expectation values as the cooling strength $\gamma_{\rm cool}$ increases, consistent with the Lyapunov estimate.
+
+A complete proof is provided in Appendix~\ref{app:proofs}.
+
+\begin{lemma}[Lyapunov decay of defect weights]\label{lem:lyapunov}
+Consider the quantum dynamical semigroup $\{\Phi_t\}_{t\ge 0}$ generated by $\Liou$ as in Eqs. \eqref{eq:Lindbladian}--\eqref{eq:jumps}, and let $\rho_t = \Phi_t(\rho_0)$ be the solution with initial condition $\rho_0\ge 0$, $\Tr\rho_0=1$. For each $j\in J$, define the defect population $w_j(t) := \Tr[P_j^{(-)}\rho_t]$ and the total defect weight $W(t) := \sum_{j\in J} w_j(t)$. Then for all $t\ge 0$:
+\begin{enumerate}
+    \item The defect populations decay exponentially:
+    \begin{equation}
+        \frac{\mathrm{d}}{\mathrm{d}t} w_j(t) = -\Gamma_j w_j(t),\quad \text{where } \Gamma_j := \sum_{k\in K_j} \gamma_{j,k} > 0.\label{eq:single-decay}
+    \end{equation}
+    
+    \item Consequently, by Gr\"{o}nwall's inequality:
+    \begin{equation}
+        w_j(t) \le e^{-\Gamma_j t} w_j(0),\quad W(t) \le e^{-\Gamma_{\min} t} W(0),\label{eq:exp-decay}
+    \end{equation}
+    where $\Gamma_{\min} := \min_{j\in J} \Gamma_j$.
+\end{enumerate}
+\end{lemma}
+
+
+\begin{remark}[Consequences]
+Combining Theorem~\ref{thm:fix} and Lemma~\ref{lem:lyapunov} shows that the code space is globally attractive for the dynamics, with at least single-exponential convergence of the defect observables. In finite dimension, convergence of expectation values implies convergence in trace norm to the code manifold under additional mild irreducibility conditions (see, e.g., \cite{Spohn1977,Frigerio1978}).
+\end{remark}
+
+\section{Extended results: gap scaling and perturbative robustness}\label{sec:extended}
+Building on the fixed-point and Lyapunov results, we now quantify performance (rates and steady-state quality) and robustness to additional noise.
+
+\begin{assumption}[Connected-defect graph]\label{ass:connected}
+Define the \emph{defect graph} $G=(J,E)$ with vertex set $J$ (the stabilizer indices) and an undirected edge $(j,\ell)\in E$ whenever there exists $k\in K_j$ such that $L_{j,k}$ maps some state in $\Ran(P_j^{(-)}P_\ell^{(-)})$ to $\Ran(P_j^{(+)}P_\ell^{(-)})$, i.e., correcting the $j$-defect while the $\ell$-defect remains populated.
+The set of jump operators $\{L_{j,k}\}$ is such that $G$ is connected, so that the Liouvillian acts irreducibly on the orthogonal complement $(I-P_{\code})\cH$.\end{assumption}
+
+Assumption~\ref{ass:connected} is a sufficient irreducibility condition used in our examples to ensure that the restriction of $\Liou_0$ to $\Ran(I-P_{\code})$ has a strictly positive gap. Note that the scaling identity in Theorem~\ref{thm:gap-scaling} holds regardless of whether $\Delta(\Liou_0)$ vanishes.
+
+\begin{theorem}[Linear scaling of the spectral gap]\label{thm:gap-scaling}
+Let $\Liou_0$ be a Lindblad generator of the form Eqs. \eqref{eq:Lindbladian}--\eqref{eq:jumps} with all rates $\gamma_{j,k}$ set to unity, and for $\gamma>0$ define the scaled generator $\Liou_\gamma := \gamma\Liou_0$. The spectral gap $\Delta(\Liou_\gamma)$, defined as the smallest non-zero real part of the eigenvalues of $-\Liou_\gamma$, satisfies:
+\begin{equation}
+  \Delta(\Liou_\gamma) = \gamma \Delta(\Liou_0).\label{eq:gap-linear}
+\end{equation}
+\noindent Here, the spectral gap is defined as $\Delta(\mathcal{L}) := \inf\{ -\Re(\lambda) : \lambda \in \spec(\mathcal{L}),\ \lambda \neq 0\}$.
+\end{theorem}
+
+Figure~\ref{fig:gap_sparse} provides a direct numerical illustration of Eq.~\eqref{eq:gap-linear} for small plaquettes using a sparse eigensolver.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=.75\columnwidth]{gap_sparse.png}
+  \caption{\textbf{Numerical gap scaling with cooling strength.} Sparse-eigensolver estimates of the Liouvillian gap $\Delta(\mathcal{L})$ for the plaquette ($N=4$) and two-plaquette ($N=6$) cooling Liouvillians, as a function of the global cooling scale $\gamma_{\rm cool}$. The observed linear dependence is consistent with the exact scaling law in Eq.~\eqref{eq:gap-linear}. \emph{Significance:} the gap sets the slowest relaxation timescale and directly controls the mixing time and defect-decay rates (Remark~\ref{rem:mixing}), providing a calibration target for experiments.}
+  \label{fig:gap_sparse}
+\end{figure}
+
+The proof (Appendix~\ref{app:proofs}) follows from the linearity of the eigenvalue equation under scaling. Physically, the cooling rate $\gamma$ serves as a direct knob for convergence speed: doubling $\gamma$ doubles the spectral gap. This exact, dimension-independent scaling connects microscopic rates to macroscopic relaxation timescales and guides the choice of cooling parameters for a target error suppression level.
+
+\begin{remark}[Relation to mixing time]\label{rem:mixing}
+The inverse spectral gap $1/\Delta(\Liou_\gamma)$ provides an upper bound on the mixing time of the quantum Markov semigroup. Specifically, the distance to the steady state $\rho_{\sss}$ satisfies:
+\begin{equation}
+  \|\rho_t - \rho_{\sss}\|_1 \le C e^{-\Delta(\Liou_\gamma) t},
+\end{equation}
+where $C$ is a constant independent of $t$ and the overall cooling scale $\gamma$.
+\end{remark}
+
+\begin{theorem}[Perturbative robustness under added physical noise]\label{thm:perturbative}
+Let $\Liou_0$ be a Lindblad generator satisfying the conditions of Theorem~\ref{thm:fix}. Define the \emph{superoperator projections}
+\begin{equation}\label{eq:superop-PQ}
+  P(\rho) := P_\code \, \rho \, P_\code, \qquad Q := I_{\mathrm{sup}} - P,
+\end{equation}
+where $I_{\mathrm{sup}}$ is the identity superoperator. One verifies that $P^2=P$, $Q^2=Q$, and $PQ=QP=0$, so $P$ and $Q$ are complementary projections on the space of operators $\cB_1(\cH)$.  Assume that $\Liou_0$ has a spectral gap $\Delta_0 > 0$ on $\Ran(Q)$, i.e., $\spec(\Liou_0|_{\Ran(Q)})\subseteq \{z:\Re z\le -\Delta_0\}$. Let $\cN$ be a bounded Lindblad generator of a CPTP semigroup (trace-preserving and completely positive). All superoperator norms $\|\cdot\|$ below denote the induced trace-norm ($1\to 1$). Define the perturbed generator:
+\begin{equation}
+  \Liou(\gamma,\varepsilon) := \gamma\Liou_0 + \varepsilon\cN, \quad \gamma > 0, \; \varepsilon \ge 0.
+\end{equation}
+
+Then, for sufficiently small $\varepsilon/\gamma$, the following holds:
+\begin{enumerate}
+    \item There exists a unique stationary state $\rho_{\sss}(\gamma,\varepsilon)$ of $\Liou(\gamma,\varepsilon)$ with $\Tr[\rho_{\sss}] = 1$.
+    
+    \item Let $\rho_\code := P\rho_{\sss}(\gamma,0)$ be the code-space component of the unperturbed ($\varepsilon=0$) steady state. Then the projection onto the non-code subspace admits the expansion:
+    \begin{equation}\label{eq:Q-expansion}
+      Q\rho_{\sss}(\gamma,\varepsilon) = -\frac{\varepsilon}{\gamma} \left(\Liou_0\big|_{\Ran(Q)}\right)^{-1} Q\cN(\rho_\code) + \mathcal{O}\left(\frac{\varepsilon^2}{\gamma^2}\right).
+    \end{equation}
+    
+    \item The steady-state code infidelity is bounded by:
+    \begin{equation}\label{eq:leakage-bound}
+      1 - \Tr[P_\code\rho_{\sss}(\gamma,\varepsilon)] \le C\,\frac{\varepsilon}{\gamma} + \mathcal{O}\left(\frac{\varepsilon^2}{\gamma^2}\right),
+    \end{equation}
+    where $C := \|(\Liou_0|_{\Ran(Q)})^{-1}\|\,\|\cN\|$ is a constant independent of $\gamma$ and $\varepsilon$. In particular, if $\|e^{t\Liou_0}|_{\Ran(Q)}\|\le M e^{-\Delta_0 t}$ for some $M\ge 1$ and all $t\ge 0$, then Lemma~\ref{lem:inverse-bound} gives $\|(\Liou_0|_{\Ran(Q)})^{-1}\|\le M/\Delta_0$.
+\end{enumerate}
+\end{theorem}
+
+The proof (Appendix~\ref{app:proofs}) decomposes the stationary state into code and non-code components and applies a contraction-mapping argument. The $\varepsilon/\gamma$ scaling shows that increasing cooling strength directly compensates for stronger noise, with the constant $C$ quantifying the trade-off via the inverse gap of $\Liou_0$. The expansion Eq.~\eqref{eq:Q-expansion} further allows systematic higher-order corrections for strongly correlated noise.
+
+\begin{remark}[Finite-dimensional setting and gap requirements]
+Theorem~\ref{thm:perturbative} is stated for \emph{finite-dimensional} systems and assumes a strictly positive gap $\Delta_0 > 0$ on $\Ran(Q)$. The inverse operator $(\Liou_0|_{\Ran(Q)})^{-1}$ is well-defined and bounded precisely because of this gap. Extension to infinite-dimensional systems or gapless cases (e.g., thermodynamic limits where the gap may close) requires additional analysis and is beyond the scope of the present work. In finite systems, the gap can be computed numerically or bounded analytically for specific code families.
+\end{remark}
+
+\begin{remark}[Experimental relevance]
+In practice, the cooling rate $\gamma$ is limited by hardware constraints. The theorem provides a clear criterion for the required cooling strength given a target error rate and noise level. For example, to achieve a logical error rate below $10^{-4}$ with $\varepsilon \approx 1\,\text{kHz}$, one would need $\gamma \gtrsim 100\,\text{MHz}$ for $C \sim 1$.
+\end{remark}
+
+\subsection{Example: single-stabilizer cooling}
+To illustrate the abstract results of this section, we now analyze a minimal example where all quantities can be computed explicitly. Consider a single-qubit system with Pauli-$Z$ stabilizer $S=Z$. The corresponding projectors are $P^{(+)} = \ket{0}\bra{0}$ and $P^{(-)} = \ket{1}\bra{1}$, so that the code space is one-dimensional and spanned by $\ket{0}$. We choose a single cooling channel indexed by $j=1$ with jump operator of the form $L = \sqrt{\gamma}\, U P^{(-)}$, where $\gamma>0$ and $U$ is the partial isometry $U = \ket{0}\bra{1}$. One checks directly that $U$ satisfies (A1)--(A3): it maps $\mathrm{Ran}(P^{(-)})$ to $\mathrm{Ran}(P^{(+)})$, obeys $U P^{(-)} = U$ and $P^{(-)} U = 0$, and fulfills $U^{\dagger} U = P^{(-)}$ and $U U^{\dagger} = P^{(+)}$.
+
+In the computational basis $\{\ket{0},\ket{1}\}$, an arbitrary density operator can be written as
+\begin{equation}
+  \rho(t) = \begin{pmatrix} \rho_{00}(t) & \rho_{01}(t) \\ \rho_{10}(t) & \rho_{11}(t) \end{pmatrix}.
+\end{equation}
+Substituting $L$ into the Lindblad generator $\Liou(\rho) = L \rho L^{\dagger} - \tfrac{1}{2}\{L^{\dagger}L,\rho\}$ and evaluating matrix elements yields the coupled equations
+\begin{align}
+  \dot{\rho}_{11}(t) &= -\gamma\, \rho_{11}(t),\\
+  \dot{\rho}_{00}(t) &= \gamma\, \rho_{11}(t),\\
+  \dot{\rho}_{01}(t) &= -\tfrac{\gamma}{2}\, \rho_{01}(t),\\
+  \dot{\rho}_{10}(t) &= -\tfrac{\gamma}{2}\, \rho_{10}(t).
+\end{align}
+Thus the population in the $(-)$-eigenspace decays as $\rho_{11}(t) = e^{-\gamma t} \rho_{11}(0)$, while the off-diagonal coherences decay as $e^{-\gamma t/2}$. The unique stationary state is the code state $\ket{0}\bra{0}$, consistent with Theorem~\ref{thm:fix}.
+
+In this simple model the defect observable is $v(t) = \Tr[P^{(-)}\rho(t)] = \rho_{11}(t)$, so the Lyapunov bound of Lemma~\ref{lem:lyapunov} is saturated with $\Gamma_1 = \Gamma_{\min} = \gamma$. The spectrum of $\Liou$ can also be obtained explicitly and consists of one zero eigenvalue and three nonzero eigenvalues $-\gamma$ and $-\gamma/2$ (with multiplicity two). The spectral gap, defined as $\Delta(\Liou) = \min\{\gamma,\gamma/2\} = \gamma/2$, therefore differs from the Lyapunov rate by a constant factor but still scales linearly with $\gamma$ in agreement with Theorem~\ref{thm:gap-scaling}. This example demonstrates how the abstract quantities $\Gamma_{\min}$ and $\Delta(\Liou)$ can be evaluated and compared in a concrete stabilizer-based cooling scheme.
+
+\section{Comparison to Prior Work}\label{sec:comparison}
+
+\subsection{Relation to other AQEC proposals}
+
+Several distinct approaches to autonomous quantum error correction have been developed in parallel. We position our framework within this landscape:
+
+\paragraph{Dissipative state preparation (Verstraete et al.~\cite{Verstraete2009}).} Early work on dissipative state engineering used tailored Lindblad operators to prepare specific entangled states as unique steady states. While conceptually similar, these schemes typically target a \emph{single} pure state rather than a code subspace, and convergence analysis relied on numerical verification of the Liouvillian spectrum. Our fixed-point theorem (Theorem~\ref{thm:fix}) provides an \emph{exact algebraic characterization} of the fixed manifold for stabilizer codes, and the Lyapunov analysis (Lemma~\ref{lem:lyapunov}) gives explicit convergence rates without requiring full diagonalization.
+
+\paragraph{Hardware-efficient AQEC (Kapit~\cite{Kapit2014}).} Kapit proposed superconducting architectures with engineered two-photon dissipation for autonomous protection of binomial codes. The physical mechanism differs from syndrome-activated cooling: Kapit's scheme relies on multi-photon processes tailored to specific Hamiltonians, whereas our framework applies to general stabilizer codes with syndrome-resolved jumps. Our perturbative robustness theorem (Theorem~\ref{thm:perturbative}) quantifies the $\mathcal{O}(\varepsilon/\gamma)$ leakage scaling under added noise, which complements numerical studies in hardware-specific proposals.
+
+\paragraph{Cat-code stabilization (Cohen \& Mirrahimi~\cite{Cohen2015}).} Cat qubits use driven dissipation to confine dynamics to a two-dimensional subspace spanned by coherent-state superpositions. This is a continuous-variable realization of AQEC with Gaussian noise channels. Our work focuses on \emph{discrete} stabilizer codes (qubits), where the combinatorial structure of defect syndromes enables the exact Lyapunov and gap analysis. Extending our framework to bosonic codes with infinite-dimensional Hilbert spaces is an interesting open question.
+
+\paragraph{Reinforcement-learning approaches (Zeng et al.~\cite{ZengPRL2023}).} Recent work has used RL to discover approximate AQEC Lindbladians numerically. Our analytical results (linear gap scaling, $\mathcal{O}(\varepsilon/\gamma)$ leakage) provide benchmarks and design principles that RL-discovered schemes should satisfy, and can guide the reward function and architecture search in such optimization frameworks.
+
+In contrast to these primarily hardware-specific or numerically optimized proposals, the present work gives a general, code-agnostic characterization of a broad class of stabilizer-based AQEC Liouvillians. The assumptions (A1)--(A3) single out syndrome-resolved jump operators for which the fixed-point manifold can be determined exactly and the convergence speed can be bounded from first principles in terms of defect populations. The Lyapunov function based on stabilizer defects and the perturbative leakage expansion in Theorem~\ref{thm:perturbative} together provide analytical design rules that complement and, in several cases, explain the behavior observed in prior numerical and experimental studies.
+
+\subsection{Relation to TDAQEC1}
+
+This work builds upon and significantly extends the foundation laid by the earlier manuscript ``Cooling for Correction: A Continuous Knill--Laflamme Framework for Thermodynamic Fault Tolerance'' (TDAQEC1)~\cite{MondalSazim2025TDAQEC1}. The present contribution differs in scope and rigor in several respects.
+\begin{enumerate}
+  \item TDAQEC1 introduced the Continuous Knill--Laflamme (CKL) framework, which provides necessary algebraic conditions for fault-tolerant cooling Liouvillians. The framework is general but does not guarantee uniqueness of the fixed point or provide quantitative convergence rates.
+  \item The present work focuses on stabilizer codes with syndrome-activated cooling, which enables exact characterization of fixed points (Theorem~\ref{thm:fix}), exponential convergence with explicit rates (Lemma~\ref{lem:lyapunov}), linear gap scaling (Theorem~\ref{thm:gap-scaling}), and perturbative robustness bounds (Theorem~\ref{thm:perturbative}), all with complete proofs.
+  \item The rates $\Gamma_j$ provide explicit control parameters: increasing cooling strengths improves the decay exponents linearly, which yields quantitative engineering principles that are absent in the general CKL framework.
+  \item The analytical results explain observed autonomous correction in simulated chains and plaquettes and justify late-time exponential fits as reliable gap proxies when full eigensolvers are costly.
+\end{enumerate}
+
+\subsection{Mathematical and hardware context}
+Our analysis leverages standard tools for quantum Markov semigroups and their fixed points~\cite{Lindblad1976,Gorini1976,Evans1977,Baumgartner2008,Spohn1977,Frigerio1978,BreuerBook}, Lyapunov and Dirichlet-form estimates for dissipative mixing~\cite{KastoryanoTemme2013}, and resolvent/Drazin methods for adiabatic elimination under weak noise~\cite{Kessler2012,Macieszczak2016,Reiter2012}. The present contribution specializes these tools to stabilizer codes with syndrome-resolved jumps satisfying (A1)--(A3), yielding explicit fixed-point and convergence results in terms of defect populations and cooling rates. Hardware platforms include circuit QED~\cite{Blais2004,Wallraff2004,Koch2007}, driven reset~\cite{Geerlings2013}, and trapped ions~\cite{Barreiro2011}; verification protocols include randomized benchmarking~\cite{Magesan2011} and control-theoretic viewpoints~\cite{WisemanMilburn2009}. Complementary bounds on AQEC appear in~\cite{Shtanko2023}.
+
+\section{Discussion and Outlook}\label{sec:discussion}
+
+\subsection{Practical Considerations}
+\begin{enumerate}
+    \item Gate operations can be affected by the presence of continuous cooling, because the jump operators generally do not commute with the desired Hamiltonian control. Figure~\ref{fig:gate}(b) illustrates this competition in a toy model, where always-on cooling degrades the final gate fidelity compared to stroboscopic application. Practical mitigation strategies include synchronizing dynamical decoupling with cooling, choosing DFS-encoded gates when available, implementing gates in a stroboscopic fashion with cooling pulses interleaved between coherent segments, and designing dressed-state gates that approximately commute with the dominant cooling terms.
+    \item Calibration and control benefit from the explicit dependence on cooling rates $\gamma_{j,k}$, which facilitates direct experimental checks of performance. Individual syndrome weights can be monitored to verify cooling performance, the Lyapunov function provides a direct experimental signature of convergence, and the spectral gap can be measured through relaxation dynamics.
+    \item The syndrome-activated cooling model can be realized in various physical platforms, including superconducting circuits with tunable couplers, trapped ions with sympathetic cooling, quantum dots with engineered reservoirs, and topological systems with anyonic cooling.
+\end{enumerate}
+
+\subsection{Open Questions}
+\begin{enumerate}
+    \item \emph{Scalability.} Although our results hold for any finite-dimensional system, maintaining the effective cooling rate per qubit as the system size grows, while keeping stabilizer measurements and cooling operations local, remains an open challenge.
+    \item \emph{Correlated and non-Markovian noise.} The present analysis assumes local Markovian noise. Extending the framework to correlated multi-qubit errors (e.g., via concatenated or topological coding) and to non-Markovian environments with memory effects is an important direction.
+    \item \emph{Hybrid autonomous/active QEC.} Combining autonomous stabilization of high-probability errors with active correction of rare, high-weight errors could leverage the strengths of both paradigms.
+    \item \emph{Code-family-specific bounds.} Tight convergence rates for specific code families, fault-tolerance thresholds under realistic noise, and extension to subsystem codes and gauge fixing remain to be established.
+    \item \emph{Experimental validation.} Direct measurement of the spectral gap, steady-state error distribution, and logical gate fidelity under continuous cooling in small devices are natural next steps.
+\end{enumerate}
+
+\section{Experimental validation: setup, process, and predictions}\label{sec:experiment}
+We outline an experimentally realizable validation of syndrome-activated cooling on a minimal plaquette.
+
+\paragraph*{Setup.} A 4-qubit superconducting transmon plaquette with tunable couplers and a shared readout bus \cite{Blais2004,Wallraff2004,Koch2007}. Stabilizers $S_X=XXXX$ and $S_Z=ZZZZ$ are implemented virtually for tomography; cooling is engineered via conditional drives that implement jump operators of the form $X_q P_Z^{(-)}$ and $Z_q P_X^{(-)}$ using dispersive shifts and sideband-assisted reset \cite{Geerlings2013}. Device parameters are calibrated and mapped to a finite-temperature \emph{thermal relaxation} model (parameterized by T$_1$, qubit frequency, and temperature), supplemented by \emph{pure dephasing} (T$_\phi$), optional correlated dephasing, and coherent ZZ crosstalk in the Hamiltonian, consistent with the noise channels used in our simulations.
+
+\paragraph*{Process.} (i) Prepare a code state in $\mathrm{Ran}(P_{\code})$ via standard gates. (ii) Inject a controlled error (single $X$ or a correlated $X_iX_j$) with calibrated amplitude. (iii) Turn on cooling for a fixed duration $t_{\mathrm{cool}}$ (always-on or stroboscopic). (iv) Measure stabilizers and $\Tr(P_{\code}\rho)$ via tomography or parity readout; verification may leverage RB-type tools \cite{Magesan2011} or parity-based diagnostics.
+
+\paragraph*{Predictions.} By Lemma~\ref{lem:lyapunov} and Theorem~\ref{thm:gap-scaling}, stabilizer defects and $1-\Tr(P_{\code}\rho_t)$ decay at least single-exponentially with a rate that grows linearly with $\gamma_{\mathrm{cool}}$. By Theorem~\ref{thm:perturbative}, the steady-state code population satisfies $1-\Tr(P_{\code}\rho_{\sss}) = \mathcal{O}(\varepsilon/\gamma_{\mathrm{cool}})$ under additional noise, predicting monotone improvement with cooling strength at fixed device noise.
+
+\paragraph*{Representative parameters.} As a concrete regime consistent with present-day circuit QED experiments and the numerical studies in Fig.~\ref{fig:mapping}, one may consider transmon qubits with transition frequencies $\omega_q/2\pi$ in the range $5$--$6\,\text{GHz}$ and anharmonicities $\alpha/2\pi \approx -250\,\text{MHz}$, coherence times $T_1$ between $100$ and $400\,\mu\text{s}$, and dephasing times $T_\phi$ between $200$ and $800\,\mu\text{s}$, in line with Refs.~\cite{Blais2004,Wallraff2004,Koch2007,Geerlings2013}. Capacitive couplings $g/2\pi$ of order $20$--$40\,\text{MHz}$ to a shared readout resonator, combined with conditional drives of Rabi frequency $\Omega/2\pi$ in the few-megahertz range and fast ancilla reset, can realize effective cooling rates $\gamma_{\mathrm{cool}}/2\pi$ in the few-hundred-kilohertz to megahertz range. This separation of timescales between cooling and intrinsic decoherence is compatible with the assumptions used in Sec.~\ref{sec:physical-realization} and with the parameter ranges explored in Fig.~\ref{fig:mapping}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=.45\textwidth]{plaquette_code_prob.png}\hfill
+  \includegraphics[width=.45\textwidth]{plaquette_stabilizers.png}
+  \caption{\textbf{Code-space dynamics and stabilizer recovery.} (a) \textbf{Left:} Time evolution of the code-space probability $\Tr(P_{\code}\rho_t)$ for a 4-qubit plaquette with stabilizers $S_X=XXXX$ and $S_Z=ZZZZ$ evolving under the Lindblad master equation (Eq.~\eqref{eq:Lindbladian}) with mapped physical noise and syndrome-activated cooling jumps (Eq.~\eqref{eq:jumps}). Curves correspond to different cooling strengths $\gamma_{\rm cool}$ (see legend). (b) \textbf{Right:} Stabilizer recovery $\langle XXXX\rangle$ and $\langle ZZZZ\rangle$ for a representative cooling strength ($\gamma_{\rm cool}=0.3$ in the plotted dataset), illustrating defect decay consistent with the Lyapunov bound (Lemma~\ref{lem:lyapunov}, Eq.~\eqref{eq:exp-decay}) and global attraction to the code manifold (Theorem~\ref{thm:fix}). \emph{Significance:} these observables are directly measurable in small devices and provide a calibration handle for $\gamma_{\rm cool}$.}
+  \label{fig:plaquette}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=.48\textwidth]{mapping_T1_overlay.png}\hfill
+  \includegraphics[width=.48\textwidth]{mapping_Tphi_overlay.png}
+  \caption{\textbf{Noise resilience across device parameters (overlay sweeps).} \textbf{Left:} Steady-state code probability $\Tr(P_{\code}\rho_{\sss})$ versus cooling strength $\gamma_{\rm cool}$ for different energy relaxation times (T$_1$ = 100, 200, 400$\mu$s) at fixed dephasing time (T$_\phi$ = 400$\mu$s). \textbf{Right:} The analogous sweep for different dephasing times (T$_\phi$ = 200, 400, 800$\mu$s) at fixed T$_1$ = 200$\mu$s. The dashed curve is a guide of the form $1 - c/\gamma_{\rm cool}$ motivated by the perturbative expansion (Eq.~\eqref{eq:Q-expansion}) and leakage bound (Eq.~\eqref{eq:leakage-bound}) in Theorem~\ref{thm:perturbative}. \emph{Significance:} the near-collapse of curves and the $\sim 1/\gamma_{\rm cool}$ leakage trend provide an experimentally useful design rule for choosing $\gamma_{\rm cool}$ given device-limited T$_1$/T$_\phi$.}
+  \label{fig:mapping}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=.45\textwidth]{cooling_chain_fidelity.png}\hfill
+  \includegraphics[width=.45\textwidth]{gate_interference_fidelity.png}
+  \caption{\textbf{Error correction and gate operation performance (toy models).} (a) \textbf{Left:} Toy 1D stabilizer chain: fidelity recovery to $\ket{0}^{\otimes N}$ after a single-qubit $X$ error, comparing dynamics with and without syndrome-activated cooling (Eq.~\eqref{eq:Lindbladian}). (b) \textbf{Right:} Gate-interference toy model: final fidelity to a target single-qubit rotation under continuous cooling (blue) versus stroboscopic cooling (orange). \emph{Significance:} panel (a) demonstrates autonomous recovery in the simplest many-body setting, while panel (b) highlights that naive always-on cooling can compete with coherent control, motivating time-dependent or dressed cooling implementations during gates (Sec.~\ref{sec:discussion}).}
+  \label{fig:gate}
+\end{figure*}
+
+\section{Conclusion}\label{sec:conclusion}
+We have presented a comprehensive theoretical framework for syndrome-activated cooling in autonomous quantum error correction. Our results provide rigorous guarantees on the fixed-point structure, convergence rates, and noise resilience of stabilizer codes under continuous cooling. The explicit connection between microscopic parameters and macroscopic performance metrics offers practical guidance for experimental implementations. While challenges remain in scaling to large systems and integrating with quantum gates, the principles established here lay the groundwork for robust, hardware-efficient quantum error correction.
+
+\paragraph*{Correlated errors.} Incorporating correlated-error jumps should not degrade the gap under sector conditions; we leave a full spectral-comparison theorem and device-specific implementations to future work.
+
+\balance
+\bibliographystyle{apsrev4-2}
+\IfFileExists{v.0/refs.bib}{\bibliography{v.0/refs}}{\bibliography{refs}}
+
+% Single-column appendix with rigorous proofs
+\onecolumngrid
+\appendix
+\section{Appendix: Proofs of main results}\label{app:proofs}
+
+\subsection{Proof of Theorem~\ref{thm:fix}}\label{app:fixed_point}
+($\subseteq$) Let $\rho$ be stationary: $\mathcal{L}(\rho)=0$. For each $j\in J$ define $v_j := \Tr\bigl[P_j^{(-)}\,\rho\bigr] \ge 0$. Using linearity and cyclicity of trace,
+\begin{align}
+  0 &= \Tr\bigl[P_j^{(-)}\, \mathcal{L}(\rho)\bigr] 
+     = \sum_{\ell\in J}\sum_{m\in K_\ell} \Bigl( \Tr\bigl[P_j^{(-)} L_{\ell,m}\rho L_{\ell,m}^\dagger\bigr] - \tfrac12\Tr\bigl[P_j^{(-)}\{L_{\ell,m}^\dagger L_{\ell,m},\rho\}\bigr] \Bigr).\label{eq:dvj-app}
+\end{align}
+We split the sum into $\ell=j$ and $\ell\neq j$. For $\ell=j$, using $L_{j,m}^\dagger L_{j,m} = \gamma_{j,m} P_j^{(-)}$ and $P_j^{(-)}U_{j,m}=0$ (by (A1)),
+\begin{align}
+  \Tr\bigl[P_j^{(-)} L_{j,m}\rho L_{j,m}^\dagger\bigr] &= \gamma_{j,m}\, \Tr\bigl[P_j^{(-)} U_{j,m} P_j^{(-)} \rho P_j^{(-)} U_{j,m}^\dagger\bigr] = 0,\\
+  -\tfrac12\Tr\bigl[P_j^{(-)}\{L_{j,m}^\dagger L_{j,m},\rho\}\bigr] &= -\tfrac{\gamma_{j,m}}{2}\Tr\bigl[P_j^{(-)}\{P_j^{(-)},\rho\}\bigr] = -\gamma_{j,m}\, \Tr\bigl[P_j^{(-)}\rho\bigr] = -\gamma_{j,m} v_j.
+\end{align}
+Summing over $m$ yields a contribution $-\Gamma_j v_j$, where $\Gamma_j := \sum_{m\in K_j} \gamma_{j,m} > 0$. For $\ell\neq j$, by (A2) $[U_{\ell,m},P_j^{(-)}]=0$ and by commutativity of stabilizers $[P_\ell^{(-)},P_j^{(-)}]=0$. We show the cross-terms vanish \emph{exactly}. By cyclicity of the trace and (A2),
+\begin{align}
+  \Tr\bigl[P_j^{(-)} L_{\ell,m}\rho L_{\ell,m}^\dagger\bigr]
+    &= \gamma_{\ell,m}\, \Tr\bigl[P_j^{(-)} U_{\ell,m} P_\ell^{(-)} \rho P_\ell^{(-)} U_{\ell,m}^\dagger\bigr] \nonumber\\
+    &= \gamma_{\ell,m}\, \Tr\bigl[U_{\ell,m}^\dagger P_j^{(-)} U_{\ell,m}\, P_\ell^{(-)} \rho P_\ell^{(-)}\bigr] \quad \text{(cyclicity)} \nonumber\\
+    &= \gamma_{\ell,m}\, \Tr\bigl[P_j^{(-)} U_{\ell,m}^\dagger U_{\ell,m}\, P_\ell^{(-)} \rho P_\ell^{(-)}\bigr] \quad \text{(A2: }[U_{\ell,m},P_j^{(-)}]=0\text{)} \nonumber\\
+    &= \gamma_{\ell,m}\, \Tr\bigl[P_j^{(-)} P_\ell^{(-)}\, P_\ell^{(-)} \rho P_\ell^{(-)}\bigr] \quad \text{(A3: }U_{\ell,m}^\dagger U_{\ell,m} = P_\ell^{(-)}\text{)} \nonumber\\
+    &= \gamma_{\ell,m}\, \Tr\bigl[P_j^{(-)} P_\ell^{(-)} \rho P_\ell^{(-)}\bigr]. \label{eq:cross-dissipator}
+\end{align}
+Since $P_j^{(-)}$ and $P_\ell^{(-)}$ are commuting projectors, $P_j^{(-)} P_\ell^{(-)}$ is itself a projector (hence positive) and idempotent. Therefore, by cyclicity and idempotence of $P_\ell^{(-)}$,
+\begin{equation}
+  \Tr\bigl[P_j^{(-)} P_\ell^{(-)} \rho P_\ell^{(-)}\bigr]
+    = \Tr\bigl[P_\ell^{(-)} P_j^{(-)} P_\ell^{(-)} \rho\bigr]
+    = \Tr\bigl[P_j^{(-)} (P_\ell^{(-)})^2 \rho\bigr]
+    = \Tr\bigl[P_j^{(-)} P_\ell^{(-)} \rho\bigr],
+\end{equation}
+where in the second equality we used $[P_j^{(-)}, P_\ell^{(-)}]=0$. Meanwhile, the anticommutator term gives
+\begin{align}
+  -\tfrac12\Tr\bigl[P_j^{(-)}\{L_{\ell,m}^\dagger L_{\ell,m},\rho\}\bigr] = -\gamma_{\ell,m}\, \Tr\bigl[P_j^{(-)} P_\ell^{(-)} \rho\bigr].
+\end{align}
+Combining, each $(\ell\neq j,m)$ contribution is $\gamma_{\ell,m}[\Tr(P_j^{(-)} P_\ell^{(-)} \rho) - \Tr(P_j^{(-)} P_\ell^{(-)} \rho)] = 0$.
+Thus the full sum reduces to $0 = -\Gamma_j v_j$, hence $v_j=0$ for all $j$. Positivity then implies $P_j^{(-)}\rho = \rho P_j^{(-)}=0$ for each $j$, hence $\rho= P_{\code}\rho P_{\code}$.
+
+The converse inclusion ($\supseteq$) follows since any $\rho = P_\code \rho P_\code$ satisfies $P_j^{(-)}\rho = 0$ for each $j$, so $L_{j,k}\rho = \sqrt{\gamma_{j,k}} U_{j,k} P_j^{(-)} \rho = 0$, whence every summand in Eq. \eqref{eq:Lindbladian} vanishes and $\Liou(\rho)=0$.
+
+\subsection*{Proof of Lemma~\ref{lem:lyapunov}}
+Differentiating and using Eq. \eqref{eq:Lindbladian},
+\begin{align}
+  \frac{\mathrm{d}}{\mathrm{d}t} w_j(t) &= \Tr\bigl[P_j^{(-)}\,\mathcal{L}(\rho_t)\bigr] \\
+  &= \sum_{\ell\in J}\sum_{m\in K_\ell} \Bigl( \Tr\bigl[P_j^{(-)} L_{\ell,m}\rho_t L_{\ell,m}^\dagger\bigr] - \tfrac12\Tr\bigl[P_j^{(-)}\{L_{\ell,m}^\dagger L_{\ell,m},\rho_t\}\bigr] \Bigr).
+\end{align}
+The $\ell=j$ contribution equals $-\Gamma_j w_j(t)$ as in the proof of Theorem~\ref{thm:fix}. For $\ell\neq j$, the cross-terms vanish exactly by the same cyclicity and idempotence argument as in Eq.~\eqref{eq:cross-dissipator}:
+\begin{equation}
+  \Tr\bigl[P_j^{(-)} L_{\ell,m}\rho_t L_{\ell,m}^\dagger\bigr] = \gamma_{\ell,m}\,\Tr\bigl[P_j^{(-)} P_\ell^{(-)}\rho_t\bigr]
+\end{equation}
+and
+\begin{equation}
+  -\tfrac12\Tr\bigl[P_j^{(-)}\{L_{\ell,m}^\dagger L_{\ell,m},\rho_t\}\bigr] = -\gamma_{\ell,m}\,\Tr\bigl[P_j^{(-)} P_\ell^{(-)}\rho_t\bigr].
+\end{equation}
+Thus, for $\ell\neq j$, the sum of these two terms is zero. Summing over $\ell$ and $m$ yields $\frac{\mathrm{d}}{\mathrm{d}t}w_j(t) = -\Gamma_j w_j(t)$, which is Eq. \eqref{eq:single-decay}. The exponential bounds follow by Grönwall's inequality.
+
+\subsection*{Proof of Theorem~\ref{thm:gap-scaling}}
+In finite dimension, $\mathcal{L}_0$ is a bounded linear operator on the space of operators with spectrum $\mathrm{spec}(\mathcal{L}_0)\subseteq \{ z\in\mathbb{C} : \mathrm{Re}\,z\le 0\}$ and $0\in\mathrm{spec}(\mathcal{L}_0)$. For any scalar $\gamma>0$, $\mathcal{L}_\gamma = \gamma\,\mathcal{L}_0$ has spectrum $\mathrm{spec}(\mathcal{L}_\gamma) = \{ \gamma\lambda : \lambda\in \mathrm{spec}(\mathcal{L}_0) \}$ with the same Jordan structure. Therefore, excluding $0$, the nonzero eigenvalues scale by $\gamma$, and $\Delta(\mathcal{L}_\gamma) = \gamma\, \Delta(\mathcal{L}_0)$.
+
+\begin{lemma}[Inverse bound from exponential stability]\label{lem:inverse-bound}
+Let $A$ be a linear operator on a finite-dimensional space and assume there exist constants $M\ge 1$ and $\Delta_0>0$ such that $\|e^{tA}\|\le M e^{-\Delta_0 t}$ for all $t\ge 0$. Then $A$ is invertible and
+\begin{equation}
+  \|A^{-1}\| \le \int_0^\infty \|e^{tA}\|\,\mathrm{d}t \le \frac{M}{\Delta_0}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since $\int_0^\infty \|e^{tA}\|\,\mathrm{d}t<\infty$, the Bochner integral $\int_0^\infty e^{tA}\,\mathrm{d}t$ converges and satisfies $A\int_0^\infty e^{tA}\,\mathrm{d}t = -I$, hence $A$ is invertible with $-A^{-1}=\int_0^\infty e^{tA}\,\mathrm{d}t$. Taking norms yields the bound.
+\end{proof}
+
+\subsection*{Proof of Theorem~\ref{thm:perturbative}}
+
+\paragraph*{Step 0: Superoperator identities $\Liou_0 P=0$ and $P\Liou_0=0$.}
+Recall $P(\rho)=P_\code\rho P_\code$ and $Q=I_{\mathrm{sup}}-P$ from Eq.~\eqref{eq:superop-PQ}.
+
+\emph{$\Liou_0 P = 0$:} For any $\rho$, $P\rho = P_\code \rho P_\code$ is supported on the code space, hence $P_j^{(-)}(P\rho) = P_j^{(-)} P_\code \rho P_\code = 0$ since $P_\code \le P_j^{(+)}$ and $P_j^{(-)}P_j^{(+)} = 0$. Therefore $L_{j,k}(P\rho) = \sqrt{\gamma_{j,k}} U_{j,k} P_j^{(-)}(P\rho) = 0$, so every term in $\Liou_0(P\rho)$ vanishes.
+
+\emph{$P\Liou_0 = 0$:} We must show $P_\code\, \Liou_0(\rho)\, P_\code = 0$ for all $\rho$. Each dissipator term contains $P_\code L_{j,k} = \sqrt{\gamma_{j,k}} P_\code U_{j,k} P_j^{(-)}$. By (A1), $P_j^{(-)} U_{j,k} = 0$, hence $P_j^{(+)} U_{j,k} = U_{j,k}$. By (A2), $U_{j,k}$ commutes with $P_\ell^{(+)}$ for $\ell\neq j$. Therefore
+\[
+  P_\code U_{j,k} P_j^{(-)}
+    = \Bigl(\textstyle{\prod_{\ell\in J}} P_\ell^{(+)}\Bigr) U_{j,k} P_j^{(-)}
+    = U_{j,k} \Bigl(\textstyle{\prod_{\ell\neq j}} P_\ell^{(+)}\Bigr) P_j^{(+)} P_j^{(-)}
+    = 0,
+\]
+since $P_j^{(+)} P_j^{(-)} = 0$. Thus $P_\code L_{j,k} = 0$ and, by taking adjoints, $L_{j,k}^\dagger P_\code = 0$, so $P_\code\, \Liou_0(\rho)\, P_\code = 0$.
+
+\paragraph*{Step 1: Fixed-point equation.}
+Consider the fixed-point equation $\mathcal{L}(\gamma,\varepsilon)(\rho)=0$ with $\Tr\rho=1$. Decompose $\rho = P\rho + Q\rho$. Using the identities $P\Liou_0=0$ and $\Liou_0 P=0$ proved above, projection by $Q$ gives
+\begin{equation}\label{eq:Q-eq-app}
+  0 = Q\mathcal{L}(\gamma,\varepsilon)(\rho) = \gamma\, \mathcal{L}_0\big(Q\rho\big) + \varepsilon\, Q\mathcal{N}(P\rho) + \varepsilon\, Q\mathcal{N}(Q\rho).
+\end{equation}
+
+\paragraph*{Step 2: Contraction mapping.}
+Let $\rho_\code := P\rho_{\sss}(\gamma,0) = P\rho^{(0)}$ denote the code-space component of the unperturbed steady state (which exists by Theorem~\ref{thm:fix}). We solve Eq.~\eqref{eq:Q-eq-app} by treating $P\rho$ and $Q\rho$ as a coupled system. At zeroth order in $\varepsilon$, we have $P\rho^{(0)} = \rho_\code$ and $Q\rho^{(0)} = 0$. For $\varepsilon > 0$, define the map on $\mathrm{Ran}(Q)$ by
+\[
+\mathcal{T}(X) := -\frac{\varepsilon}{\gamma} \Big( \mathcal{L}_0\big|_{\mathrm{Ran}(Q)} \Big)^{-1} \!\big[ Q\mathcal{N}(\rho_\code) + Q\mathcal{N}(X) \big],
+\]
+where the inverse exists because $\Liou_0|_{\Ran(Q)}$ has all eigenvalues with real part $\le -\Delta_0 < 0$ (by the gap assumption), hence is invertible on $\Ran(Q)$. For two elements $X_1, X_2 \in \Ran(Q)$,
+\[
+\|\mathcal{T}(X_1) - \mathcal{T}(X_2)\|
+  = \frac{\varepsilon}{\gamma} \Big\|\Big( \mathcal{L}_0\big|_{\mathrm{Ran}(Q)} \Big)^{-1}\Big\| \, \|Q\mathcal{N}(X_1 - X_2)\|
+  \le \frac{\varepsilon}{\gamma} \frac{M}{\Delta_0} \|\mathcal{N}\| \, \|X_1 - X_2\|,
+\]
+where we used Lemma~\ref{lem:inverse-bound}. This is a contraction provided $\varepsilon M \|\cN\| / (\gamma \Delta_0) < 1$. Banach's fixed-point theorem then yields a unique solution $Q\rho$ in $\Ran(Q)$, depending analytically on $\varepsilon/\gamma$. The code-space component $P\rho$ is then determined by the trace constraint.
+
+\paragraph*{Step 3: First-order expansion.}
+Expanding Eq. \eqref{eq:Q-eq-app} to first order by setting $P\rho=\rho_\code$ and $Q\rho=0$ at zeroth order, we obtain
+\begin{equation}
+  Q\rho^{(1)} = -\frac{\varepsilon}{\gamma}\,\bigl( \mathcal{L}_0\big|_{\mathrm{Ran}(Q)} \bigr)^{-1} Q\mathcal{N}(\rho_\code),
+\end{equation}
+which yields Eq. \eqref{eq:Q-expansion}. The leakage bound follows from $\|Q\rho^{(1)}\|_1 \le (M/\Delta_0)\,\|\mathcal{N}\|\, (\varepsilon/\gamma)$ and higher-order terms bounded by a convergent Neumann series in $\varepsilon/\gamma$.
+
+\section{Convergence Analysis}\label{app:convergence}
+
+In this section, we prove the exponential convergence result stated in Theorem~\ref{thm:convergence}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:convergence}]
+\emph{Step 1 (Lyapunov decay).}
+Recall $V(\rho) = \sum_{j\in J} \Tr[P_j^{(-)}\rho]$ from Eq.~\eqref{eq:lyapunov-V}.
+Using Gr\"onwall's inequality on the differential inequality from Lemma~\ref{lem:lyapunov}, we obtain Eq.~\eqref{eq:V-decay}:
+\[
+  V(\rho_t) \le V(\rho_0)\, e^{-\Gamma_{\min} t}.
+\]
+
+\emph{Step 2 (Trace-norm bound via Cauchy--Schwarz).}
+Write $Q_H := I - P_\code$. Using $\rho = P_\code \rho P_\code + P_\code \rho Q_H + Q_H \rho P_\code + Q_H \rho Q_H$, we decompose
+\[
+  \rho - P_\code\rho P_\code = \underbrace{Q_H \rho Q_H}_{\ge 0} + \underbrace{P_\code \rho Q_H + Q_H \rho P_\code}_{\text{off-diagonal}}.
+\]
+By the triangle inequality for the trace norm,
+\begin{equation}\label{eq:triangle-decomp}
+  \|\rho - P_\code\rho P_\code\|_1 \le \|Q_H \rho Q_H\|_1 + 2\,\|P_\code \rho Q_H\|_1.
+\end{equation}
+
+\emph{Diagonal block.}  Since $Q_H \rho Q_H \ge 0$,
+\[
+  \|Q_H \rho Q_H\|_1 = \Tr[Q_H \rho Q_H] = \Tr[Q_H \rho].
+\]
+
+\emph{Off-diagonal block.}  By the Cauchy--Schwarz inequality for the Hilbert--Schmidt norm ($\|AB\|_1 \le \|A\|_2\,\|B\|_2$, valid for Hilbert--Schmidt operators),
+\begin{align}
+  \|P_\code \rho Q_H\|_1
+    &\le \|P_\code\, \rho^{1/2}\|_2 \;\|\rho^{1/2}\, Q_H\|_2 \nonumber\\
+    &= \sqrt{\Tr[P_\code \rho]}\;\sqrt{\Tr[Q_H \rho]} \nonumber\\
+    &\le \sqrt{\Tr[Q_H \rho]}, \label{eq:offdiag-bound}
+\end{align}
+where the last step uses $\Tr[P_\code \rho] \le 1$.
+
+\emph{Combining.}  From Eq.~\eqref{eq:triangle-decomp},
+\begin{equation}\label{eq:full-norm-bound}
+  \|\rho - P_\code\rho P_\code\|_1
+    \le \Tr[Q_H \rho] + 2\sqrt{\Tr[Q_H \rho]}.
+\end{equation}
+Using the inclusion--exclusion bound $Q_H = I - \prod_j P_j^{(+)} \le \sum_j P_j^{(-)}$,
+\begin{equation*}
+  \Tr[Q_H \rho] \le \sum_{j\in J} \Tr[P_j^{(-)} \rho] = V(\rho).
+\end{equation*}
+Since $0 \le V(\rho) \le |J|$ for any density operator and the map $x \mapsto x + 2\sqrt{x}$ is increasing, Eq.~\eqref{eq:full-norm-bound} gives
+\begin{equation}\label{eq:norm-equiv-bound}
+  \|\rho - P_\code\rho P_\code\|_1
+    \le V(\rho) + 2\sqrt{V(\rho)}
+    \le 3\sqrt{V(\rho)},
+\end{equation}
+where the last inequality uses $\sqrt{x} \ge x$ for $x\in[0,1]$, applicable when $V(\rho) \le 1$ (which holds eventually under the semigroup).
+
+\emph{Step 3 (Combining with Lyapunov decay).}
+From Steps 1 and 2,
+\[
+  \|\rho_t - P_\code \rho_t P_\code\|_1
+    \le 3\sqrt{V(\rho_t)}
+    \le 3\sqrt{V(\rho_0)}\, e^{-\Gamma_{\min} t/2},
+\]
+so Theorem~\ref{thm:convergence} holds with $C = 3\sqrt{V(\rho_0)}$ and rate $\Gamma_{\min}/2$.
+\end{proof}
+
+\begin{remark}[Sharpness of the $\Gamma_{\min}/2$ rate]
+The halved rate $\Gamma_{\min}/2$ in Eq.~\eqref{eq:trace-decay} arises because the code--noncode coherences (off-diagonal blocks of $\rho_t$) decay at half the population rate, as the Cauchy--Schwarz bound Eq.~\eqref{eq:offdiag-bound} inherits a square root from the defect weight. This is consistent with the single-stabilizer example (Section~\ref{sec:main}), where populations decay as $e^{-\gamma t}$ but coherences as $e^{-\gamma t/2}$, and with the spectral gap $\Delta(\Liou) = \gamma/2$ in that example. In general, the spectral gap provides the sharp asymptotic rate, which may lie between $\Gamma_{\min}/2$ and $\Gamma_{\min}$.
+\end{remark}
+
+\section{Numerical Methods}\label{app:numerics}
+
+This section describes the numerical methods used to generate the results in the main text.
+
+\subsection{Simulation of Quantum Dynamics}
+The time evolution of the density matrix $\rho(t)$ is computed by numerically solving the Lindblad master equation:
+\begin{equation}
+\frac{d\rho}{dt} = -i[H,\rho] + \sum_j \gamma_j \left( L_j \rho L_j^\dagger - \frac{1}{2}\{L_j^\dagger L_j, \rho\} \right)
+\end{equation}
+where $H$ is the system Hamiltonian and $L_j$ are the jump operators.
+
+\subsection{Error Metrics}
+We used three metrics to quantify performance. The fidelity is defined as $F(\rho, \sigma) = \left(\Tr\sqrt{\sqrt{\rho}\sigma\sqrt{\rho}}\right)^2$. The trace distance is defined as $D(\rho, \sigma) = \frac{1}{2}\|\rho - \sigma\|_1$. A convergence rate is extracted from exponential fits to the fidelity-versus-time data.
+
+\subsection{Implementation Details}
+All simulations were performed using the QuTiP library in Python. Time grids were chosen via uniform linspace discretization, and time evolution was computed using \texttt{mesolve} with solver tolerances set to values in the range $\mathrm{atol}\sim 10^{-8}$ and $\mathrm{rtol}\sim 10^{-6}$ (see the accompanying scripts).
+\end{document}

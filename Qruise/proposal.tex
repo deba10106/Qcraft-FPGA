@@ -1,0 +1,1013 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage{rotating}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{
+    arrows.meta,
+    positioning,
+    shapes.geometric,
+    shapes.misc,
+    fit,
+    calc,
+    decorations.pathreplacing,
+    arrows,
+    shapes,
+    positioning,
+    calc,
+    patterns,
+    decorations.markings,
+    decorations.pathmorphing,
+    automata
+}
+
+\DeclareMathOperator{\Tr}{Tr}
+
+% Page layout
+\geometry{
+    a4paper,
+    margin=20mm,
+    top=25mm,
+    bottom=25mm
+}
+
+% Custom colors
+\definecolor{titleblue}{RGB}{0, 51, 102}
+
+% Custom section formatting
+\usepackage{titlesec}
+\titleformat{\section}
+    {\Large\bfseries\color{titleblue}}
+    {\thesection.}
+    {1em}
+    {}
+    [\titlerule]
+
+\titleformat{\subsection}
+    {\large\bfseries\color{titleblue}}
+    {\thesubsection.}
+    {1em}
+    {}
+
+\titleformat{\subsubsection}
+    {\bfseries\color{titleblue}}
+    {\thesubsubsection.}
+    {1em}
+    {}
+
+% Table of contents formatting
+\usepackage[titles]{tocloft}
+\renewcommand{\cftsecfont}{\bfseries\color{titleblue}}
+\renewcommand{\cftsubsecfont}{}
+\renewcommand{\cftsecdotsep}{\cftdotsep}
+
+% Code listing style
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!10}
+}
+
+% Title page
+\title{\textbf{\Huge Part B: The Scientific Proposal}\\[0.5cm]
+\LARGE Project Title: \textbf{TDAQEC-Next: A General Thermodynamic Framework for Fault-Tolerant Quantum Computing}}
+\author{\large Acronym: TDAQEC-Next\\[0.3cm]
+\large Principal Investigator: \underline{\hspace{5.6cm}}\\[0.3cm]
+\large Host Institution: \underline{\hspace{6.2cm}}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section*{Executive Summary}
+\addcontentsline{toc}{section}{Executive Summary}
+
+Building on our recent TDAQEC1 and TDAQEC2 theoretical results~[R1, R5] and a prototype controller architecture under patent evaluation, this project advances TDAQEC from a powerful theory to a practical engineering methodology with concrete tools and hardware-aligned design rules. The central tangible outcome is a configurable TDAQEC controller stack that couples syndrome-activated cooling theory to FPGA/SoC firmware, a multi-scale simulator, and a certified reinforcement-learning layer, enabling continuous quantum error correction by cooling in realistic hardware environments.
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Objectives (O1--O3):}
+    \begin{itemize}
+        \item[O1.] Theory: Constructive noise $\rightarrow$ cooling design and stability for correlated noise, grounded in the CKL and Lyapunov/gap/robustness theorems of TDAQEC1/TDAQEC2.
+        \item[O2.] Simulation: \texttt{TDAQEC-Sim} multi-scale hybrid simulator and benchmark curves for the TDAQEC $\oplus$ QEC architecture and associated controller designs.
+        \item[O3.] Control and Hardware: Certified RL policies and a synthesizable controller stack (FPGA/SoC firmware and configuration formats) that implement continuous cooling under thermodynamic bounds and proven stability constraints from the TDAQEC framework.
+    \end{itemize}
+    \item \textbf{Novelty:} Builds directly on the CKL/TDAQEC theory~[R1, R5] by unifying physically necessary thermodynamic limits with algebraically sufficient CKL conditions; promotes cooling speed as a primary design knob; provides constructive Liouvillian and gain-matrix design for correlated noise with rigorous fixed-point and robustness guarantees; and integrates continuous TDAQEC with digital QEC through a hardware-ready controller implementation that bridges theory, simulation, and firmware.
+    \item \textbf{KPIs (samples):} Public v1.0 toolkit (O1), \texttt{TDAQEC-Sim} v1.0 and $\geq$3 benchmark curves (O2), $\geq$1.5$\times$ improvement in logical-error-per-watt on $\geq$2 noise models with drift (O3), and a reference implementation of the TDAQEC controller stack suitable for integration into partner hardware platforms.
+    \item \textbf{TRL Target:} From TRL 1--2 to TRL 3--4 across WPs with verifiable artifacts and open science outputs.
+    \item \textbf{Top Risks \& Mitigations:} Computational intractability (heuristics, scoping), simulator performance (profiling, GPU), RL convergence (reward shaping, curriculum), HR delays (early recruiting, contingency PM shifts).
+\end{itemize}
+
+\section{Excellence}
+\addcontentsline{toc}{section}{Section 1: Excellence}
+
+\subsection{State-of-the-Art and Objectives}
+
+\textbf{State-of-the-Art:} Quantum computation is fundamentally limited by decoherence. The dominant paradigm for achieving fault tolerance is digital Quantum Error Correction (QEC), which relies on discrete, cyclical processes of syndrome measurement and feedback. While theoretically sound, this approach faces significant practical hurdles: the feedback loop introduces latency, during which errors continue to accumulate, and the gate sequences for syndrome extraction impose a substantial qubit and time overhead. A promising alternative is Autonomous QEC (AQEC), where engineered dissipation passively corrects errors without the need for active feedback loops. Current AQEC research, however, is often bespoke to specific hardware platforms, focuses on digital methods for complex noise, or lacks a complete theoretical framework that unifies physical constraints with algebraic guarantees [R2, R3].
+
+\subsubsection{Positioning Against Prior Art}
+
+The TDAQEC-Next project is uniquely positioned to overcome the limitations of the current state-of-the-art, as summarized below:
+
+\begin{table}[H]
+\centering
+\adjustbox{width=0.8\textwidth}{%
+\begin{tabular}{p{3.5cm}cccccc}
+\toprule
+\textbf{Approach} & \multicolumn{1}{c}{\rotatebox{90}{Handles Latency}} & \multicolumn{1}{c}{\rotatebox{90}{Handles Energy}} & \multicolumn{1}{c}{\rotatebox{90}{Handles Correlated Noise}} & \multicolumn{1}{c}{\rotatebox{90}{Algebraic Guarantees}} & \multicolumn{1}{c}{\rotatebox{90}{Platform-Agnostic}} & \multicolumn{1}{c}{\rotatebox{90}{Hybrid Architecture}} \\
+\midrule
+\textbf{Digital QEC} (e.g., Surface Code) [R4] & No$^\diamond$ & No$^\sharp$ & Partially$^\natural$ & Yes (KL) & Yes & No \\
+\addlinespace
+\textbf{AQEC} (Trapped-Ion Demo) & Implicit & No & No & No$^\flat$ & No & No  \\
+\addlinespace
+\textbf{AutoQEC}  [R2] & Implicit & No & No & No$^\dagger$ & No & No \\
+\addlinespace
+\textbf{AQEC} [R3] & Theoretical & Theoretical & No & No$^\vartriangle$ & Yes & No \\
+\addlinespace
+%\textbf{Digital QEC for Correlated Noise} & No & No & Digitally & Yes (KL) & Yes & No \\
+\textbf{Q-CTRL} (Optimal Control) & No$^*$ & No & No & No & Yes & No \\
+\addlinespace
+\textbf{TDAQEC-Next}  (This Proposal) & \textbf{Yes} & \textbf{Yes} & \textbf{Yes } & \textbf{Yes (CKL)} & \textbf{Yes} & \textbf{Yes} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Comparison of TDAQEC-Next with existing approaches.  ($^\diamond$inherent latency), ($^\sharp$digitally assuming ideal gates), ($^\natural$via complex decoders), ($^\flat$system-specific),  ($^\dagger$numerically discovered), ($^\vartriangle$bounds only), ($^*$improves gates operation time, not idle time).}
+\end{table}
+
+\subsubsection{How it works (cooling Liouvillians, fixed points, and error manifolds)}
+
+The central mechanism of TDAQEC is \emph{dissipative correction by design}: instead of treating noise suppression purely as a sequence of discrete syndrome-extraction and feedback steps, we engineer an open-system dynamical flow whose stable attractor is the \textbf{logical code space}. For stabilizer codes, the logical information is stored in the simultaneous $+1$ eigenspace of stabilizers $\{S_j\}$ with code projector $P_{\mathrm{code}}=\prod_j (I+S_j)/2$. Physical errors drive the state out of the code space into \emph{error manifolds} labelled by syndrome defects $P_j^{(-)}=(I-S_j)/2$.
+
+Syndrome-activated cooling implements a Lindblad generator
+\begin{equation}
+\mathcal{L}(\rho)=\sum_{j,k}\left(L_{j,k}\rho L_{j,k}^\dagger-\tfrac{1}{2}\{L_{j,k}^\dagger L_{j,k},\rho\}\right),\qquad L_{j,k}=\sqrt{\gamma_{j,k}}\,U_{j,k}P_j^{(-)},
+\end{equation}
+where $U_{j,k}$ are partial isometries that map defect sectors back toward the code while preserving the remaining syndrome labels. Under structural conditions on $U_{j,k}$, the code space is the \textbf{unique fixed manifold} of the dynamics, defect weights decay \textbf{exponentially} with an explicit rate that scales with cooling strength, the Liouvillian spectral gap scales \textbf{linearly} with the overall cooling rate, and steady-state leakage under additional weak noise scales as $\mathcal{O}(\varepsilon/\gamma_{\mathrm{cool}})$. This provides an engineering interpretation: whenever errors push the logical state into the syndrome manifold, the cooling Liouvillian continuously drives it back to the code manifold on a timescale set by $\gamma_{\mathrm{cool}}$.
+
+\subsubsection{Why this differs from optical/coherent control and why it complements tools like Q-CTRL}
+
+Industry-standard optical/microwave \emph{coherent control} (including optimal-control workflows) shapes unitary gates and calibrations to reduce coherent errors and improve gate fidelities. This is essential for any platform, but it does not by itself create an autonomous stabilizing mechanism during idle periods, nor does it provide an attractor dynamics that continuously returns the state to the logical manifold after stochastic errors occur. TDAQEC is qualitatively different: it uses \emph{engineered dissipation} as a resource and designs the \emph{Liouvillian vector field} so that the code space is globally attractive and robust under perturbations.
+
+This also clarifies the comparison to industrial control stacks such as Q-CTRL: such tools can improve \emph{gate operation} quality and reduce calibration overhead, but they do not implement a continuously stabilizing cooling dynamics with explicit fixed-point and robustness guarantees. In practice, TDAQEC is intended to be \emph{complementary}: coherent-control toolchains optimize the unitary layer, while TDAQEC supplies an autonomous stabilization layer that can protect the system particularly during idle intervals and under drift, reducing the burden on digital QEC and decoders.
+
+\textbf{Our Foundational Breakthrough (TDAQEC):} Our recent work developed a two-part TDAQEC theory. The first component, ``Cooling for Correction''~[R1], introduced a Continuous Knill-Laflamme (CKL) framework with thermodynamic theorems that bound the required cooling power against latency and noise and proved the scaling law $\Gamma_L \propto \gamma_{\text{phys}}^d / \gamma_{\text{cool}}^{2(d-1)}$, which promotes cooling speed to a powerful engineering lever. The second component, ``Syndrome-Activated Cooling for Autonomous Quantum Error Correction"~[R5], provides a rigorous Liouvillian analysis of stabilizer-based syndrome-activated cooling, proving that under structural assumptions the stabilizer code space is the unique fixed manifold of the dynamics, that convergence to the code is exponentially fast with a rate that scales linearly in $\gamma_{\text{cool}}$, and that steady-state leakage under additional noise scales as $\mathcal{O}(\varepsilon/\gamma_{\text{cool}})$. Together these results supply quantitative design rules for robust autonomous fault tolerance and form the theoretical backbone of this proposal.
+
+\subsubsection{Theoretical foundations: CKL, stabilizer cooling, and performance metrics}
+
+At a high level, the TDAQEC framework views fault tolerance as an emergent property of continuous physical processes rather than purely digital decoding. In TDAQEC1~[R1], we formalized this idea through the Continuous Knill--Laflamme (CKL) conditions, which generalize the standard Knill--Laflamme error-correction criteria to continuous-time channels and cooling Liouvillians. In this setting, error processes are described by completely positive trace-preserving (CPTP) maps or Lindblad generators, and the CKL conditions provide algebraic constraints on the interplay between noise operators and engineered cooling operations that guarantee effective protection of the logical subspace.
+
+For stabilizer codes, logical information is stored in the joint $+1$ eigenspace of a commuting family of stabilizers $\{S_j\}$, with projectors $P_j^{(\pm)} = (I \pm S_j)/2$ and code projector $P_{\mathrm{code}} = \prod_j P_j^{(+)}$. Deviations from the code space correspond to defects in the $(-)$ eigenspaces $P_j^{(-)}$. TDAQEC2~[R5] specializes TDAQEC to syndrome-activated cooling schemes described by Lindblad generators of the form $\mathcal{L}(\rho) = \sum_{j,k} (L_{j,k}\rho L_{j,k}^\dagger - \tfrac{1}{2}\{L_{j,k}^\dagger L_{j,k},\rho\})$ with jumps $L_{j,k} = \sqrt{\gamma_{j,k}}\, U_{j,k} P_j^{(-)}$ that remove stabilizer defects while preserving all other stabilizer labels. Under structural assumptions (A1)--(A3) on the partial isometries $U_{j,k}$, TDAQEC2 proves that the stabilizer code space is the unique fixed manifold of the dynamics, that a Lyapunov function built from defect weights $v_j(t) = \Tr[P_j^{(-)}\rho(t)]$ decays at least exponentially with rate $\Gamma_{\min} = \min_j \sum_k \gamma_{j,k}$, that the Liouvillian spectral gap scales linearly with the overall cooling strength $\gamma_{\mathrm{cool}}$, and that additional weak noise produces steady-state leakage of order $\mathcal{O}(\varepsilon/\gamma_{\mathrm{cool}})$.
+
+These results give us a set of quantitative performance metrics that are directly tied to physical parameters: logical lifetime $1/\Gamma_L$ as a function of $\gamma_{\mathrm{phys}}$ and $\gamma_{\mathrm{cool}}$ (TDAQEC1), spectral gap and convergence time as functions of the engineered cooling rates $\gamma_{j,k}$ (TDAQEC2), and steady-state code-space fidelity as a function of the ratio $\varepsilon/\gamma_{\mathrm{cool}}$ (TDAQEC2). Within the present proposal, these metrics play two roles. First, they inform the design space for cooling Liouvillians and pulse schedules in WP1, ensuring that any candidate constructions satisfy CKL-style algebraic constraints and quantitative stability bounds. Second, they define the objective and constraint surfaces for WP2 and WP3: the simulator will estimate $\Gamma_L$, spectral gaps, and leakage for given hardware parameters, and the RL and firmware layers will be constrained to operate only within regions certified by the TDAQEC1/TDAQEC2 theorems.
+
+\paragraph{Prior Work and Feasibility Evidence.}
+The PI team has already produced substantial groundwork that de-risks this proposal:
+
+\begin{itemize}
+    \item \textbf{TDAQEC1~[R1]:} Beyond the CKL framework and scaling law, this manuscript includes extensive appendices with constructive examples for surface and bosonic codes, explicit pulse sequences and reservoir engineering designs, platform-specific realizations for superconducting circuits and trapped ions, and verification protocols via process tomography. These provide a concrete starting point for Objective 1 (noise $\rightarrow$ cooling toolkit).
+    \item \textbf{TDAQEC2~[R5]:} Includes detailed numerical methods for vectorization and spectral computation of Liouvillians, benchmarking protocols for small-scale validation, and an experimental roadmap for measuring Liouvillian gaps and $\mathcal{O}(\varepsilon/\gamma_{\text{cool}})$ leakage laws in hardware. These serve as a blueprint for Objective 2 (simulator architecture) and for future experimental validation.
+    \item \textbf{Patent-pending controller (internal):} A detailed FPGA/SoC architecture implementing an entropy budget scheduler with sliding-window $E^+$ computation, thermodynamic guard logic (Latency and Energy Feasibility), and stroboscopic pulse generation for CKL-compatible jumps. This provides a reference implementation for integrating the outputs of Objectives 1 and 2 into concrete hardware controllers (Work Packages 2 and 3).
+\end{itemize}
+
+In addition, the team has prepared provisional IP disclosures covering key aspects of controller-side integration (firmware architecture, scheduling interfaces, and safety/guard logic). This strengthens the exploitation pathway while allowing open release of benchmark artefacts and reference implementations.
+
+Together, these artifacts establish that the proposed research builds on a solid foundation rather than starting from first principles.
+
+\begin{figure}[H]
+\centering
+%\includegraphics[width=0.8\textwidth]{assets/diagrams/diagram_0.png}
+\begin{tikzpicture}[
+    >=Stealth,
+    node distance=2.2cm,
+    font=\small,
+    box/.style={
+        draw,
+        rounded corners,
+        minimum width=3.4cm,
+        minimum height=0.9cm,
+        align=center,
+        fill=blue!15
+    },
+    midbox/.style={
+        draw,
+        rounded corners,
+        minimum width=2.4cm,
+        minimum height=0.9cm,
+        align=center,
+        fill=pink!40
+    }
+]
+
+% Left nodes
+\node[box] (phys) {Physical error rate ($\gamma_{\rm phys}$)};
+\node[box, below=1.0cm of phys] (cool) {Cooling speed ($\gamma_{\rm cool}$)};
+
+% Middle node
+\node[midbox, right=3.2cm of cool, yshift=0.9cm] (scaling) {Scaling law};
+
+% Right node
+\node[box, right=.2cm of scaling] (lower) {Lower logical error rate};
+
+% Arrows (curved)
+\draw[->] (phys.east) .. controls +(1.2,0) and +(-1.2,0.5) .. (scaling.north);
+\draw[->] (cool.east) .. controls +(1.2,0) and +(-1.2,-0.5) .. (scaling.south);
+
+\draw[->] (scaling) -- (lower);
+
+\end{tikzpicture}
+
+\caption{Logical lifetime scaling law linking physical error rate and cooling speed to logical error rate.}
+\end{figure}
+
+\textbf{The Hybrid TDAQEC $\oplus$ QEC Architecture:} A key innovation of our framework is a hybrid architecture where continuous, autonomous cooling protects the system during idle periods (the vast majority of a computation's runtime), while the more resource-intensive digital QEC is reserved only for active gate operations. This dramatically reduces the overall overhead.
+
+\begin{figure}[H]
+\centering
+%\includegraphics[width=0.65\textwidth]{assets/diagrams/diagram_1.png}
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    >=Stealth,
+    font=\small,
+    box/.style={
+        draw,
+        rounded corners,
+        minimum width=2.8cm,
+        minimum height=0.9cm,
+        align=center,
+        fill=white
+    },
+    layer/.style={
+        draw,
+        fill=yellow!20,
+        rounded corners,
+        inner sep=0.3cm
+    },
+    layer2/.style={
+        draw,
+        fill=blue!10,
+        rounded corners,
+        inner sep=0.3cm
+    }
+]
+
+% --- Error Correction Layer Box ---
+\node[layer, minimum width=10cm, minimum height=2.1cm] (ECL) {};
+
+\node[box, fill=cyan!20] (ctdaqec) at ([xshift=-2.5cm]ECL.center) {Continuous TDAQEC};
+\node[box, fill=pink!20] (dqec)  at ([xshift= 2.5cm]ECL.center) {Digital QEC};
+
+\node at ([yshift=-0.3cm]ECL.north) {\textbf{Error Correction Layer}};
+
+% --- Quantum Computation Timeline Layer ---
+\node[layer2, minimum width=11cm, minimum height=10cm, below=0.8cm of ECL] (TL) {};
+\node at ([yshift=-9.8cm]TL.north) {\textbf{Quantum Computation Timeline}};
+
+% Timeline nodes (positions adjusted)
+\node[box] (idle1) at ([xshift=-2.4cm, yshift=4.5cm]TL.center) {Idle State};
+\node[box, right=1.2cm of idle1, yshift=-1.4cm] (gate1) {Gate Operation};
+
+\node[box, below=1.8cm of gate1] (idle2) {Idle State};
+\node[box, below=1.8cm of idle2] (gate2) {Gate Operation};
+\node[box, below=7.5cm of idle1] (idle3) {Idle State};
+
+% --- Protection arrows from Continuous TDAQEC (curved, aligned) ---
+\draw[->] (ctdaqec.south) to[bend left=25] node[midway,left]{Protects} (idle1.north);
+\draw[->] (ctdaqec.west) to[bend right=40] node[midway,right]{Protects} (idle2.west);
+\draw[->] (ctdaqec.west) to[bend right=20] node[midway,right]{Protects} (idle3.west);
+
+% --- Protection arrows from Digital QEC ---
+\draw[->] (dqec.south) to[bend right=25] node[midway,right]{Protects} (gate1.north);
+\draw[->] (dqec.east) to[bend left=10] node[midway,right]{Protects} (gate2.east);
+
+% --- Timeline arrows ---
+\draw[->] (idle1) -- node[left]{Protects} (gate1);
+\draw[->] (gate1) -- node[right]{Protects} (idle2);
+\draw[->] (idle2) -- node[right]{Protects} (gate2);
+\draw[->] (gate2) -- (idle3);
+
+\end{tikzpicture}
+
+\caption{Hybrid TDAQEC (idle) with digital QEC (during gates) reduces overhead while maintaining fault tolerance.}
+\end{figure}
+
+\subsubsection{System and controller architecture for productization}
+
+The envisioned end-product of this project is a configurable TDAQEC controller stack that can be integrated into existing quantum computing platforms. At its core, this stack consists of three tightly coupled components: (i) a hardware-resident controller implemented on FPGA or SoC firmware that ingests stabilizer measurement streams and drives syndrome-activated cooling operations; (ii) a cooling-schedule compiler that translates CKL- and TDAQEC-compatible Liouvillian designs into hardware-feasible pulse schedules and gain matrices; and (iii) an adaptive policy layer, based on reinforcement learning, that tunes these schedules in response to time-varying noise and hardware drift while remaining within certified thermodynamic and stability bounds.
+
+The FPGA/SoC controller implements low-latency, deterministic logic. It maintains syndrome and defect-weight registers derived from stabilizer measurements, enforces entropy-budget and thermodynamic guard conditions derived from TDAQEC1 (e.g., latency-aware thresholds and energy bounds), and generates timing-accurate triggers for cooling operations that realize the jump operators identified by the TDAQEC1/TDAQEC2 design toolkit. The controller exposes a compact configuration interface (e.g., fixed-point parameters for cooling strengths, duty cycles, and schedule selectors) that can be updated on timescales much slower than the hardware clock, enabling safe adaptation without compromising real-time stability guarantees.
+
+The adaptive policy layer operates either on an embedded CPU core or a host controller interfaced to the FPGA. It observes compressed summaries of recent stabilizer histories, current operating points relative to CKL and TDAQEC constraints (estimated gaps, defect weights, and leakage margins), and high-level workload information. Using these observations, a reinforcement-learning agent proposes incremental adjustments to cooling gains, duty cycles, or selections among precompiled schedules. All proposed actions are filtered through a ``safety shield'' that enforces the CKL and TDAQEC-derived constraints at the firmware level, ensuring that exploration never leaves the certified stable region. The work packages in Section~1.2 translate this architecture into concrete theory, simulation, and control tasks.
+
+To de-risk end-to-end integration, the project will also leverage an existing conventional digital QEC software stack (RL+GNN-based decoder/control MVP) that is already developed for multiple hardware modalities (except photonic QPUs) and is adaptable across connectivity graphs and noise profiles. It is ready to integrate with the FPGA/SoC firmware interface. This enables a hybrid deployment where autonomous cooling stabilizes the system continuously, while the RL+GNN digital layer can be invoked during gate windows and for performance monitoring and adaptive scheduling.
+
+\begin{figure}[H]
+\centering
+% High-level controller stack diagram
+\begin{tikzpicture}[
+    >=Stealth,
+    node distance=1.8cm,
+    font=\small,
+    box/.style={
+        draw,
+        rounded corners,
+        minimum width=3.0cm,
+        minimum height=0.9cm,
+        align=center,
+        fill=blue!10
+    },
+    layer/.style={
+        draw,
+        rounded corners,
+        inner sep=0.4cm,
+        fill=yellow!15
+    }
+]
+
+% QPU and measurement
+\node[box, fill=white] (qpu) {Quantum Processor (QPU)};
+\node[box, fill=white, below=of qpu] (meas) {Stabilizer Measurements};
+
+% FPGA/SoC controller layer
+\node[layer, right=3.4cm of meas, minimum width=6.0cm, minimum height=3.4cm] (ctrl) {};
+\node[box, fill=cyan!20] at ([yshift=0.8cm]ctrl.center) (fpga) {FPGA/SoC Controller\\(syndrome registers, guards, triggers)};
+\node[box, fill=pink!20] at ([yshift=-0.8cm]ctrl.center) (compiler) {Cooling-Schedule Compiler\\(CKL/TDAQEC-consistent schedules)};
+
+% RL layer
+\node[box, fill=green!15, right=3.4cm of ctrl.center] (rl) {RL Policy Layer\\(adaptive cooling decisions)};
+
+% Arrows
+\draw[->] (qpu.east) -- node[above]{syndrome stream} ([xshift=-0.4cm]meas.east);
+\draw[->] (meas.east) -- node[above]{digital readout} ([xshift=-1.4cm]ctrl.west);
+\draw[->] (fpga.east) -- node[above]{guarded actions} (rl.west);
+\draw[->] (rl.west) |- node[below,pos=0.6]{policy updates} (compiler.east);
+\draw[->] (compiler.west) -- node[above]{schedules, gains} (fpga.south);
+\draw[->] (fpga.west) |- node[below,pos=0.4]{cooling pulses} (qpu.south);
+
+\end{tikzpicture}
+
+\caption{High-level TDAQEC controller stack linking the quantum processor (QPU), FPGA/SoC controller, cooling-schedule compiler, and reinforcement-learning policy layer.}
+\end{figure}
+
+\textbf{Project Objectives:} This project will build upon our foundational work to transition the TDAQEC framework from a powerful theory into an actionable engineering methodology. The primary, high-level objective is to \textbf{develop the theoretical and computational tools required to design, simulate, and verify practical, thermodynamically-efficient autonomous quantum error correctors.}
+
+This overarching goal is broken down into three specific, ambitious objectives:
+
+\begin{enumerate}
+    \item \textbf{Objective 1 (Theory):} By M36, to develop and publicly release a constructive algorithmic toolkit that maps experimentally-characterized Pauli noise models into concrete cooling Liouvillians and gain matrices ($K$) with provable stability bounds for Markovian noise, validated on at least two common error codes and explicitly grounded in the CKL and Lyapunov/gap/robustness theorems of TDAQEC1 and TDAQEC2~[R1,R5].
+    \item \textbf{Objective 2 (Simulation):} By M42, to deliver a validated, open-source, multi-scale simulator (\texttt{TDAQEC-Sim}) capable of modeling the hybrid TDAQEC $\oplus$ QEC architecture and instantiated Liouvillian models from TDAQEC1/TDAQEC2, and to publish resource-requirement curves (qubits, power, runtime) for at least three quantum algorithm benchmarks.
+    \item \textbf{Objective 3 (Control):} By M54, to design and validate a certified Reinforcement Learning framework that produces autonomous cooling policies achieving a >50\% improvement in a logical-error-per-watt metric compared to the best-known analytical policies under simulated, time-varying noise conditions, while respecting the thermodynamic and stability constraints derived from the TDAQEC theory.
+\end{enumerate}
+
+\subsubsection{Success Criteria per Objective}
+\begin{itemize}
+    \item \textbf{O1 success:} Release of a validated noise $\rightarrow$ cooling toolkit (v1.0), with proofs and two code-case studies (surface, bosonic) and a preprint accepted for peer review by M36.
+    \item \textbf{O2 success:} \texttt{TDAQEC-Sim} v1.0 reproducibly runs $\geq$3 benchmarks and publishes qubit/runtime/power curves; external users can run a tutorial end-to-end by M42.
+    \item \textbf{O3 success:} RL policy achieves $\geq$1.5$\times$ improvement in logical-error-per-watt on $\geq$2 noise models with $\pm$20\% drift and passes safety shield checks (no violations) by M54.
+\end{itemize}
+
+\subsection{Methodology}
+
+The research is structured into three core technical Work Packages (WPs), plus a dedicated WP for management and dissemination, to be executed over a 60-month period. The methodology for each WP is detailed below. The success of each WP will be measured against the following Key Performance Indicators (KPIs).
+
+\textbf{Key Performance Indicators (KPIs):}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{1.5cm}p{4.5cm}cp{2cm}p{3cm}}
+\toprule
+\textbf{ID} & \textbf{Key Performance Indicator} & \textbf{WP} & \textbf{Linked Objective} & \textbf{Means of Verification} \\
+\midrule
+K1.1 & Algorithmic tool for noise-to-cooling mapping released (v1.0) on GitHub. & 1 & O1 & Public code repository with documentation and examples. \\
+K1.2 & At least one peer-reviewed publication on the extension of TDAQEC to non-Markovian noise. & 1 & O1 & Published article in a Q1 journal. \\
+K2.1 & \texttt{TDAQEC-Sim} demonstrates a >100x speedup for hybrid simulation compared to a pure Python prototype. & 2 & O2 & Internal benchmarking report. \\
+K2.2 & Resource-requirement curves for the hybrid architecture published for at least 3 quantum algorithms. & 2 & O2 & Figures and data in a peer-reviewed publication. \\
+K3.1 & RL agent achieves a >50\% improvement in the logical-error-per-watt metric over the best analytical policy. & 3 & O3 & Simulation data and training logs published on Zenodo. \\
+K3.2 & The certified RL framework (agent + safety shield) is validated on at least two different simulated hardware noise models. & 3 & O3 & Internal validation report. \\
+\bottomrule
+\end{tabular}
+\caption{Key Performance Indicators}
+\end{table}
+
+\paragraph{Quantitative Grounding of KPIs.}
+The KPI targets are informed by theoretical predictions from TDAQEC1 and TDAQEC2~[R1,R5]:
+\begin{itemize}
+    \item The $\geq 1.5\times$ logical-error-per-watt improvement (K3.1) is conservative given TDAQEC1's scaling law, which predicts substantial gains when $\gamma_{\rm cool}$ is tuned optimally for a fixed power budget.
+    \item The $\mathcal{O}(\varepsilon/\gamma_{\rm cool})$ steady-state leakage law from TDAQEC2 provides a quantitative target for validating the simulator (K2.2) and certifying RL policies (K3.2).
+    \item Representative fidelity benchmarks for small codes at elevated cooling strengths, as analyzed in TDAQEC1 and related studies, will be used as quantitative targets in \texttt{TDAQEC-Sim} to validate that the implemented cooling schemes achieve the predicted scaling behaviour.
+\end{itemize}
+
+\textbf{Traceability Matrix (Objectives $\leftrightarrow$ KPIs $\leftrightarrow$ Deliverables $\leftrightarrow$ Milestones)}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{2cm}p{3cm}p{3cm}p{3cm}}
+\toprule
+\textbf{Objective} & \textbf{KPIs} & \textbf{Deliverables} & \textbf{Milestones} \\
+\midrule
+O1 & K1.1, K1.2 & D1.1, D1.2 & m1.1 \\
+O2 & K2.1, K2.2 & D2.1, D2.2 & m2.1 \\
+O3 & K3.1, K3.2 & D3.1, D3.2 & m3.1 \\
+\bottomrule
+\end{tabular}
+\caption{Traceability Matrix}
+\end{table}
+
+\subsubsection{WP1: Constructive Theory of Cooling for Correlated Noise}
+\textit{This WP addresses Objective 1.}
+
+\begin{itemize}
+    \item \textbf{Task 1.1: Noise-to-Cooling Mapping Algorithm.} Building on the TDAQEC1/TDAQEC2 stability and robustness conditions (including our correlated-error bounds) and leveraging the constructive examples already developed in TDAQEC1 (surface and bosonic codes, pulse sequences, and platform-specific realizations), we will systematically extend these prototypes into a general numerical optimization algorithm (e.g., based on convex programming) that takes an experimentally characterized noise model (a Pauli Transfer Matrix) as input and outputs both a target cooling Liouvillian and a corresponding set of hardware-feasible control parameters (cooling gain matrix $K$, pulse amplitudes, duty cycles) that guarantee stability. These outputs will be specified in a form suitable for downstream FPGA/SoC implementation, including quantization ranges and allowable update rates.
+    \item \textbf{Task 1.2: Pulse Sequence and Reservoir Engineering Design.} We will translate the abstract cooling operators from T1.1 into concrete, physically realizable control sequences. For superconducting qubits, this will involve designing microwave drive tones for reservoir-coupled ancilla systems together with timing diagrams and trigger patterns compatible with digital controllers. For trapped ions, this will involve designing laser fields for sympathetic cooling schemes and specifying the corresponding digital control primitives.
+    \item \textbf{Task 1.3: Extension to Non-Markovian Noise.} We will extend the TDAQEC framework to handle time-correlated noise by using a process tensor formalism. The goal is to develop a generalized Latency-Aware Threshold that accounts for memory effects in the noise, providing a more robust stability guarantee and yielding explicit firmware-level constraints on maximum idle durations and minimum cooling duty cycles that must be enforced by the controller.
+\end{itemize}
+
+\subsubsection{WP2: Multi-Scale Hybrid System Simulator}
+\textit{This WP addresses Objective 2.}
+
+\begin{itemize}
+    \item \textbf{Task 2.1: Simulator Architecture Design.} We will design and implement a modular, open-source simulation package. The architecture will feature a Python front-end for ease of use, integrated with a high-performance C++ backend that uses a 4th-order Runge-Kutta method for evolving the Lindblad master equation and includes Liouvillian modules instantiated from the TDAQEC1/TDAQEC2 models~[R1,R5], with routines to compute spectral gaps, steady-state leakage, and logical error trajectories under hybrid TDAQEC $\oplus$ QEC schedules. The numerical procedures—including vectorization strategies, spectral solvers, and benchmarking protocols—will follow the methods detailed in TDAQEC2~[R5], ensuring consistency with the theoretical predictions and enabling direct validation against the proven gap-scaling and leakage bounds. In addition to a physics-accurate mode, the simulator will include a hardware-emulation mode that mirrors the fixed-point arithmetic, clocking, and latency constraints of an FPGA/SoC implementation, and it will export controller configuration files that can be consumed directly by the firmware stack.
+    \item \textbf{Task 2.2: Hand-off Protocol Optimization.} Using the simulator, we will model the transition between the continuous TDAQEC mode (for idle states) and the digital QEC mode (for gate operations), building on the hybrid architecture and timing analysis presented in TDAQEC1~[R1]. We will investigate different ``hand-off'' strategies to minimize the overhead associated with initializing the digital decoder after a period of autonomous cooling, and will benchmark these against the resource curves predicted by the TDAQEC1 scaling law. The outcome will include explicit state-machine specifications for the controller (e.g., autonomous-cooling, digital-QEC, and hand-off modes) that respect the latency and stability constraints from the TDAQEC theory.
+    \item \textbf{Task 2.3: Benchmarking and Resource Quantification.} We will implement standard quantum algorithms (e.g., Grover's search, a small instance of Shor's algorithm) in the simulator. By comparing the resource requirements (total qubits, logical fidelity, runtime, and power) of the hybrid TDAQEC $\oplus$ QEC architecture against a digital-only approach, we will provide the first concrete, quantitative estimates of the performance gains offered by our framework and derive hardware design trade-offs (e.g., required cooling bandwidth versus acceptable overhead).
+\end{itemize}
+
+\subsubsection{WP3: Certified Reinforcement Learning for Policy Optimization}
+\textit{This WP addresses Objective 3.}
+
+\begin{itemize}
+    \item \textbf{Task 3.1: RL Environment and Safety Shield Development.} We will build an OpenAI Gym-compatible environment where the RL agent's action space corresponds to tunable parameters of the cooling schedule (e.g., cooling strength, duration, and schedule selection). The environment will incorporate a ``safety shield'' that automatically rejects any action that would violate the necessary thermodynamic latency and energy bounds established in our foundational work or would drive the system outside certified regimes for Liouvillian gap and steady-state leakage as quantified by the TDAQEC2 robustness analysis~[R5], ensuring that the agent's exploration is always physically stable. The shield logic will implement the entropy-budget and guard algorithms from the patent-pending controller architecture and will be designed to admit a direct translation into synthesizable firmware (finite-state machines and range checks) for deployment on FPGA/SoC hardware.
+    \item \textbf{Task 3.2: Agent Training and Policy Discovery.} We will train state-of-the-art RL agents (e.g., Proximal Policy Optimization - PPO) to discover optimal cooling policies. The reward function will be designed to minimize logical error while penalizing power consumption, explicitly training the agent to navigate the qubit-power trade-off. Learned policies will be distilled into compact representations (e.g., lookup tables or small neural networks) that can be executed on embedded processors interfaced with the FPGA controller while always remaining constrained by the on-chip safety shield.
+    \item \textbf{Task 3.3: Benchmarking against Analytical Policies.} We will rigorously benchmark the performance of the learned RL policies against the best-known analytical schedules derived from the TDAQEC1 scaling law and TDAQEC2 leakage bounds. The primary goal is to demonstrate that the RL agent can discover novel, time-varying strategies that outperform static schedules, particularly in complex, non-stationary noise environments, while remaining compatible with the timing and quantization constraints of realistic controller hardware.
+\end{itemize}
+
+\subsubsection{WP4: Project Management and Dissemination}
+\textit{This WP supports all objectives.}
+
+\begin{itemize}
+    \item \textbf{T4.1: Project Governance and QA.} Define roles, cadence, and internal review gates. All deliverables undergo an internal QA checklist before release.
+    \item \textbf{T4.2: Open Science \& DMP.} Maintain the Data Management Plan, FAIR compliance, Zenodo DOIs, and release cadence.
+    \item \textbf{T4.3: IP \& Exploitation.} Coordinate with TTO for patentability screening, FTO analysis (by M36), and licensing pathways.
+    \item \textbf{T4.4: Engagement \& Outreach.} Manage website, preprints, conference submissions, and advisory board meetings.
+\end{itemize}
+
+\subsection{Resources and Budget Justification}
+
+\begin{itemize}
+    \item \textbf{Personnel:} The successful completion of this project requires a dedicated team. The PI will oversee the entire project. We will recruit one Postdoctoral Fellow with expertise in quantum control and numerical simulation, and two PhD students who will focus on the RL and correlated noise aspects, respectively. A fraction of the postdoctoral effort and one PhD project will be dedicated to FPGA/SoC controller design, firmware development, and the translation of the TDAQEC safety shields into synthesizable logic.
+    \item \textbf{Computational and Prototyping Resources:} The simulations in WP2 and the RL training in WP3 are computationally intensive and require significant access to a high-performance computing (HPC) cluster (estimated 500,000 core-hours over the project duration). In addition, we will require access to FPGA/SoC prototyping boards and associated toolchains to validate the controller IP cores and firmware under realistic timing and resource constraints.
+\end{itemize}
+
+\textbf{Budget Justification:} The total requested budget will be allocated to cover personnel costs, computational resources, and dissemination activities. A high-level breakdown is as follows:
+\begin{itemize}
+    \item \textbf{Personnel ($\approx$70\%):} Covers salaries for the PI (part-time), one full-time Postdoctoral Fellow, and two full-time PhD students for the project duration.
+    \item \textbf{Equipment ($\approx$15\%):} Primarily for purchasing dedicated GPU servers and access to national HPC facilities to meet the computational demands of WP2 and WP3, as well as FPGA/SoC prototyping boards and development tools needed to implement and test the TDAQEC controller stack.
+    \item \textbf{Travel \& Dissemination ($\approx$8\%):} Funds for presenting at international conferences, publishing open-access articles, and organizing a project workshop.
+    \item \textbf{Other Direct Costs ($\approx$7\%):} Consumables, software licenses, and other project-related expenses.
+    \item \textbf{Indirect Costs:} Calculated at the host institution's standard rate (e.g., 25\% of direct costs).
+\end{itemize}
+
+\textbf{Person-Months per Work Package:}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{2cm}ccccp{2cm}}
+\toprule
+\textbf{WP} & \textbf{PI (PM)} & \textbf{Postdoc (PM)} & \textbf{PhD 1 (PM)} & \textbf{PhD 2 (PM)} & \textbf{Total PM} \\
+\midrule
+WP1 & 12 & 12 & 36 & 0 & \textbf{60} \\
+WP2 & 10 & 24 & 12 & 12 & \textbf{58} \\
+WP3 & 10 & 12 & 0 & 24 & \textbf{46} \\
+WP4 & 8 & 0 & 0 & 0 & \textbf{8} \\
+\textbf{Total} & \textbf{40} & \textbf{48} & \textbf{48} & \textbf{36} & \textbf{172} \\
+\bottomrule
+\end{tabular}
+\caption{Person-Months per Work Package}
+\end{table}
+
+\subsubsection{Person-Months per Year (summary)}
+\begin{table}[H]
+\centering
+\begin{tabular}{cc}
+\toprule
+\textbf{Year} & \textbf{PM} \\
+\midrule
+Y1 (M1--M12) & 34 \\
+Y2 (M13--M24) & 36 \\
+Y3 (M25--M36) & 36 \\
+Y4 (M37--M48) & 34 \\
+Y5 (M49--M60) & 32 \\
+\bottomrule
+\end{tabular}
+\caption{Person-Months per Year}
+\end{table}
+
+\subsection{Principal Investigator Profile}
+
+\textit{(This section is a placeholder to be filled in by the PI.)}
+
+\textbf{Dr. [Name of PI]} is a leading expert in the theory of open quantum systems and quantum thermodynamics. With over [X] years of experience, their research has focused on the intersection of quantum information theory and non-equilibrium statistical mechanics. Dr. [PI's Last Name]'s work is characterized by a unique combination of rigorous mathematical formalism and a deep understanding of the physical constraints of experimental quantum devices.
+
+Dr. [PI's Last Name] has a proven track record of leading high-impact research projects and mentoring junior researchers. They have supervised [Y] PhD students and [Z] postdoctoral fellows, many of whom have gone on to successful careers in academia and industry. Their leadership capabilities are further evidenced by their role as [e.g., coordinator of a previous national grant, leader of a theory group at XYZ institution].
+
+\textbf{Key Publications and IPs Establishing Track Record:}
+\begin{enumerate}
+    \item Mondal, D., and Sazim, S. (2025, December 1), Cooling for Correction: A Continuous Knill-Laflamme Framework for Thermodynamic Fault Tolerance. Retrieved from osf.io/g24b5
+    \item Mondal, D., and Sazim, S. Syndrome-Activated Cooling for Autonomous Quantum Error Correction: Fixed-Point, Gap, and Robustness Theorems. (under preparation).
+    \item Thermodynamic Autonomous Quantum Error Cooling: CKL-Compliant Controllers for Fault-Tolerant Memory and Hybrid QEC, Provisional Patent application no. 10202503402S (Singapore, 2025)
+    \item PI's Publication 4
+    %\item [PI's Publication 5]
+\end{enumerate}
+
+\section{Impact}
+\addcontentsline{toc}{section}{Section 2: Impact}
+
+\subsection{Expected Impacts}
+
+This project is poised to make a significant impact on several fronts:
+
+\begin{itemize}
+    \item \textbf{Scientific Impact:} It will establish a new, physically-grounded paradigm for quantum error correction. By providing a constructive theory and a simulation toolkit for the TDAQEC framework, we will move the field beyond the limitations of purely digital or platform-specific autonomous methods. The results will be published in top-tier physics and computer science journals. Critically, the project will turn the abstract TDAQEC1/TDAQEC2 theorems on fixed points, spectral gaps, and robustness into operational design rules that are directly usable by theorists and experimentalists working on stabilizer-based AQEC.
+    \item \textbf{Technological and Economic Impact:} The primary technological impact will be a dramatic acceleration of the timeline toward fault-tolerant quantum computing. By reducing the qubit overhead required for a given level of logical fidelity, our framework will make it feasible to build smaller, more powerful, and more energy-efficient quantum computers. This will create significant economic value and generate intellectual property in the form of patents on the cooling design algorithms and on a TDAQEC controller stack comprising FPGA/SoC IP cores, configuration formats, and certified RL-enhanced firmware. Concretely, the simulator and control stack developed here will allow hardware teams to size cooling resources, Liouvillian parameters, and entropy-budget controllers using certified guarantees on logical performance and energy use, and to integrate pre-validated TDAQEC controller IP into their devices, thereby de-risking the design of next-generation TDAQEC-compliant hardware.
+    \item \textbf{Societal Impact:} By making fault-tolerant quantum computing more accessible, this work will unlock its potential to address major societal challenges in areas such as drug discovery, materials science, financial modelling, and climate change modeling.
+\end{itemize}
+
+\subsection{Measures to Maximise Impact}
+
+\subsubsection{Data Management and Open Science (FAIR Principles)}
+
+This project will adhere to the highest standards of Open Science and will manage all data according to the FAIR (Findable, Accessible, Interoperable, Reusable) principles.
+
+\begin{itemize}
+    \item \textbf{Data Management Plan (DMP):} A full DMP will be delivered as part of D4.1 (M6). All research data, including simulation scripts, raw numerical outputs, and analysis notebooks, will be stored on the host institution's secure, version-controlled repository.
+    \item \textbf{Findable \& Accessible:} All datasets associated with publications will be uploaded to Zenodo to receive a persistent Digital Object Identifier (DOI). This ensures long-term accessibility and citability. All peer-reviewed publications will be made available via Green Open Access through arXiv and the institutional repository.
+    \item \textbf{Interoperable \& Reusable:} Simulation data will be stored in a standard, open format (e.g., HDF5). The open-source software developed in WP2 and WP3 will be released on GitHub under a permissive Apache 2.0 license, with comprehensive documentation and containerized environments (e.g., Docker) to ensure full reproducibility.
+\end{itemize}
+
+\subsubsection{Dissemination, Exploitation, and Communication}
+
+We will employ a multi-pronged strategy to ensure the results of this project are widely disseminated and utilized.
+
+\textbf{Dissemination Plan:}
+\begin{itemize}
+    \item \textbf{Publications:} We will target high-impact journals such as \textit{Nature portfolio}, \textit{Physical Review X}, \textit{PRX Quantum}, PRL, and Quantum-journal.
+    \item \textbf{Conferences:} We will present our findings at leading international conferences, including the APS March Meeting, QIP, and TQC.
+    \item \textbf{Open Source:} The multi-scale simulator developed in WP2 will be released as a fully documented, open-source package to encourage adoption and collaboration.
+\end{itemize}
+
+\textbf{Exploitation Plan:}
+\begin{itemize}
+    \item \textbf{Intellectual Property:} We will actively patent novel algorithms for cooling design and the certified RL framework.
+    \item \textbf{Intellectual Property and Exploitation Strategy:} A formal IP strategy will be managed by the host institution's Technology Transfer Office (TTO). Our strategy is twofold: (1) Foundational algorithms and the \texttt{TDAQEC-Sim} tool will be released as open-source to drive adoption and establish our framework as a de facto standard. (2) Specific, high-performance cooling protocols, controller designs based on entropy-budget scheduling and thermodynamic guards, and the certified RL policy optimization framework will be protected via patent applications. We will perform a Freedom-to-Operate (FTO) analysis before M36. The primary exploitation path will be licensing this IP to quantum hardware manufacturers and cloud providers. A secondary path is the creation of a spin-off company post-project, focused on providing QEC design and verification services.
+\end{itemize}
+
+\textbf{Commercialization:} The project's outcomes are highly suitable for commercialization. We will explore the possibility of a spin-off company focused on providing QEC design software and IP cores to quantum hardware manufacturers.
+
+\textbf{Communication Plan:} We will maintain a project website with blog posts explaining our research to a broader audience. We will also engage directly with industry partners and the European Quantum Flagship ecosystem to ensure our tools and methods are aligned with their needs.
+
+\textbf{Standards \& Ecosystem Engagement:} We will explore participation in relevant working groups (e.g., ETSI quantum activities, IEEE quantum control WGs) and align interfaces with European Quantum Flagship and EuroHPC initiatives.
+
+\subsubsection{Ethics, security, and IP governance (grant-generic)}
+
+The project is primarily theoretical and computational, with optional hardware-facing prototyping limited to controller/firmware validation on non-sensitive development boards. We do not anticipate collection of personal data beyond standard project administration. Nevertheless, we will maintain an explicit governance process covering ethics, security, and IP:
+\begin{itemize}
+    \item \textbf{Ethics and compliance:} Ensure any collaborations and data exchanges comply with institutional policies, applicable export-control regulations, and responsible-research guidelines. If any human-participant or sensitive datasets become relevant in downstream industrial benchmarking, ethics screening will be performed before use.
+    \item \textbf{Security and access control:} Maintain role-based access to private repositories, controller configurations, and hardware-integration documents; apply least-privilege access for any pre-publication artefacts and for partner-shared materials; and keep a change-log of releases and security-relevant decisions.
+    \item \textbf{IP governance:} Establish clear ownership of foreground results and software components; separate open-source releases (e.g., reference implementations and reproducibility artefacts) from protectable controller designs and high-performance cooling schedules; and run periodic patentability and freedom-to-operate (FTO) screenings together with the host TTO.
+\end{itemize}
+
+\subsubsection{TRL per Work Package}
+
+\begin{table}[H]
+\centering
+\adjustbox{width=\textwidth}{%
+\begin{tabular}{cccp{7cm}}
+\toprule
+\textbf{WP} & \textbf{Current TRL} & \textbf{Target TRL} & \textbf{Evidence at Project End} \\
+\midrule
+1 & 1 & 3 & Algorithms + proofs + case studies (two code families). \\
+2 & 1--2 & 4 & \texttt{TDAQEC-Sim} v1.0 validated on $\geq$3 benchmarks, reproducible artifacts. \\
+3 & 1--2 & 3--4 & RL policies with safety shield validated in simulation on $\geq$2 noise models. \\
+4 & NA & NA & Governance, DMP, IP and engagement processes in place. \\
+\bottomrule
+\end{tabular}
+}
+\caption{Technology Readiness Level per Work Package}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lp{8cm}}
+\toprule
+\textbf{TRL Claim} & \textbf{Supporting Evidence from Prior Work} \\
+\midrule
+O1: TRL 1$\rightarrow$3 & TDAQEC1~[R1] provides CKL theory, scaling law, and constructive appendices (surface/bosonic codes, pulse sequences, platform realizations, verification protocols), so WP1 starts from an established prototype toolkit rather than a blank slate. \\
+O2: TRL 1--2$\rightarrow$4 & TDAQEC2~[R5] details numerical methods and experimental validation protocols, and the patent-pending controller supplies an architecture for implementing Liouvillian parameters, so WP2 builds on existing simulation and control designs. \\
+O3: TRL 1--2$\rightarrow$3--4 & The controller's entropy-budget scheduler and thermodynamic guards, together with TDAQEC2 robustness bounds, provide a concrete basis for defining safe action spaces and certification criteria for the RL framework in WP3. \\
+\bottomrule
+\end{tabular}
+\caption{Evidence that the project starts above TRL 1 due to existing manuscripts and controller designs}
+\end{table}
+
+\subsection{Long-Term Vision and Technology Readiness}
+
+\textbf{Technology Readiness Level (TRL):} This project will advance the TDAQEC concept from \textbf{TRL 1-2} (basic principles observed and formulated) to \textbf{TRL 3-4} (analytical and experimental proof-of-concept; components validated in a laboratory/simulation environment).
+
+\textbf{10-Year Vision:} The long-term ambition is to establish TDAQEC as a fundamental, indispensable layer in the quantum fault-tolerance stack. Beyond the 5-year scope of this project, we envision a roadmap where:
+\begin{itemize}
+    \item \textbf{Years 5-7:} The \texttt{TDAQEC-Sim} tool becomes a standard for co-designing quantum processors and their control systems. We will collaborate with experimental groups to perform the first small-scale hardware demonstrations of the hybrid TDAQEC $\oplus$ QEC architecture, guided by the experimental validation protocols outlined in TDAQEC2~[R5] (measuring Liouvillian gaps via relaxation, verifying $\mathcal{O}(\varepsilon/\gamma_{\rm cool})$ leakage laws in small plaquettes, benchmarking code-space fidelity decay).
+    \item \textbf{Years 7-10:} We will work towards the development of TDAQEC-native hardware controllers, potentially through a dedicated spin-off company. The ultimate goal is to create a full-stack error correction solution where our autonomous framework handles the vast majority of errors at the physical layer, dramatically reducing the burden on the digital QEC layer and accelerating the arrival of large-scale, fault-tolerant quantum computation.
+\end{itemize}
+
+% \begin{figure}[H]
+% \centering
+% \includegraphics[width=\textwidth]{assets/diagrams/diagram_2.png}
+% \caption{Ten-year TDAQEC roadmap and TRL progression.}
+% \end{figure}
+\begin{figure}[H]
+\centering
+\adjustbox{width=\textwidth}{%
+\begin{tikzpicture}[
+    xscale=1.8,  % <-- INCREASED YEAR WIDTH
+    yscale=1.1,
+    font=\small,
+    bar/.style={rectangle, rounded corners=2pt, minimum height=8mm}
+]
+
+% ---------------------------------------
+% YEARS (horizontal axis)
+% ---------------------------------------
+\foreach \x/\year in {
+    0/2026,1/2027,2/2028,3/2029,4/2030,
+    5/2031,6/2032,7/2033,8/2034,9/2035,10/2036
+}
+{
+    \draw[gray!60] (\x,0) -- (\x,-7);
+    \node[below=2pt] at (\x,-7) {\year};
+}
+
+% ---------------------------------------
+% VERY SOFT BACKGROUND BANDS
+% ---------------------------------------
+\fill[blue!10]    (0,-0.45) rectangle (10,-4.6); % TRL 4–6
+\fill[yellow!15]    (0,-2) rectangle (10,-4.6); % TRL 4–6
+\fill[gray!15]    (0,-4.6) rectangle (10,-7);  % TRL 6–8
+% \fill[blue!10]      (\M0,-0.6)  rectangle (\M60,-2.3); % WP1
+% \fill[green!10]     (\M0,-2.3)  rectangle (\M60,-4.0); % WP2
+% \fill[yellow!15]    (\M0,-4.0)  rectangle (\M60,-5.8); % WP3
+% \fill[purple!10]    (\M0,-5.8)  rectangle (\M60,-7.8); % WP4
+% \fill[gray!15]      (\M0,-7.8)  rectangle (\M60,-12.1); % Milestones
+
+
+% TRL labels
+\node[left] at (0,-1.1) {TRL 1--4};
+\node[left] at (0,-3.6) {TRL 4--6};
+\node[left] at (0,-6.1) {TRL 6--8};
+
+% ---------------------------------------
+% MAIN BARS — MUTED COLORS
+% ---------------------------------------
+
+% Theory & Simulation Tools
+\draw[bar, fill={rgb,255:red,180; green,110; blue,130}] (0,-0.5) rectangle (5,-1.7);
+\node[white] at (2.5,-1.1) {Theory \& Simulation Tools};
+
+% Hardware Demos (Lab)
+\draw[bar, fill={rgb,255:red,90; green,120; blue,160}] (5,-2.1) rectangle (7,-3.3);
+\node[white] at (6,-2.7) {Hardware Demos (Lab)};
+
+% Industry Co-Design
+\draw[bar, fill={rgb,280:red,180; green,100; blue,150}] (5,-3.5) rectangle (8,-4.5);
+\node[white] at (6.5,-4.05) {Industry Co-Design};
+
+% Spin-off / IP Licensing
+\draw[bar, fill={rgb,255:red,100; green,100; blue,130}] (7,-4.8) rectangle (9,-5.8);
+\node[white] at (8,-5.35) {Spin-off / IP Licensing};
+
+% TDAQEC-native Controller Dev
+\draw[bar, fill={rgb,255:red,100; green,150; blue,130}] (7,-6.0) rectangle (10,-7.0);
+\node[white] at (8.5,-6.55) {TDAQEC-native Controller Dev};
+%rgb,255:red,60; green,90; blue,125
+\end{tikzpicture}
+}
+\caption{Ten-year TDAQEC roadmap and TRL progression. TRL 1-4: Core research (This project); TRL 4-6: Validation and Integration; and TRL 6-8: Commercialization.}
+\end{figure}
+
+\section{Implementation}
+\addcontentsline{toc}{section}{Section 3: Implementation}
+
+\subsection{Work Plan and Timeline}
+
+The project is organized into four Work Packages (WPs). WP1-3 are the core technical thrusts, while WP4 covers management and dissemination. The logical flow and interdependencies of the Work Packages are illustrated below. WP1 provides the core theoretical models that are implemented and tested in the WP2 simulator. WP2, in turn, provides the training environment for the RL agents in WP3. WP4 oversees all activities and manages dissemination.
+
+\begin{figure}[H]
+\centering
+%\includegraphics[width=\textwidth]{assets/diagrams/diagram_3.png}
+\begin{tikzpicture}[
+    font=\small,
+    node distance=2.8cm,
+    box/.style={
+        draw,
+        rounded corners=5pt,
+        fill=blue!5,
+        inner sep=6pt
+    },
+    every edge/.style={draw, -{Stealth[length=3mm]}},
+]
+
+% GLOBAL SCALE TO FIT PAGE
+\begin{scope}[scale=0.95]
+
+% ------------------------------------------------
+% PANELS
+% ------------------------------------------------
+
+% WP4 panel (TOP)
+\fill[yellow!12, draw] (0,1.5) rectangle (17,-0.6);
+\node at (8.5,1.3) {\textcolor{blue}{Project Oversight}};
+\node[box] (wp4) at (8.5,0.4) {WP4: Management \& Impact};
+
+% Main flow panel (BOTTOM)
+\fill[purple!12, draw] (0,-1.2) rectangle (17,-5.2);
+\node at (8.5,-5) {\textcolor{blue}{TDAQEC-Next Project Flow}};
+
+% ------------------------------------------------
+% MAIN WP BLOCKS (BOTTOM)
+% ------------------------------------------------
+\node[box] (wp1) at (1.4,-3)  {WP1: Theory};
+\node[box] (wp2) at (8,-3) {WP2: Simulation};
+\node[box] (wp3) at (15.3,-3) {WP3: RL Control};
+
+% ------------------------------------------------
+% MAIN FLOW ARROWS
+% ------------------------------------------------
+\draw[->] (wp1.east) -- node[above]{Models \& Algorithms} (wp2.west);
+\draw[->] (wp2.east) -- node[above]{Validated Environment} (wp3.west);
+
+\draw[->] (wp3.west) .. controls +(0,-1.2) and +(0,-1.2) ..
+    node[below]{Optimal Policies} (wp2.east);
+
+\draw[->] (wp2.west) .. controls +(0,-1.2) and +(0,-1.2) ..
+    node[below]{Gaps \& New Questions} (wp1.east);
+
+% ------------------------------------------------
+% OVERSIGHT FROM WP4 (DOWNWARD)
+% ------------------------------------------------
+
+\draw[dashed,->] (wp4.south) .. controls +(0,-0.8) and +(0,1.0) .. (wp1.north);
+\draw[dashed,->] (wp4.south) .. controls +(0,-1.2) and +(0,1.0) .. (wp2.north);
+\draw[dashed,->] (wp4.south) .. controls +(0,-1.6) and +(0,1.0) .. (wp3.north);
+
+\end{scope}
+\end{tikzpicture}
+
+\caption{Work Package interdependencies and oversight. WP1 feeds WP2; WP2 enables WP3; WP4 oversees all.}
+\end{figure}
+
+The detailed project timeline is illustrated in the Gantt chart below.
+
+\subsubsection{WP1: Constructive Theory of Cooling for Correlated Noise (Months 1-36)}
+\begin{itemize}
+    \item \textbf{Lead:} PI
+    \item \textbf{Participants:} PhD Student 1
+    \item \textbf{Description:} This WP will develop the core theory for engineering cooling operators. It will create the algorithms to map noise to cooling and extend the framework to non-Markovian systems.
+\end{itemize}
+
+\subsubsection{WP2: Multi-Scale Hybrid System Simulator (Months 6-48)}
+\begin{itemize}
+    \item \textbf{Lead:} Postdoctoral Fellow
+    \item \textbf{Participants:} PI
+    \item \textbf{Description:} This WP will deliver the open-source simulation toolkit. It depends on the initial theoretical models from WP1 and will provide crucial validation for the designs developed in WP1 and the policies learned in WP3.
+\end{itemize}
+
+\subsubsection{WP3: Certified Reinforcement Learning for Policy Optimization (Months 12-54)}
+\begin{itemize}
+    \item \textbf{Lead:} PI
+    \item \textbf{Participants:} PhD Student 2, Postdoctoral Fellow
+    \item \textbf{Description:} This WP focuses on developing the RL framework. It will use the simulator from WP2 as the training environment and will produce high-performance, certified cooling policies.
+\end{itemize}
+
+\subsubsection{WP4: Management, Dissemination, and Exploitation (Months 1-60)}
+\begin{itemize}
+    \item \textbf{Lead:} PI
+    \item \textbf{Description:} This WP covers the overall project management, reporting, and all activities related to maximizing impact, including publications, open-source releases, and commercialization planning.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+%\includegraphics[width=\textwidth]{assets/diagrams/diagram_4.png}
+\begin{tikzpicture}[
+    xscale=0.26,
+    yscale=1.25,
+    font=\small,
+    milestone/.style={diamond, draw, fill=red!60, inner sep=1.5pt}
+]
+
+% Helper for month positions
+\def\M#1{#1}
+
+% ---------------------------------------
+% YEAR GRID
+% ---------------------------------------
+\foreach \x/\year in {0/2026, 12/2027, 24/2028, 36/2029, 48/2030, 60/2031} {
+    \draw[gray!50] (\x,0) -- (\x,-13);
+    \node[below=2pt] at (\x,-13) {\year};
+}
+
+% ---------------------------------------
+% BACKGROUND BANDS (Alternating colors)
+% ---------------------------------------
+\fill[blue!10]      (\M0,-0.6)  rectangle (\M60,-2.3); % WP1
+\fill[green!10]     (\M0,-2.3)  rectangle (\M60,-4.0); % WP2
+\fill[yellow!15]    (\M0,-4.0)  rectangle (\M60,-5.8); % WP3
+\fill[purple!10]    (\M0,-5.8)  rectangle (\M60,-7.8); % WP4
+\fill[gray!15]      (\M0,-7.8)  rectangle (\M60,-12.1); % Milestones
+
+% ---------------------------------------
+% BAND LABELS (aligned)
+% ---------------------------------------
+\node[left] at (0, -1.45)  {WP1};
+\node[left] at (0, -3.15)  {WP2};
+\node[left] at (0, -4.9)   {WP3};
+\node[left] at (0, -6.9)   {WP4};
+%\node[left] at (0, -10.1)  {Milestones};
+\node[left, rotate=90] at (-2, -9.3) {\textbf{Milestones}};
+
+% ---------------------------------------
+% WP1 — evenly spaced
+% ---------------------------------------
+\node at (\M8, -1.2)   {Noise-to-Cooling Algorithm};
+\node at (\M20, -1.7)  {Pulse Sequence Design};
+\node at (\M36, -1.2)  {Non-Markovian Extension};
+
+
+% ---------------------------------------
+% WP2 — consistent spacing
+% ---------------------------------------
+\node at (\M10, -3.0)   {Simulator Architecture};
+\node at (\M26, -3.0)   {Hand-off Optimization};
+\node at (\M43, -3.0)   {Benchmarking \& Analysis};
+
+% ---------------------------------------
+% WP3 — centered text group
+% ---------------------------------------
+\node at (\M15, -4.7)   {RL Environment \& Shield};
+\node at (\M30, -4.7)   {Agent Training};
+\node at (\M48, -4.7)   {Benchmarking RL Policies};
+
+% ---------------------------------------
+% WP4 — stacked for safety
+% ---------------------------------------
+\node[anchor=west] at (\M1, -6.5) {Project Management};
+\node[anchor=west] at (\M1, -7.3) {Impact Dissemination \& Outreach};
+
+% ---------------------------------------
+% MILESTONES — aligned without overlap
+% ---------------------------------------
+
+% Kick-off
+\node[milestone] at (\M0, -9.4) {};
+\node[right] at (\M1, -9.4) {Project Kick-off};
+
+% Markovian Noise Theory
+\node[milestone] at (\M18, -8.4) {};
+\node[right] at (\M19, -8.4) {Theory for Markovian Noise};
+
+% Simulator Alpha
+\node[milestone] at (\M16, -10.3) {};
+\node[right] at (\M17, -10.3) {Simulator Alpha Release};
+
+% RL Environment Release
+\node[milestone] at (\M24, -11.1) {};
+\node[right] at (\M25, -11.1) {RL Environment Release};
+
+% First Hybrid Benchmarks
+\node[milestone] at (\M36, -9.4) {};
+\node[right] at (\M37, -9.4) {First Hybrid Benchmarks};
+
+% Final RL Policies
+\node[milestone] at (\M49, -8.4) {};
+\node[right] at (\M49, -8.4) {Final RL Policies};
+
+% Final Project Review
+%\node[milestone] at (\M60, -10.3) {};
+%\node[right] at (\M61, -10.3) {Final Project Review};
+% Final Project Review — label on LEFT side
+\node[right, xshift=-2pt, anchor=east] at (\M59.5, -10.3) {Final Project Review};
+\node[milestone] at (\M60, -10.3) {};
+
+
+\end{tikzpicture}
+
+\caption{TDAQEC-Next Project Timeline (60 Months)}
+\end{figure}
+
+
+
+\subsection{Project Management and Risk Assessment}
+
+\textbf{Deliverables:}
+
+\begin{table}[H]
+\centering
+\adjustbox{width=\textwidth}{%
+\begin{tabular}{p{2.5cm}p{4cm}cp{2cm}cp{5cm}}
+\toprule
+\textbf{ID} & \textbf{Deliverable Title} & \textbf{WP} & \textbf{Due Month} & \textbf{Type} & \textbf{Acceptance Criteria} \\
+\midrule
+D1.1 & Report on Noise-to-Cooling Mapping Algorithm & 1 & M18 & Report & Public report + reference implementation reproducing two examples. \\
+D1.2 & Publication on Non-Markovian Extension & 1 & M36 & Publication & Preprint on arXiv and submission to a Q1 journal. \\
+D2.1 & TDAQEC-Sim v1.0 Open-Source Release & 2 & M24 & Software & GitHub release with docs, CI, and one tutorial reproducing a figure. \\
+D2.2 & Report on Hybrid Architecture Benchmarks & 2 & M42 & Report & Benchmarks for $\geq$3 algorithms with data/plots on Zenodo. \\
+D3.1 & RL Environment \& Safety Shield Release & 3 & M30 & Software & Open-source release with unit tests and example policies. \\
+D3.2 & Publication on Learned RL Policies & 3 & M54 & Publication & Preprint + code and datasets archived with DOI. \\
+D4.1 & Project Website and Data Management Plan & 4 & M6 & Website/Report & Website online; DMP approved and published. \\
+D4.2 & Mid-Term and Final Project Reports & 4 & M30, M60 & Report & Reports submitted and archived with DOIs. \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Project Deliverables}
+\end{table}
+
+\textbf{Milestones:}
+
+\begin{table}[H]
+\centering
+\adjustbox{width=\textwidth}{%
+\begin{tabular}{p{2cm}p{5cm}cp{2cm}p{5cm}}
+\toprule
+\textbf{ID} & \textbf{Milestone Description} & \textbf{WP} & \textbf{Due Month} & \textbf{Acceptance/Verification} \\
+\midrule
+m1.1 & Stability proof for correlated noise reproduced on two code families. & 1 & M18 & Internal report, code in repository reproduces figures. \\
+m2.1 & TDAQEC-Sim alpha version validated against analytical models. & 2 & M24 & Validation report; CI checks passing; tutorial runs end-to-end. \\
+m3.1 & RL agent demonstrates learning convergence in the shielded environment. & 3 & M36 & Training logs, performance plots, and ablations archived on Zenodo. \\
+m4.1 & First major paper submitted to a high-impact journal. & 4 & M30 & Manuscript on arXiv; submission receipt. \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Project Milestones}
+\end{table}
+
+\textbf{Project Management:} The PI will be responsible for the overall scientific direction and management of the project. The team will hold bi-weekly technical meetings to ensure close collaboration between WPs. Progress will be formally reviewed every 6 months against the defined milestones. All publications and software will be managed through a shared repository (e.g., GitHub) to ensure version control and collaborative development.
+
+\textbf{Risk Register:}
+
+\begin{table}[H]
+\centering
+\adjustbox{width=\textwidth}{%
+\begin{tabular}{cp{2.5cm}ccccp{4cm}cp{3cm}}
+\toprule
+\textbf{ID} & \textbf{Risk Description} & \textbf{WP} & \textbf{Likelihood} & \textbf{Impact} & \textbf{Owner} & \textbf{Mitigation Strategy} & \textbf{Residual Risk} & \textbf{Contingency} \\
+\midrule
+r1 & Scientific: Noise $\rightarrow$ cooling optimization intractable. & 1 & Medium & High & PI & Heuristics + symmetry reduction; focus on dominant channels first. & Med & Slip 1--2 months; re-scope to prioritized noise models. \\
+r2 & Technical: Simulator performance bottlenecks. & 2,3 & High & High & Postdoc & Profile C++ backend; BLAS/LAPACK/GPU acceleration; caching. & Med & Procure extra GPU hours; reduce benchmark set. \\
+r3 & Scientific: RL agent fails to converge/outperform. & 3 & Medium & Medium & PhD2 & Reward shaping; curriculum learning; ablation studies. & Low & Publish negative results; default to analytical policy. \\
+r4 & HR: Postdoc recruitment delay. & All & Low & High & PI & Early advertising; leverage network; interim contractors. & Low & Shift PM to PI/PhDs temporarily; adjust milestones by 1 month. \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Risk Register}
+\end{table}
+
+\subsection{External Collaboration and Validation}
+
+To ensure the project's outcomes are relevant and aligned with the needs of the broader European quantum ecosystem, we will establish an informal advisory board with members from leading academic groups and industrial stakeholders. We have initiated contact with [e.g., a leading experimental group at TU Delft, a quantum software company in France] and will seek formal Letters of Support to be included in the final submission.
+
+\subsection{Ethics and Security}
+
+\begin{itemize}
+    \item \textbf{Ethics:} This research is theoretical and computational in nature and does not involve human subjects, human embryonic stem cells, or animals. All research activities will be conducted in accordance with the European Code of Conduct for Research Integrity.
+    \item \textbf{Gender Equality Plan (GEP):} The host institution has a GEP in place, compliant with Horizon Europe requirements. This project will adhere to these principles in all recruitment, management, and dissemination activities, ensuring gender balance in the research team and promoting an inclusive work environment.
+    \item \textbf{Security:} We have assessed the project and do not anticipate any dual-use applications or security concerns. All software and data will be managed on secure university servers.
+\end{itemize}
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+
+%Note: Replace placeholders with complete bibliographic entries (authors, title, venue, year, DOI/arXiv) during finalization.
+
+\begin{enumerate}
+    \item[R1.] Mondal, D., and Sazim, S. (2025, December 1), Cooling for Correction: A Continuous Knill-Laflamme Framework for Thermodynamic Fault Tolerance. Retrieved from osf.io/g24b5
+    \item [R2.] Wang, Z., Rajabzadeh, T., Lee, N., and Safavi-Naeini, Amir H., Automated Discovery of Autonomous Quantum Error Correction Schemes, PRX Quantum. 3, 020302, (2022).
+    \item [R3.] Shtanko, O., Liu, Y.-J., Lieu, S., Gorshkov, A. V., and Albert, V. V., Bounds on Autonomous Quantum Error Correction, Quantum 9, 1804 (2025).
+    \item [R4.] D. A. Lidar and T. A. Brun, eds., Quantum Error Correction (Cambridge University Press, 2013).
+    \item [R5.] Mondal, D., and Sazim, S. Syndrome-Activated Cooling for Autonomous Quantum Error Correction: Fixed-Point, Gap, and Robustness Theorems. (under preparation).
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,2 @@
+plaquette_N4, gap~2.000000
+two_plaquettes_N6, gap~2.000000

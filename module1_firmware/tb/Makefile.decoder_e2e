@@ -1,0 +1,18 @@
+TOPLEVEL_LANG = verilog
+
+SRC_DIR := $(dir $(lastword $(MAKEFILE_LIST)))../rtl
+
+VERILOG_SOURCES := \
+	$(SRC_DIR)/decoder_engine.sv \
+	$(SRC_DIR)/ml_decoder.sv \
+	$(SRC_DIR)/lut_decoder.sv \
+	$(SRC_DIR)/uf_decoder.sv
+
+TOPLEVEL := decoder_engine
+MODULE := test_decoder_e2e
+
+SIM := verilator
+EXTRA_ARGS := --timing --Wno-fatal -I$(SRC_DIR)
+BUILD_ARGS := CFG_CXXFLAGS_PCH_I='-include '
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

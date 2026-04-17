@@ -1,0 +1,11 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir fastapi==0.115.8 uvicorn==0.34.0 numpy pydantic
+
+COPY qcraft_fpga_bridge/ ./qcraft_fpga_bridge/
+
+EXPOSE 8444
+
+CMD ["python", "-m", "qcraft_fpga_bridge.main"]

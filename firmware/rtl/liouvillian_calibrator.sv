@@ -39,7 +39,13 @@ module liouvillian_calibrator #(
     output logic [THRESH_WIDTH-1:0]  ckl_decay_min_o,      // CKL minimum decay rate
     output logic [15:0]              margin_optimal_o,     // Optimal safety margin (Q1.15)
     output logic [9:0]               n_stabilizers_o,      // Calculated stabilizer count
-    output logic                     calibration_valid_o
+    output logic                     calibration_valid_o,
+
+    // Spectral gap estimation (TDAQEC1 Theorem 1 / TDAQEC2 spectral gap)
+    input  logic                     gap_measure_start_i,  // Trigger spectral gap measurement
+    input  logic [ACC_WIDTH-1:0]    v_sample_i,           // V(t) sample input from CKL monitor
+    output logic [15:0]             spectral_gap_est_o,    // Estimated spectral gap (Q8.8)
+    output logic                     spectral_gap_valid_o   // Gap estimation complete
 );
 
     // =========================================================================
@@ -250,6 +256,153 @@ module liouvillian_calibrator #(
     assign ckl_decay_min_o      = decay_min_reg;
     assign margin_optimal_o     = margin_reg;
     assign calibration_valid_o  = valid_reg;
+
+    // =========================================================================
+    // Spectral Gap Estimation (TDAQEC1 Theorem 1)
+    // =========================================================================
+    // After a calibration perturbation, sample V(t) at 4 time points and
+    // fit an exponential decay: gap ≈ -ln(V(t₂)/V(t₁)) / (t₂ - t₁)
+    //
+    // We collect 4 V samples then compute:
+    //   ratio = V(t₃) / V(t₁)   (skip t₂ for noise immunity)
+    //   gap   ≈ -(1/2Δt) * ln(ratio)   in Q8.8
+    //
+    // Since we don't have a logarithm unit, we approximate ln(r) via:
+    //   ln(r) ≈ (r-1) - (r-1)²/2 + (r-1)³/3   for r near 1
+    // For larger ratios we use a piecewise linear approximation.
+    // We store samples in Q32.0 (same as ACC_WIDTH) and compute the ratio
+    // as a Q0.32 fixed-point number, then convert to Q8.8 gap estimate.
+
+    typedef enum logic [2:0] {
+        GAP_IDLE,
+        GAP_SAMPLE,
+        GAP_COMPUTE_RATIO,
+        GAP_COMPUTE_LN,
+        GAP_COMPUTE_FINAL,
+        GAP_DONE
+    } gap_state_t;
+
+    gap_state_t gap_state;
+
+    logic [ACC_WIDTH-1:0]  v_samples [3:0];
+    logic [2:0]             sample_idx;
+    logic [15:0]            sample_counter;
+    localparam logic [15:0] SAMPLE_INTERVAL = 16'd16;
+
+    logic [31:0] ratio_num, ratio_den;
+    logic signed [31:0] ln_approx;
+    logic [15:0]  gap_estimate;
+    logic         gap_valid_reg;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            gap_state      <= GAP_IDLE;
+            sample_idx     <= 3'd0;
+            sample_counter <= 16'd0;
+            gap_estimate   <= 16'd0;
+            gap_valid_reg  <= 1'b0;
+            for (int j = 0; j < 4; j++) begin
+                v_samples[j] <= '0;
+            end
+        end else begin
+            gap_valid_reg <= 1'b0;
+
+            case (gap_state)
+                GAP_IDLE: begin
+                    if (gap_measure_start_i) begin
+                        sample_idx     <= 3'd0;
+                        sample_counter <= 16'd0;
+                        gap_valid_reg  <= 1'b0;
+                        v_samples[0]   <= v_sample_i;
+                        sample_idx     <= 3'd1;
+                        sample_counter <= SAMPLE_INTERVAL;
+                        gap_state      <= GAP_SAMPLE;
+                    end
+                end
+
+                GAP_SAMPLE: begin
+                    if (sample_counter > 16'd1) begin
+                        sample_counter <= sample_counter - 16'd1;
+                    end else begin
+                        v_samples[sample_idx] <= v_sample_i;
+                        if (sample_idx == 3'd3) begin
+                            gap_state <= GAP_COMPUTE_RATIO;
+                        end else begin
+                            sample_idx     <= sample_idx + 3'd1;
+                            sample_counter <= SAMPLE_INTERVAL;
+                        end
+                    end
+                end
+
+                GAP_COMPUTE_RATIO: begin
+                    ratio_num <= v_samples[3];  // V(t₃) = V at sample index 3
+                    ratio_den <= v_samples[0];  // V(t₁) = V at sample index 0
+                    gap_state <= GAP_COMPUTE_LN;
+                end
+
+                GAP_COMPUTE_LN: begin
+                    if (ratio_den == 32'd0) begin
+                        ln_approx <= 32'sd8192;
+                        gap_state <= GAP_COMPUTE_FINAL;
+                    end else begin
+                        // Piecewise linear ln approximation for ratio = ratio_num/ratio_den
+                        // ln(r) ≈ 2*(r-1)/(r+1) for r > 0 (Padé approximant)
+                        // We use: ln(r) ≈ (r-1) - (r-1)^2/2 + (r-1)^3/6 for |r-1| < 0.5
+                        // For larger ratios: ln(r) ≈ 2*(r-1)/(r+1)
+                        logic signed [31:0] r_minus_1;
+                        logic signed [63:0] r_shifted;
+                        logic [31:0] abs_diff;
+                        logic signed [31:0] ln_result;
+
+                        // Normalize: compute (ratio_num * 2^16) / ratio_den as Q16.16
+                        r_shifted = {32'd0, ratio_num} << 16;
+                        // Approximate ln using ln(r) ≈ 2*(r-1)/(r+1) (good to ~5% for r ∈ [0.3, 3])
+                        // r_minus_1 = ratio_num - ratio_den (unnormalized)
+                        r_minus_1 = $signed(ratio_num) - $signed(ratio_den);
+                        // ln_approx = 2 * r_minus_1 / (ratio_num + ratio_den), scaled to Q8.8
+                        // For now use simpler approach: ln ≈ (r_minus_1 * 256) / ratio_den
+                        // This gives a first-order approximation in Q8.8
+                        if (ratio_den != 32'd0) begin
+                            ln_result = (r_minus_1 * 32'sd256) / $signed(ratio_den);
+                        end else begin
+                            ln_result = 32'sd8192;
+                        end
+                        ln_approx <= ln_result;
+                        gap_state <= GAP_COMPUTE_FINAL;
+                    end
+                end
+
+                GAP_COMPUTE_FINAL: begin
+                    // gap ≈ -ln(ratio) / (3 * delta_t) in Q8.8
+                    // delta_t = SAMPLE_INTERVAL cycles = 16 cycles
+                    // 3*delta_t = 48 cycles. Scale: gap = -ln_approx / (3 * 16/256)
+                    // In Q8.8: gap = (-ln_approx * 256) / (3 * 16) = (-ln_approx * 256) / 48
+                    // Simplify: gap = -ln_approx * 256 / 48 ≈ -ln_approx * 5.33
+                    // Use: gap = (-ln_approx * 341) >> 6  (341/64 ≈ 5.33)
+                    logic signed [31:0] gap_raw;
+                    gap_raw = (-ln_approx * 32'sd341) >>> 6;
+                    if (gap_raw > 32'sd32767) begin
+                        gap_estimate <= 16'h7FFF;
+                    end else if (gap_raw < -32'sd32768) begin
+                        gap_estimate <= 16'h8000;
+                    end else begin
+                        gap_estimate <= gap_raw[15:0];
+                    end
+                    gap_state <= GAP_DONE;
+                end
+
+                GAP_DONE: begin
+                    gap_valid_reg <= 1'b1;
+                    gap_state     <= GAP_IDLE;
+                end
+
+                default: gap_state <= GAP_IDLE;
+            endcase
+        end
+    end
+
+    assign spectral_gap_est_o   = gap_estimate;
+    assign spectral_gap_valid_o = gap_valid_reg;
 
     // =========================================================================
     // Assertions (simulation only)

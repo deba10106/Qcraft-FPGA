@@ -157,6 +157,17 @@ US-013: As an operations / ML engineer, I want an **always-online Module 1 polic
 | FR-010 | Policy MLOps Pipeline | Model registry, shadow evaluation, and automated policy promotion/rollback | High |
 | FR-011 | Module 1 Cloud Policy Service | Introduce a lab/cloud-resident service that (a) stays connected to the QPU controller/FPGA when Desktop is offline, (b) consumes circuit metadata and Module 1 telemetry/syndromes, and (c) pushes updated decoder policies (LUTs, ML models, hierarchical UF edge RAM layouts) over the control plane while respecting TSD_05 hot-swap rules. Desktop decides the initial decoder stack and submits jobs; the cloud service owns ongoing policy adaptation. | High |
 
+> **Implementation Note (FR-007)**: telemetry_streamer module instantiated in tdaqec_top, connected to M2 datapath. AXI-Stream output propagated through tdaqec_fpga_top → qcraft_fpga_top. Cloud connectivity registers (ADDR 200-215) implemented in config_regs.sv. Heartbeat, uptime, capability_flags, link_status registers functional. Telemetry enable/sample_period configurable via AXI-Lite.
+
+> **Implementation Note (FR-008)**: Runtime module enable/disable via ADDR_MODULE_CTRL (0xD2) in config_regs.sv. M1 output gating implemented in qcraft_fpga_top (qec_complete_o, qec_fault_o, m1_corr_cmd_valid_o, m1_tlm_tvalid_o gated by module_ctrl_i[0]). Module 1 cloud connectivity (fw_version, heartbeat, uptime, capability_flags, module_status) added to m1_ctrl_telemetry.sv. Both modules can be independently enabled/disabled from AXI-Lite.
+
+> **Implementation Note (FR-011)**: The cloud policy service is implemented as the `qcraft-fpga-bridge`
+> pip package (analogous to `digital_twin_qpu`). It runs within the TDQPU C6i VM, registers as `providerName='TDQPU'`
+> in Qcraft Cloud's `DeviceProfileConfig` with onboarding type `QPU`, and receives jobs via HTTPS (T2) through the Spring
+> Cloud Gateway. The FPGA modules (Module 1 + Module 2) are **internal components** of TDQPU — they are NOT a separate provider.
+> It is NOT a cloud-hosted microservice. Cloud push of decoder policies uses the same
+> `FpgaBridgeClient.push_policy()` call as Module 2 cooling policy push.
+
 ---
 
 ## 3. Development Languages & Standards
@@ -1776,6 +1787,42 @@ configuration_control:
   - **M1c – Integration with Module 2:**
     - Demonstrates coordinated operation with TDAQEC cooling via defined gate/measurement/decoder-busy signals and correction hooks.
 
+### 17.3 Firmware Bug Fix Status (v1.3.0)
+
+#### Module 2 (TDAQEC) Bug Fixes
+| Bug | Severity | File | Status |
+|-----|----------|------|--------|
+| Double-driven heartbeat/uptime counters | CRITICAL | config_regs.sv | FIXED |
+| Weight range address collision (addr >= 16 caught cloud regs) | CRITICAL | config_regs.sv | FIXED |
+| Telemetry streamer not instantiated | HIGH | tdaqec_top.sv | FIXED |
+| state_encoder v_delta always zero | HIGH | state_encoder.sv | FIXED |
+| Waveform generator phase offset accumulation | HIGH | waveform_generator.sv | FIXED |
+| Telemetry read FSM off-by-one | HIGH | telemetry_streamer.sv | FIXED |
+| JESD204B DAC FIFO blocking assignment | HIGH | jesd204b_wrapper.sv | FIXED |
+| CKL monitor mean includes uninitialized entries | MEDIUM | ckl_monitor.sv | FIXED |
+| DMA counter wrap on zero count | MEDIUM | axi_stream_dma_readout.sv | FIXED |
+
+#### Module 1 (QEC Decoder) Bug Fixes
+| Bug | Severity | File | Status |
+|-----|----------|------|--------|
+| All always_ff blocks use blocking assignments (=) | CRITICAL | ml_decoder.sv | FIXED (12 blocks converted to <=) |
+| gate_sync connected to gated outputs | CRITICAL | qcraft_fpga_top.sv | FIXED |
+| Signals used before declaration | MEDIUM | m1_ctrl_telemetry.sv | FIXED |
+| Implicit net declaration | MEDIUM | module1_top.sv | FIXED |
+
+#### Cloud Connectivity Features Implemented
+| Feature | Module | Status |
+|---------|--------|--------|
+| Telemetry AXI-Stream (FR-007) | M2 | DONE — propagated through full hierarchy |
+| Runtime module enable/disable (FR-008) | M1+M2 | DONE — M1 gating + M2 config_regs |
+| M1 cloud registers (fw_version, heartbeat, uptime, capability_flags) | M1 | DONE |
+| M2 cloud registers (ADDR 200-215) | M2 | DONE |
+| tdaqec_axi_top full port wiring | M2 | DONE |
+
+#### Test Results
+- Verilator lint: 38/38 PASS
+- cocotb tests: 22/22 PASS (7 config_cloud + 6 telemetry + 6 M1_cloud + 3 cic_droop)
+
 - **Acceptance Criteria (Module 1 & Integration):**
   - Features FR-008, FR-009, and FR-010 implemented across Qcraft-FPGA and Desktop repositories (dual-module operation, QICK/Qubec integration, MLOps pipeline).
   - End-to-end demos show ≥10× logical error rate improvement vs a no-QEC baseline on reference workloads.
@@ -1836,14 +1883,169 @@ configuration_control:
 
 ---
 
+## 17. Cloud Integration Requirements
+
+### 17.1 Architecture: TDQPU — Consolidated QPU Simulator on C6i VM
+
+**TDQPU** is the name for the **combined deployment** on a single C6i VM (AWS or on-prem) that includes:
+
+1. **DigitalTwinQPU** — QPU simulator (gate-level execution, noise model, job queue)
+2. **FPGA Module 1** — QEC syndrome decoder RTL (Verilator-emulated)
+3. **FPGA Module 2** — TDAQEC cooling controller RTL (Verilator-emulated)
+4. **qcraft-fpga-bridge** — REST API bridge (Verilator subprocess manager + FastAPI on port 8444)
+
+This stack emulates a **complete QPU system** including:
+- **QPU controller** (pulse/schedule execution via DigitalTwinQPU)
+- **QEC controller** (Module 1 decoder + Module 2 cooling via Verilator RTL)
+- **Cryo controller** (temperature → T1/T2 multipliers within DigitalTwinQPU)
+
+**Onboarding**: TDQPU is onboarded like any other QPU provider. It registers as `providerName='TDQPU'` with `onboardingType='QPU'` in Qcraft Cloud's `DeviceProfileConfig`. No separate FPGA controller onboarding — the FPGA modules are internal to the TDQPU deployment.
+
+**Provider Dispatch** (`ExecutionSimulator._run_backend_job`):
+- TDQPU is accessed via `provider == 'digital_twin'` (the standard QPU provider dispatch)
+- The DigitalTwinQPU instance on the C6i VM internally uses Verilator-emulated Module 1/2 RTL for QEC sessions
+- `FpgaBridgeClient` is used internally by DigitalTwinQPU for cooling policy push (`/cooling/{session_id}/round/{n}`)
+- No separate `fpga` or `fpga_controller` dispatch — these raise `NotImplementedError` with guidance to use `digital_twin`
+
+**Two qcraft-fpga-bridge packages** (distinct roles):
+
+| Package | Location | Role | Backend |
+|---------|----------|------|---------|
+| `qcraft-fpga-bridge` (TDAQEC) | `/home/shoperbox/Downloads/TDAQEC/qcraft_fpga_bridge/` | **RTL co-simulation** — wraps Verilator subprocess for Module 1/2 RTL | Runs within TDQPU VM |
+| `qcraft-fpga-bridge` (Qcraft-cloud) | `/home/shoperbox/Downloads/Qcraft-cloud/qcraft-fpga-bridge/` | **On-prem agent** — connects physical FPGA to Qcraft Cloud (future real HW) | Runs on FPGA host |
+
+### 17.2 C6i VM Deployment
+
+The C6i VM runs the following services on a single host:
+
+| Service | Port | Description |
+|---------|------|-------------|
+| DigitalTwinQPU | 8000 | QPU simulator API, QEC session API, job execution |
+| qcraft-fpga-bridge (TDAQEC) | 8444 | Verilator subprocess manager for Module 1/2 RTL |
+| Module 1 RTL (Verilator) | via bridge | QEC syndrome decoder RTL |
+| Module 2 RTL (Verilator) | via bridge | TDAQEC cooling controller RTL |
+
+The `docker-compose.yml` in TDAQEC root defines this deployment:
+```yaml
+services:
+  digital-twin-qpu:
+    build: /opt/digitalTwinQPU
+    ports: ["8000:8000"]
+    environment:
+      - FPGA_BRIDGE_URL=http://localhost:8444
+  fpga-bridge:
+    build: /opt/TDAQEC
+    dockerfile: Dockerfile.bridge
+    ports: ["8444:8444"]
+```
+
+### 17.3 QEC Session Flow (TDQPU)
+
+```
+QCraft Cloud
+│
+│ digital_twin provider dispatch
+▼
+DigitalTwinQPU (port 8000)
+│
+│ POST /qec_session/v1/ → create session
+│
+│ ┌─── Loop per QEC round ───────────────────┐
+│ │ GET /qec_session/v1/{id}/round/{n}/syndrome │
+│ ▼                                          │
+│ qcraft-fpga-bridge (port 8444)             │
+│ ├── Module 2 computes cooling params       │
+│ │   (returns syndrome_bits + cooling_params)│
+│ │◄─ syndrome_bits ──────────────────────│
+│ │   (Verilator subprocess)                │
+│ │                                           │
+│ │ POST /qec_session/v1/{id}/round/{n}/correction
+│ │   (correction_bits from Module 1 decoder │
+│ │    + cooling_params from Module 2)       │
+│ │                                           │
+│ │ POST /cooling/{id}/round/{n}             │
+│ │   (defect_rate → Module 2 computes       │
+│ │    next cooling_params)                  │
+│ └── Module 1 (decoder)RTL ──────────────│
+│     Module 2 (cooling)RTL ──────────────│
+└┴──────────────────────────────────────────┘
+│
+│ POST /qec_session/v1/{id}/end → finalize
+▼ Returns to DigitalTwinQPU → Qcraft Cloud callback
+```
+
+**Per-Round Flow** (detailed):
+1. `GET /qec_session/v1/{session_id}/round/{n}/syndrome` → synthetic syndrome bits from Module 1 + cooling params from Module 2
+2. `POST /qec_session/v1/{session_id}/round/{n}/correction` → submit correction bits + cooling params update
+3. `POST /cooling/{session_id}/round/{n}` → per-round cooling update (defect_rate → Module 2 produces next cooling params)
+QCraft Cloud
+    │
+    │ digital_twin provider dispatch
+    ▼
+DigitalTwinQPU (port 8000)
+    │
+    │ /qec_session/v1/{id}/round/{n}/syndrome
+    ▼
+qcraft-fpga-bridge (port 8444) ──Verilator subprocess──
+    │                                              │
+    │                                              ▼
+    │                           ┌─────────────────────┐
+    │                           │ Module 1 (decoder)  │
+    │                           │ Module 2 (cooling)  │
+    │                           │ RTL (Verilator)     │
+    │                           └─────────────────────┘
+    │
+    │ /qec_session/v1/{id}/round/{n}/correction
+    ▼
+Returns to DigitalTwinQPU → Qcraft Cloud callback
+```
+
+### 17.4 Connectivity Tiers
+
+| Tier | Transport | Latency | Use Case |
+|------|-----------|---------|----------|
+| T2 (default) | HTTPS REST + callback | 50ms-5s | Standard cloud deployment |
+| T3 (optional) | gRPC bidirectional | 1-50ms | Low-latency HIL testing |
+| T4 (local) | Direct AXI-Lite (future) | <1μs | Real FPGA hardware (not Verilator) |
+
+### 17.5 Runtime Configurability Requirements
+
+The following parameters are configurable at runtime via DigitalTwinQPU's controller API:
+
+| Parameter | Mechanism | Runtime Changeable |
+|-----------|-----------|-------------------|
+| Module enable (M1/M2) | `POST /controller/{backend_id}/commands` | Yes |
+| Code distance (d) | `POST /qec_session` at session creation | Per session |
+| Decoder mode | `POST /policy/push/m1` | Yes |
+| Cooling policy | `POST /policy/push/m2` | Yes |
+| Safety thresholds | `POST /controller/{backend_id}/commands` | Yes |
+| Cryo temperature | `POST /controller_api/{backend_id}/cryo` | Yes |
+
+### 17.6 Backward Compatibility
+
+- **Desktop deployment** (Section 3): Remains fully supported — no changes required
+- **Existing `Module*FpgaClient` classes**: Used by the bridge internally for Verilator subprocess management
+- **Existing QICK integration**: Not affected — QICK targets real FPGA hardware separately
+- **DigitalTwinQPU API**: Fully backward compatible — existing endpoints unchanged
+
+### 17.7 Out of Scope (for this PRD)
+
+- QICK Python API changes (handled by QICK team)
+- Real cryogenic controller integration (Phase 5+)
+- Multi-FPGA synchronization
+- FPGA bitstream encryption/hardware attestation (security hardening)
+- Physical FPGA deployment (separate from C6i VM Verilator emulation)
+
+---
+
 *End of Product Requirements Document*
 
 **Document Control:**
-- **Version:** 1.1.0
+- **Version:** 1.2.0
 - **Status:** Draft
 - **Author:** TDAqEC Product Team
 - **Approved By:** [Pending]
-- **Next Review:** Q1 2025
+- **Next Review:** Q2 2026
 
 ---
 
@@ -1853,3 +2055,5 @@ configuration_control:
 |---------|------|--------|---------|
 | 1.0.0 | 2024-12-04 | TDAqEC Team | Initial PRD |
 | 1.1.0 | 2024-12-04 | TDAqEC Team | Added: Hardware Platform Selection (§13), Security Requirements (§14), Training & Knowledge Management (§15), Change Management (§16). Enhanced: Team structure with RACI matrix, quantum physicist, DevOps roles. Expanded risk register (22 risks). Added critical path analysis, Go/No-Go criteria, SBOM requirements. |
+| 1.2.0 | 2026-04-10 | Architecture Team | Added §17 Cloud Integration Requirements. FPGA modules (M1/M2) are internal to TDQPU deployment on C6i VM, NOT a separate provider. `providerName='TDQPU'` for the combined QPU simulator. Connectivity tiers (T2/T3/T4). Runtime configurability matrix. Backward compatibility notes. |
+| 1.2.1 | 2026-04-14 | Architecture Team | Removed `providerName='fpga_controller'`. FPGA modules are internal components of TDQPU (DigitalTwinQPU + Module 1 RTL + Module 2 RTL + qcraft-fpga-bridge on C6i VM). Use `providerName='TDQPU'` for the combined deployment. |

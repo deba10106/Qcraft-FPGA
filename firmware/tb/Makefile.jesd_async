@@ -1,0 +1,15 @@
+TOPLEVEL_LANG = verilog
+
+SRC_DIR := $(dir $(lastword $(MAKEFILE_LIST)))../rtl
+
+VERILOG_SOURCES := \
+	$(SRC_DIR)/jesd204b_wrapper.sv
+
+TOPLEVEL := jesd204b_wrapper
+MODULE := test_jesd204b_async_ratio
+
+SIM := verilator
+EXTRA_ARGS := --timing --Wno-fatal -I$(SRC_DIR)
+BUILD_ARGS := CFG_CXXFLAGS_PCH_I='-include '
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

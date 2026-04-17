@@ -1,0 +1,15 @@
+TOPLEVEL_LANG = verilog
+
+SRC_DIR := $(dir $(lastword $(MAKEFILE_LIST)))../rtl
+
+VERILOG_SOURCES := \
+	$(SRC_DIR)/axi_stream_dma_readout.sv
+
+TOPLEVEL := axi_stream_dma_readout
+MODULE := test_dma_readout
+
+SIM := verilator
+EXTRA_ARGS := --timing --Wno-fatal -I$(SRC_DIR)
+BUILD_ARGS := CFG_CXXFLAGS_PCH_I='-include '
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

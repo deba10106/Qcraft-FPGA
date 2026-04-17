@@ -1,0 +1,86 @@
+# Verilator build artifacts
+obj_dir/
+*.o
+*.a
+*.d
+*.mk
+*.dat
+sim_main_*.cpp
+Vtb_*
+!sim/tb_*.sv
+
+# Vivado / Xilinx
+*.bit
+*.bin
+*.mcs
+*.ltx
+*.xsa
+*.hwdef
+*.dcp
+*.edn
+*.ngc
+*.ngd
+*.xcf
+*.prj
+*.xst
+.xilinx/
+vivado_*.str
+vivado_*.jou
+vivado_*.log
+.Xil/
+*.ILA
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.nav
+*.snm
+*.vrb
+*.xdv
+*.fdb_latexmk
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+qutip_env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Simulation results (regenerable)
+TDAQEC2/results/*.png
+TDAQEC2/results/*.csv
+TDAQEC2/results/*.txt
+TDAQEC2/v.0/results/*.png
+TDAQEC2/v.0/results/*.csv
+TDAQEC2/v.0/results/*.txt
+
+# Generated Verilog headers
+software/liouvillian_params.vh

@@ -1,0 +1,56 @@
+# docker-compose.yml for c6i.4xlarge QEC simulation host
+# Deploy with: docker compose up -d
+#
+# Services:
+#   digital-twin-qpu (port 8000) — QPU digital twin simulator
+#   fpga-bridge (port 8444) — FPGA QEC controller (Module 1 + Module 2 via Verilator)
+#
+# Environment variables (set in .env or shell):
+#   SERVICE_TOKEN          — shared secret for X-Service-Token auth
+#   CIRCUIT_SERVICE_URL    — Qcraft-cloud gateway URL (e.g. https://dashboard.qcraftquantum.com)
+#   MODULE1_RTL_DIR        — path to Module 1 RTL (default: /opt/tdaqec/module1_firmware/rtl)
+#   MODULE2_RTL_DIR        — path to Module 2 RTL (default: /opt/tdaqec/firmware/rtl)
+
+services:
+  digital-twin-qpu:
+    build:
+      context: /opt/digitalTwinQPU
+      dockerfile: Dockerfile
+    container_name: qcraft-digital-twin-qpu
+    ports:
+      - "8000:8000"
+    environment:
+      - FPGA_BRIDGE_URL=http://localhost:8444
+      - CIRCUIT_SERVICE_URL=${CIRCUIT_SERVICE_URL:-https://dashboard.qcraftquantum.com}
+      - SERVICE_TOKEN=${SERVICE_TOKEN:-}
+      - DIGITAL_TWIN_QPU_CONFIG_DIR=/app/configs
+      - DIGITAL_TWIN_QPU_TELEMETRY_DB=/tmp/digital_twin_qpu_telemetry.sqlite
+    volumes:
+      - /opt/digitalTwinQPU/configs:/app/configs:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  fpga-bridge:
+    build:
+      context: /opt/TDAQEC
+      dockerfile: Dockerfile.bridge
+    container_name: qcraft-fpga-bridge
+    ports:
+      - "8444:8444"
+    environment:
+      - MODULE1_RTL_DIR=${MODULE1_RTL_DIR:-/opt/tdaqec/module1_firmware/rtl}
+      - MODULE2_RTL_DIR=${MODULE2_RTL_DIR:-/opt/tdaqec/firmware/rtl}
+      - SERVICE_TOKEN=${SERVICE_TOKEN:-}
+      - FPGA_BRIDGE_PORT=8444
+    volumes:
+      - /opt/TDAQEC:/opt/tdaqec:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8444/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped

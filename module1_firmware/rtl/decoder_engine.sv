@@ -1,12 +1,40 @@
+module syndrome_weight_counter #(
+    parameter int WIDTH = 64
+) (
+    input  logic [WIDTH-1:0] syndrome_i,
+    output logic [$clog2(WIDTH+1)-1:0] weight_o
+);
+
+    logic [$clog2(WIDTH+1)-1:0] popcount;
+
+    always_comb begin
+        popcount = '0;
+        for (int i = 0; i < WIDTH; i++) begin
+            popcount = popcount + syndrome_i[i];
+        end
+    end
+
+    assign weight_o = popcount;
+
+endmodule
+
 module decoder_engine #(
     parameter int N_STAB        = 64,
     parameter int CORR_WIDTH    = 64,
     // Union-find configuration limits (must match uf_decoder instantiation)
     parameter int UF_MAX_EDGES  = 64,
-    parameter int UF_MAX_PASSES = 4,
-    // Compile-time selection of active backend:
+    parameter int UF_MAX_PASSES  = 4,
+    // Compile-time default selection of active backend:
     // 0 = builtin (direct map), 1 = LUT, 2 = ML, 3 = UF
-    parameter int DECODER_MODE  = 0
+    parameter int DECODER_MODE  = 0,
+    // ML decoder parameters
+    parameter int ML_HIDDEN_UNITS = 64,
+    parameter int ML_WEIGHT_W     = 8,
+    parameter int ML_BIAS_W       = 16,
+    parameter int ML_ACCUM_W       = 32,
+    // Cascade thresholds (TSD_04)
+    parameter int LOW_WEIGHT_THRESHOLD      = 3,
+    parameter int HIGH_CONFIDENCE_THRESHOLD = 16'hF333
 ) (
     input  logic                   clk_qec,
     input  logic                   rst_n_qec,
@@ -24,6 +52,9 @@ module decoder_engine #(
     output logic [15:0]            decoder_confidence_o,
     output logic [15:0]            decoder_latency_cycles_o,
 
+    // Cascade path indicator (valid when active_mode == MODE_LUT)
+    output logic [1:0]             cascade_path_o,
+
     // LUT configuration interface (programmed by control-plane or Desktop)
     input  logic                   lut_cfg_we_i,
     input  logic [15:0]            lut_cfg_addr_i,
@@ -36,7 +67,30 @@ module decoder_engine #(
     input  logic                   uf_edge_cfg_is_edge_i,
     input  logic [15:0]            uf_edge_cfg_addr_i,
     input  logic [31:0]            uf_edge_cfg_wdata_i,
-    input  logic [7:0]             uf_max_passes_i
+    input  logic [7:0]             uf_max_passes_i,
+
+    // Runtime decoder mode selection (overrides DECODER_MODE parameter)
+    input  logic [1:0]             decoder_mode_i,
+
+    // ML decoder weight programming interface
+    input  logic                   ml_weight_we_i,
+    input  logic [7:0]            ml_weight_addr_i,
+    input  logic [31:0]           ml_weight_wdata_i,
+
+    // ML decoder policy hot-swap
+    input  logic                   ml_policy_swap_i,
+    output logic                   ml_policy_active_bank_o,
+
+    // QEC round boundary (for safe policy swap)
+    input  logic                   qec_round_end_i,
+
+    // Policy rollback (restore previous bank)
+    input  logic                   policy_rollback_i,
+
+    // Shadow policy evaluation (G11: online A/B testing)
+    input  logic                   evaluate_shadow_i,
+    output logic [CORR_WIDTH-1:0]  shadow_correction_o,
+    output logic [15:0]           shadow_confidence_o
 );
 
     // Path encodings
@@ -45,11 +99,34 @@ module decoder_engine #(
     localparam logic [1:0] PATH_ML      = 2'b01;
     localparam logic [1:0] PATH_UF      = 2'b10;
 
-    // Mode encodings (compile-time constant)
+    // Mode encodings
     localparam int MODE_BUILTIN = 0;
     localparam int MODE_LUT     = 1;
     localparam int MODE_ML      = 2;
     localparam int MODE_UF      = 3;
+
+    // Active decoder mode (runtime-switchable)
+    logic [1:0] active_mode;
+    always_ff @(posedge clk_qec or negedge rst_n_qec) begin
+        if (!rst_n_qec) begin
+            active_mode <= DECODER_MODE[1:0];
+        end else begin
+            active_mode <= decoder_mode_i;
+        end
+    end
+
+    // ------------------------------------------------------------------
+    // Syndrome weight counter (popcount for cascade logic)
+    // ------------------------------------------------------------------
+    localparam int WEIGHT_W = $clog2(N_STAB + 1);
+    logic [WEIGHT_W-1:0] syndrome_weight;
+
+    syndrome_weight_counter #(
+        .WIDTH (N_STAB)
+    ) u_syndrome_weight (
+        .syndrome_i (syndrome_bits_i),
+        .weight_o   (syndrome_weight)
+    );
 
     // ------------------------------------------------------------------
     // Builtin direct-mapping decoder (one-cycle latency)
@@ -58,7 +135,6 @@ module decoder_engine #(
     logic [CORR_WIDTH-1:0] builtin_corr_reg;
     logic                  builtin_valid_reg;
 
-    // Combinational mapping from syndrome_bits_i to builtin_corr_next.
     always_comb begin
         builtin_corr_next = '0;
         if (CORR_WIDTH >= N_STAB) begin
@@ -82,7 +158,7 @@ module decoder_engine #(
     end
 
     // ------------------------------------------------------------------
-    // LUT and ML decoders (hierarchical instantiation)
+    // LUT decoder
     // ------------------------------------------------------------------
     logic [CORR_WIDTH-1:0] lut_corr;
     logic                  lut_valid;
@@ -107,21 +183,42 @@ module decoder_engine #(
         .confidence_o      (lut_conf)
     );
 
+    // ------------------------------------------------------------------
+    // ML decoder (quantized 2-layer MLP)
+    // ------------------------------------------------------------------
     logic [CORR_WIDTH-1:0] ml_corr;
     logic                  ml_valid;
     logic [15:0]           ml_conf;
+    logic [CORR_WIDTH-1:0] ml_shadow_corr;
+    logic [15:0]           ml_shadow_conf;
 
     ml_decoder #(
-        .N_STAB    (N_STAB),
-        .CORR_WIDTH(CORR_WIDTH)
+        .N_STAB      (N_STAB),
+        .CORR_WIDTH  (CORR_WIDTH),
+        .HIDDEN_UNITS(ML_HIDDEN_UNITS),
+        .WEIGHT_W    (ML_WEIGHT_W),
+        .BIAS_W      (ML_BIAS_W),
+        .ACCUM_W     (ML_ACCUM_W)
     ) u_ml_decoder (
-        .clk_qec          (clk_qec),
-        .rst_n_qec        (rst_n_qec),
-        .syndrome_bits_i  (syndrome_bits_i),
-        .syndrome_valid_i (syndrome_valid_i),
-        .correction_bits_o(ml_corr),
-        .correction_valid_o(ml_valid),
-        .confidence_o     (ml_conf)
+        .clk_qec               (clk_qec),
+        .rst_n_qec             (rst_n_qec),
+        .syndrome_bits_i       (syndrome_bits_i),
+        .syndrome_valid_i      (syndrome_valid_i),
+        .correction_bits_o     (ml_corr),
+        .correction_valid_o    (ml_valid),
+        .confidence_o          (ml_conf),
+        .weight_we_i           (ml_weight_we_i),
+        .weight_addr_i         (ml_weight_addr_i),
+        .weight_wdata_i        (ml_weight_wdata_i),
+        .policy_swap_i         (ml_policy_swap_i),
+        .qec_round_end_i       (qec_round_end_i),
+        .policy_rollback_i     (policy_rollback_i),
+        .policy_active_bank_o  (ml_policy_active_bank_o),
+        .policy_swap_pending_o (),
+        .rollback_available_o  (),
+        .evaluate_shadow_i     (evaluate_shadow_i),
+        .shadow_correction_o   (ml_shadow_corr),
+        .shadow_confidence_o   (ml_shadow_conf)
     );
 
     // ------------------------------------------------------------------
@@ -131,7 +228,6 @@ module decoder_engine #(
     logic                  uf_valid;
     logic [15:0]           uf_conf;
 
-    // Internal UF config signals derived from the generic control-plane view.
     localparam int UF_ADDR_W = (UF_MAX_EDGES <= 1) ? 1 : $clog2(UF_MAX_EDGES);
     localparam int UF_IDX_W  = (N_STAB <= 1)      ? 1 : $clog2(N_STAB);
 
@@ -166,37 +262,66 @@ module decoder_engine #(
     );
 
     // ------------------------------------------------------------------
-    // Backend selection and metadata
+    // Cascade selection logic (TSD_04)
+    // ------------------------------------------------------------------
+    logic use_lut_in_cascade;
+
+    always_comb begin
+        use_lut_in_cascade = 1'b0;
+        if (!lut_valid) begin
+            use_lut_in_cascade = 1'b0;
+        end else if (syndrome_weight <= LOW_WEIGHT_THRESHOLD[WEIGHT_W-1:0]) begin
+            use_lut_in_cascade = 1'b1;
+        end else if (lut_conf > HIGH_CONFIDENCE_THRESHOLD) begin
+            use_lut_in_cascade = 1'b1;
+        end else begin
+            use_lut_in_cascade = 1'b0;
+        end
+    end
+
+    // ------------------------------------------------------------------
+    // Backend selection and metadata (runtime-switchable)
     // ------------------------------------------------------------------
     always_comb begin
-        // Defaults: no correction
         correction_bits_o        = '0;
         correction_valid_o       = 1'b0;
         decoder_path_o           = PATH_BUILTIN;
         decoder_confidence_o     = 16'd0;
         decoder_latency_cycles_o = 16'd0;
+        cascade_path_o           = PATH_LUT;
+        shadow_correction_o      = ml_shadow_corr;
+        shadow_confidence_o      = ml_shadow_conf;
 
-        unique case (DECODER_MODE)
+        unique case (active_mode)
             MODE_BUILTIN: begin
                 correction_bits_o        = builtin_corr_reg;
                 correction_valid_o       = builtin_valid_reg;
                 decoder_path_o           = PATH_BUILTIN;
                 decoder_confidence_o     = builtin_valid_reg ? 16'hFFFF : 16'd0;
-                decoder_latency_cycles_o = 16'd0;
+                decoder_latency_cycles_o = 16'd1;
             end
             MODE_LUT: begin
-                correction_bits_o        = lut_corr;
-                correction_valid_o       = lut_valid;
-                decoder_path_o           = PATH_LUT;
-                decoder_confidence_o     = lut_conf;
-                decoder_latency_cycles_o = 16'd1;
+                if (use_lut_in_cascade) begin
+                    correction_bits_o        = lut_corr;
+                    correction_valid_o       = lut_valid;
+                    decoder_path_o           = PATH_LUT;
+                    decoder_confidence_o     = lut_conf;
+                    cascade_path_o           = PATH_LUT;
+                end else begin
+                    correction_bits_o        = ml_corr;
+                    correction_valid_o       = ml_valid;
+                    decoder_path_o           = PATH_ML;
+                    decoder_confidence_o     = ml_conf;
+                    cascade_path_o           = PATH_ML;
+                end
+                decoder_latency_cycles_o = 16'd5;
             end
             MODE_ML: begin
                 correction_bits_o        = ml_corr;
                 correction_valid_o       = ml_valid;
                 decoder_path_o           = PATH_ML;
                 decoder_confidence_o     = ml_conf;
-                decoder_latency_cycles_o = 16'd1;
+                decoder_latency_cycles_o = 16'd5;
             end
             MODE_UF: begin
                 correction_bits_o        = uf_corr;
@@ -210,7 +335,7 @@ module decoder_engine #(
                 correction_valid_o       = builtin_valid_reg;
                 decoder_path_o           = PATH_BUILTIN;
                 decoder_confidence_o     = builtin_valid_reg ? 16'hFFFF : 16'd0;
-                decoder_latency_cycles_o = 16'd0;
+                decoder_latency_cycles_o = 16'd1;
             end
         endcase
     end

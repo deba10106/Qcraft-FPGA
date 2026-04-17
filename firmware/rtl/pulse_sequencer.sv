@@ -117,6 +117,16 @@ module pulse_sequencer #(
     } state_t;
 
     state_t state;
+    state_t prev_state;
+
+    // Track previous state for first-entry detection
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            prev_state <= S_IDLE;
+        end else begin
+            prev_state <= state;
+        end
+    end
 
     // Instruction memory write
     always_ff @(posedge clk) begin
@@ -212,7 +222,10 @@ module pulse_sequencer #(
 
                             OP_WAIT_TRIG: begin
                                 // Wait until any specified trigger fires
-                                if ((trigger_i & param1[N_TRIGGERS-1:0]) != '0) begin
+                                // Reset counter on first entry (from S_DECODE)
+                                if (state == S_EXECUTE && prev_state == S_DECODE) begin
+                                    wait_counter <= '0;
+                                end else if ((trigger_i & param1[N_TRIGGERS-1:0]) != '0) begin
                                     pc    <= pc + 1'b1;
                                     state <= S_FETCH;
                                 end else if (param2 != 0 && wait_counter >= param2) begin
@@ -256,7 +269,7 @@ module pulse_sequencer #(
 
                             OP_LOOP: begin
                                 // Push loop start
-                                if (loop_sp < LOOP_DEPTH) begin
+                                if (loop_sp != LOOP_DEPTH - 1) begin
                                     loop_addr[loop_sp]  <= pc + 1'b1;
                                     loop_count[loop_sp] <= param1;
                                     loop_sp <= loop_sp + 1'b1;
@@ -286,7 +299,7 @@ module pulse_sequencer #(
                             end
 
                             OP_CALL: begin
-                                if (call_sp < LOOP_DEPTH) begin
+                                if (call_sp != LOOP_DEPTH - 1) begin
                                     call_stack[call_sp] <= pc + 1'b1;
                                     call_sp <= call_sp + 1'b1;
                                     pc      <= param2[ADDR_WIDTH-1:0];

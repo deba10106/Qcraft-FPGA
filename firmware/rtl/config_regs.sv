@@ -64,7 +64,27 @@ module config_regs #(
     input  logic [POWER_WIDTH-1:0]   status_total_power_i,
 
     // Interrupt output
-    output logic                     irq_o
+    output logic                     irq_o,
+
+    // Cloud connectivity outputs (read-only telemetry / configuration)
+    output logic [15:0]              module_ctrl_o,     // Runtime module enable/disable
+    output logic [15:0]             tlm_sample_period_o, // Telemetry sample period
+    output logic                     tlm_enable_o,      // Telemetry network enable
+    output logic                     tlm_net_valid_o,     // Telemetry data valid strobe
+
+    // Spectral gap & robustness outputs (to liouvillian_calibrator)
+    output logic                     gap_measure_start_o,  // Trigger spectral gap measurement
+    output logic [15:0]             epsilon_o,             // Noise strength ε (Q8.8)
+
+    // Spectral gap & robustness inputs (read-only status from monitors)
+    input  logic [15:0]             spectral_gap_est_i,    // From liouvillian_calibrator
+    input  logic                     spectral_gap_valid_i,  // From liouvillian_calibrator
+    input  logic [15:0]             leakage_deviation_i,   // From ckl_monitor
+    input  logic                     robustness_violation_i, // From ckl_monitor
+
+    // Module activity status (read-only)
+    input  logic                     m1_active_i,           // Module 1 active flag
+    input  logic                     m2_active_i            // Module 2 active flag
 );
 
     // Address map
@@ -131,8 +151,74 @@ module config_regs #(
     localparam int ADDR_N_STABILIZERS   = 8'd134;  // Read: calculated stabilizer count
     localparam int ADDR_MARGIN_OPTIMAL  = 8'd135;  // Read: calibrated margin
 
+    // Spectral gap & robustness monitoring addresses (140-147)
+    localparam int ADDR_GAP_MEASURE_START= 8'd140;  // Write 1 to trigger spectral gap measurement
+    localparam int ADDR_SPECTRAL_GAP     = 8'd141;  // Read: estimated spectral gap (Q8.8)
+    localparam int ADDR_GAP_VALID        = 8'd142;  // Read: bit 0 = spectral gap valid
+    localparam int ADDR_EPSILON          = 8'd143;  // RW: measured noise strength ε (Q8.8)
+    localparam int ADDR_LEAKAGE_DEVIATION= 8'd144;  // Read: actual-expected leakage deviation (Q8.8)
+    localparam int ADDR_ROBUSTNESS_STATUS= 8'd145;  // Read: bit 0 = robustness violation
+    localparam int ADDR_HANDOFF_CTRL     = 8'd146;  // RW: handoff control (bit 0: handoff_req, bit 1: ack)
+    localparam int ADDR_MODULE_ACTIVE    = 8'd147;  // Read: bit 0: m1_active, bit 1: m2_active
+
     // Watchdog timeout address (Module 2 safety interlock)
     localparam int ADDR_WDT_TIMEOUT     = 8'd136;  // Read/Write: watchdog timeout cycles
+
+    // Policy hot-swap control (137-138)
+    localparam int ADDR_POLICY_SWAP      = 8'd137;  // Write 1 to swap shadow → active bank
+    localparam int ADDR_POLICY_STATUS    = 8'd138;  // Read: bit 0 = active bank, bit 1 = swap done
+
+    // ======================================================================
+    // Cloud connectivity registers (200-215) — backward compatible extension
+    // These let the qcraft-fpga-bridge agent discover hardware identity,
+    // configure telemetry routing, and enable runtime module control.
+    // ======================================================================
+
+    // Board identity (read-only — set by build system or efuse)
+    localparam int ADDR_BOARD_ID         = 8'd200;  // RO: board type ID (e.g., ZCU216=0x216, ZCU208=0x208)
+    localparam int ADDR_FPGA_PART_ID      = 8'd201;  // RO: FPGA part number (upper 32 bits)
+    localparam int ADDR_FPGA_PART_ID_LO   = 8'd202;  // RO: FPGA part number (lower 32 bits)
+    localparam int ADDR_BUILD_SHA         = 8'd203;  // RO: git SHA of firmware build (upper 32 bits)
+    localparam int ADDR_BUILD_SHA_LO       = 8'd204;  // RO: git SHA of firmware build (lower 32 bits)
+
+    // Telemetry network configuration
+    localparam int ADDR_TLM_CTRL          = 8'd205;  // RW: telemetry network control (32-bit)
+    // [0]   = tlm_net_enable: enable UDP telemetry push (1=push to network, 0=local DMA only)
+    // [1]   = tlm_net_valid:  strobe 1->0 to arm new telemetry frame (edge-triggered)
+    // [31:16] = tlm_net_dest_port: destination UDP port
+    localparam int ADDR_TLM_DEST_IP_HI    = 8'd206;  // RW: destination IP upper 16 bits (bits 31:16)
+    localparam int ADDR_TLM_DEST_IP_LO    = 8'd207;  // RW: destination IP lower 16 bits (bits 15:0)
+    localparam int ADDR_TLM_DEST_PORT     = 8'd208;  // RW: destination UDP port (same as TLM_CTRL[31:16], mirrored)
+    localparam int ADDR_TLM_SAMPLE_PERIOD = 8'd209;  // RW: telemetry sample period in QEC cycles
+
+    // Module runtime control
+    localparam int ADDR_MODULE_CTRL       = 8'd210;  // RW: module enable/disable
+    // [0]   = m1_enable: Module 1 (QEC decoder) enable
+    // [1]   = m2_enable: Module 2 (TDAQEC/cooling) enable
+    // [7:2] = reserved
+    localparam int ADDR_CAPABILITY_FLAGS  = 8'd211;  // RO: capability flags
+    // [0]   = has_module1: Module 1 present
+    // [1]   = has_module2: Module 2 present
+    // [2]   = has_jesd204b: JESD204B/C interface present
+    // [3]   = has_ethernet: Ethernet telemetry capable
+    // [15:8] = max_code_distance: maximum supported code distance
+
+    // Link status (read-only)
+    localparam int ADDR_LINK_STATUS       = 8'd212;  // RO: link and health status
+    // [0]   = jesd204b_link_up
+    // [1]   = qec_core_active
+    // [2]   = safety_interlock_ok
+    // [16]  = tlm_net_active: telemetry network push active
+
+    // Heartbeat counter — free-running. Agent reads twice and confirms increment.
+    localparam int ADDR_HEARTBEAT         = 8'd213;  // RO: heartbeat counter
+    localparam int ADDR_UPTIME_CYCLES_HI = 8'd214;  // RO: uptime cycles upper 32 bits
+    localparam int ADDR_UPTIME_CYCLES_LO = 8'd215;  // RO: uptime cycles lower 32 bits
+
+    // Compile-time defaults for cloud-configurable parameters
+    localparam logic [15:0] DEFAULT_MODULE_CTRL   = 16'h0003;  // M1 and M2 enabled by default
+    localparam logic [31:0] DEFAULT_TLM_CTRL      = 32'h0000_0000;  // Network telemetry disabled by default
+    localparam logic [15:0] DEFAULT_TLM_PERIOD      = 16'd100;   // 100 QEC cycles per telemetry sample
 
     logic [GAMMA_WIDTH-1:0] gamma_phys_reg;
     logic [15:0]            margin_reg;
@@ -157,6 +243,26 @@ module config_regs #(
 
     // Watchdog timeout register (drives safety_interlock)
     logic [15:0] watchdog_timeout_reg;
+
+    // Policy hot-swap: shadow/active bank for RL weight atomic swap
+    logic        policy_swap_pulse;
+    logic        policy_active_bank;
+
+    // ======================================================================
+    // Cloud connectivity registers (backward-compatible extension)
+    // ======================================================================
+    logic [15:0] module_ctrl_reg;      // ADDR_MODULE_CTRL: module enable/disable
+    logic [31:0] tlm_ctrl_reg;         // ADDR_TLM_CTRL: [31:16]=dest_port, [15:0]=net_enable/net_valid
+    logic [15:0] tlm_dest_ip_hi_reg;   // ADDR_TLM_DEST_IP_HI
+    logic [15:0] tlm_dest_ip_lo_reg;   // ADDR_TLM_DEST_IP_LO
+    logic [15:0] tlm_dest_port_reg;   // ADDR_TLM_DEST_PORT (mirrors TLM_CTRL[31:16])
+    logic [15:0] tlm_sample_period_reg; // ADDR_TLM_SAMPLE_PERIOD
+    logic [31:0] heartbeat_counter;     // ADDR_HEARTBEAT: free-running counter (ticks every cycle)
+    logic [63:0] uptime_cycles;         // ADDR_UPTIME_CYCLES_*: uptime in cycles
+
+    // Spectral gap & robustness control registers
+    logic        gap_measure_start_reg;
+    logic [15:0] epsilon_reg;           // Measured noise strength ε (Q8.8)
 
     // Interrupt registers
     logic [7:0] irq_status_reg;   // Sticky IRQ status
@@ -206,11 +312,25 @@ module config_regs #(
             ckl_v_max_reg     <= 32'd1000; // MAX_V_ALLOWED
             // Watchdog timeout: default matches previous fixed timeout
             watchdog_timeout_reg <= 16'hFFFF;
+            // Policy hot-swap initialization
+            policy_swap_pulse  <= 1'b0;
+            policy_active_bank <= 1'b0;
+            // Cloud connectivity registers: defaults
+            module_ctrl_reg        <= DEFAULT_MODULE_CTRL;
+            tlm_ctrl_reg          <= {16'd9000, 16'h0000};  // [31:16]=port 9000, [15:0]=disabled
+            tlm_dest_ip_hi_reg    <= 16'hC0A8;    // Default: 192.168.x.x
+            tlm_dest_ip_lo_reg    <= 16'h0001;    // Default: .0.0.1 (loopback)
+            tlm_dest_port_reg     <= 16'd9000;     // Default: UDP port 9000
+            tlm_sample_period_reg <= DEFAULT_TLM_PERIOD;
+            // heartbeat_counter and uptime_cycles reset in their own always_ff blocks
             // IRQ and control registers
             irq_status_reg <= 8'h00;
             irq_enable_reg <= 8'h00;
             // Default: RL enabled (bit 2 = 1), other control bits 0
             control_reg    <= 8'h04;
+            // Spectral gap & robustness monitoring defaults
+            gap_measure_start_reg <= 1'b0;
+            epsilon_reg          <= 16'h0100;  // Default: ε = 1.0 (Q8.8)
             cfg_ready_o <= 1'b0;
         end else begin
             cfg_ready_o <= cfg_req_i;
@@ -230,12 +350,18 @@ module config_regs #(
                 control_reg[1] <= 1'b0;  // Auto-clear the clear bit
             end
 
+            // Policy hot-swap: auto-clear swap pulse
+            policy_swap_pulse <= 1'b0;
+
+            // Uptime and heartbeat counters are driven by separate always_ff blocks
+            // (lines 417-432) to avoid double-driven signal errors
+
             if (cfg_req_i && cfg_we_i) begin
                 if (cfg_addr_i == ADDR_GAMMA) begin
                     gamma_phys_reg <= cfg_wdata_i[GAMMA_WIDTH-1:0];
                 end else if (cfg_addr_i == ADDR_MARGIN) begin
                     margin_reg <= cfg_wdata_i[15:0];
-                end else if (cfg_addr_i >= ADDR_WEIGHT0) begin
+                end else if ((cfg_addr_i >= ADDR_WEIGHT0) && (cfg_addr_i < (ADDR_WEIGHT0 + N_STAB))) begin
                     ii = cfg_addr_i - ADDR_WEIGHT0;
                     if (ii >= 0 && ii < N_STAB) begin
                         weight_reg[ii] <= cfg_wdata_i[WEIGHT_WIDTH-1:0];
@@ -281,6 +407,37 @@ module config_regs #(
                 else if (cfg_addr_i == ADDR_CKL_V_MAX)     ckl_v_max_reg     <= cfg_wdata_i;
                 // Watchdog timeout
                 else if (cfg_addr_i == ADDR_WDT_TIMEOUT)   watchdog_timeout_reg <= cfg_wdata_i[15:0];
+                // Policy hot-swap trigger
+                else if (cfg_addr_i == ADDR_POLICY_SWAP) begin
+                    policy_swap_pulse  <= 1'b1;
+                    policy_active_bank <= ~policy_active_bank;
+                end
+                // Spectral gap measurement trigger
+                else if (cfg_addr_i == ADDR_GAP_MEASURE_START) begin
+                    gap_measure_start_reg <= cfg_wdata_i[0];
+                end
+                // Noise strength ε (Q8.8)
+                else if (cfg_addr_i == ADDR_EPSILON) begin
+                    epsilon_reg <= cfg_wdata_i[15:0];
+                end
+                // Handoff control
+                else if (cfg_addr_i == ADDR_HANDOFF_CTRL) begin
+                    // bit 0: handoff_req pulse (write-1-pulse)
+                    // bit 1: ack from other module (write)
+                end
+                // Cloud connectivity registers
+                else if (cfg_addr_i == ADDR_MODULE_CTRL) module_ctrl_reg <= cfg_wdata_i[15:0];
+                else if (cfg_addr_i == ADDR_TLM_CTRL) begin
+                    tlm_ctrl_reg <= cfg_wdata_i;  // [31:16]=dest_port, [15:0]=net_enable/net_valid
+                    tlm_dest_port_reg <= cfg_wdata_i[31:16];  // Keep port register in sync
+                end
+                else if (cfg_addr_i == ADDR_TLM_DEST_IP_HI) tlm_dest_ip_hi_reg <= cfg_wdata_i[15:0];
+                else if (cfg_addr_i == ADDR_TLM_DEST_IP_LO) tlm_dest_ip_lo_reg <= cfg_wdata_i[15:0];
+                else if (cfg_addr_i == ADDR_TLM_DEST_PORT) begin
+                    tlm_dest_port_reg <= cfg_wdata_i[15:0];
+                    tlm_ctrl_reg[31:16] <= cfg_wdata_i[15:0];  // Keep in sync
+                end
+                else if (cfg_addr_i == ADDR_TLM_SAMPLE_PERIOD) tlm_sample_period_reg <= cfg_wdata_i[15:0];
                 // IRQ and control registers
                 else if (cfg_addr_i == ADDR_IRQ_STATUS) begin
                     // Write-1-to-clear: clear bits that are written as 1
@@ -294,6 +451,24 @@ module config_regs #(
 
     // IRQ output: OR of all enabled and active interrupts
     assign irq_o = |(irq_status_reg & irq_enable_reg);
+
+    // Heartbeat counter (free-running, always increments)
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            heartbeat_counter <= 32'h0;
+        end else begin
+            heartbeat_counter <= heartbeat_counter + 1'b1;
+        end
+    end
+
+    // Uptime counter (free-running, always increments)
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            uptime_cycles <= 64'h0;
+        end else begin
+            uptime_cycles <= uptime_cycles + 1'b1;
+        end
+    end
 
     always_comb begin : read_block
         integer idx;
@@ -365,6 +540,40 @@ module config_regs #(
         else if (cfg_addr_i == ADDR_CKL_V_MIN)     cfg_rdata_o = ckl_v_min_reg;
         else if (cfg_addr_i == ADDR_CKL_V_MAX)     cfg_rdata_o = ckl_v_max_reg;
         else if (cfg_addr_i == ADDR_WDT_TIMEOUT)   cfg_rdata_o[15:0] = watchdog_timeout_reg;
+        // Policy hot-swap status
+        else if (cfg_addr_i == ADDR_POLICY_STATUS) cfg_rdata_o[1:0] = {1'b0, policy_active_bank};
+        // Spectral gap & robustness monitoring
+        else if (cfg_addr_i == ADDR_GAP_MEASURE_START) cfg_rdata_o[0] = gap_measure_start_reg;
+        else if (cfg_addr_i == ADDR_SPECTRAL_GAP)     cfg_rdata_o[15:0] = spectral_gap_est_i;
+        else if (cfg_addr_i == ADDR_GAP_VALID)        cfg_rdata_o[0] = spectral_gap_valid_i;
+        else if (cfg_addr_i == ADDR_EPSILON)          cfg_rdata_o[15:0] = epsilon_reg;
+        else if (cfg_addr_i == ADDR_LEAKAGE_DEVIATION) cfg_rdata_o[15:0] = leakage_deviation_i;
+        else if (cfg_addr_i == ADDR_ROBUSTNESS_STATUS) cfg_rdata_o[0] = robustness_violation_i;
+        else if (cfg_addr_i == ADDR_MODULE_ACTIVE)    cfg_rdata_o[1:0] = {m2_active_i, m1_active_i};
+        // Cloud connectivity registers (RO/RW)
+        else if (cfg_addr_i == ADDR_BOARD_ID)       cfg_rdata_o[15:0] = 16'h0216;  // ZCU216
+        else if (cfg_addr_i == ADDR_FPGA_PART_ID)   cfg_rdata_o = 32'hx;             // Set by build system
+        else if (cfg_addr_i == ADDR_FPGA_PART_ID_LO) cfg_rdata_o = 32'hx;            // Set by build system
+        else if (cfg_addr_i == ADDR_BUILD_SHA)      cfg_rdata_o = FW_VERSION;        // Uses firmware version param
+        else if (cfg_addr_i == ADDR_BUILD_SHA_LO)   cfg_rdata_o = FW_VERSION;        // Lower bits same
+        else if (cfg_addr_i == ADDR_MODULE_CTRL)    cfg_rdata_o[15:0] = module_ctrl_reg;
+        else if (cfg_addr_i == ADDR_CAPABILITY_FLAGS) cfg_rdata_o = 32'h0000_0003;   // M1+M2 present
+        else if (cfg_addr_i == ADDR_TLM_CTRL)       cfg_rdata_o = tlm_ctrl_reg;
+        else if (cfg_addr_i == ADDR_TLM_DEST_IP_HI)  cfg_rdata_o[15:0] = tlm_dest_ip_hi_reg;
+        else if (cfg_addr_i == ADDR_TLM_DEST_IP_LO)  cfg_rdata_o[15:0] = tlm_dest_ip_lo_reg;
+        else if (cfg_addr_i == ADDR_TLM_DEST_PORT)   cfg_rdata_o[15:0] = tlm_dest_port_reg;
+        else if (cfg_addr_i == ADDR_TLM_SAMPLE_PERIOD) cfg_rdata_o[15:0] = tlm_sample_period_reg;
+        else if (cfg_addr_i == ADDR_LINK_STATUS) begin
+            cfg_rdata_o[0] = 1'b1;  // jesd204b_link_up: assumed up if this config_regs is instantiated
+            cfg_rdata_o[1] = control_reg[0];  // qec_core_active: global enable
+            cfg_rdata_o[2] = ~(|irq_status_reg);  // safety_interlock_ok: no active IRQs
+            cfg_rdata_o[16] = tlm_ctrl_reg[0];  // tlm_net_enable (1=network push enabled)
+        end
+        else if (cfg_addr_i == ADDR_HEARTBEAT) begin
+            cfg_rdata_o = heartbeat_counter;  // Agent reads twice to confirm FPGA is alive
+        end
+        else if (cfg_addr_i == ADDR_UPTIME_CYCLES_HI) cfg_rdata_o = uptime_cycles[63:32];
+        else if (cfg_addr_i == ADDR_UPTIME_CYCLES_LO) cfg_rdata_o = uptime_cycles[31:0];
     end
 
     always_comb begin : output_block
@@ -398,5 +607,15 @@ module config_regs #(
     // Control outputs
     assign rl_enable_o       = control_reg[2];
     assign watchdog_timeout_o = watchdog_timeout_reg;
+
+    // Cloud connectivity outputs
+    assign module_ctrl_o        = module_ctrl_reg;
+    assign tlm_sample_period_o  = tlm_sample_period_reg;
+    assign tlm_enable_o         = tlm_ctrl_reg[0];    // Network telemetry enable
+    assign tlm_net_valid_o      = tlm_ctrl_reg[1];    // Data valid strobe
+
+    // Spectral gap & robustness control outputs
+    assign gap_measure_start_o  = gap_measure_start_reg;
+    assign epsilon_o             = epsilon_reg;
 
 endmodule

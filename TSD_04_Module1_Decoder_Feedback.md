@@ -9,6 +9,25 @@
 
 Module 1 implements a **two-path decoder** for optimal latency/accuracy tradeoff:
 
+**Module 1 Firmware Architecture (RTL Sub-modules):**
+
+```
+Module 1 Firmware Architecture:
+├── module1_top.sv           — Top-level integration, port binding
+├── module1_qec_fsm.sv      — QEC round state machine (IDLE→EXTRACT→DECODE→CORRECT)
+├── syndrome_extractor.sv   — Stabilizer measurement and syndrome generation
+├── decoder_engine.sv       — Decoder mode selection, cascade logic, output mux
+│   ├── ml_decoder.sv       — ML (neural network) decoder sub-module
+│   ├── lut_decoder.sv      — Lookup table decoder sub-module
+│   └── uf_decoder.sv       — Union-Find decoder sub-module
+├── feedback_controller.sv  — Qubit mapping and correction delivery
+└── m1_ctrl_telemetry.sv   — Cloud connectivity registers and telemetry
+```
+
+> **RTL Notes:**
+> - `decoder_engine.sv` now implements LUT→ML cascade logic with configurable thresholds (`LOW_WEIGHT_THRESHOLD`, `HIGH_CONFIDENCE_THRESHOLD`)
+> - `ml_decoder.sv` now supports round-boundary policy swap (`qec_round_end_i`) and rollback (`policy_rollback_i`, prev weight bank)
+
 **Path 1: LUT Decoder (Fast Path)**
 - Precomputed syndrome → correction mapping
 - Hash table lookup, O(1) average case
@@ -39,6 +58,15 @@ flowchart LR
 ```
 
 ### 6.2 LUT Decoder Specification
+
+**Phased Implementation (G9):**
+
+- **Phase 1 (Current):** Single BRAM, depth=32. `lut_decoder.sv` uses a simple hash table with 32 entries. Adequate for d=3 surface code (8 stabilizers) but limited for larger codes.
+- **Phase 2 (Target):** L1/L2 split cache architecture:
+  - L1: 256-entry BRAM for hot syndrome patterns (fast, <50 ns)
+  - L2: 4K-entry BRAM for warm patterns (2-cycle, <100 ns)
+  - L3: Software fallback on Desktop for cold syndromes
+- **Phase 3 (Target):** Full cache with L3 software fallback, dynamic promotion/demotion based on `access_count` statistics.
 
 **Data Structure:**
 
@@ -146,26 +174,31 @@ model_architecture:
   layers:
     - name: "input"
       type: "input"
-      shape: [256]  # syndrome_bits + context_features
-      
+      shape: [N_STAB]          # default 64, parameterized
+
     - name: "hidden1"
       type: "dense"
-      units: 128
-      activation: "relu"
-      quantization: "int8"
-      
-    - name: "hidden2"
-      type: "dense"
-      units: 64
+      units: HIDDEN_UNITS      # default 64, parameterized
       activation: "relu"
       quantization: "int8"
       
     - name: "output"
       type: "dense"
-      units: 32  # correction_bits
+      units: CORR_WIDTH        # default 64, parameterized
       activation: "softmax"
       quantization: "int8"
+
+  note: >
+    The default RTL configuration uses a single hidden layer (64→64).
+    A two-layer architecture (128→64) can be configured for specific model
+    deployments by adjusting HIDDEN_UNITS and enabling the second hidden
+    layer in the RTL parameters.
 ```
+
+**Quantization:**
+- Weights: INT8
+- Biases: INT16
+- Accumulators: INT32
 
 **Quantization Details:**
 
@@ -236,36 +269,47 @@ def ml_inference(syndrome: SyndromePacket) -> Correction:
 
 ### 6.4 Decoder Selection Logic
 
-**Selection Criteria:**
+**Mode Overview:**
+
+| Mode | Behavior |
+|------|----------|
+| MODE_LUT | LUT→ML cascade: LUT first, ML fallback on miss/low confidence |
+| MODE_BUILTIN | Single-mode built-in decoder only |
+| MODE_ML | Single-mode ML decoder only |
+| MODE_UF | Single-mode Union-Find decoder only |
+
+**Cascade Logic (MODE_LUT):**
+
+The current RTL implements a LUT→ML cascade when in MODE_LUT:
 
 ```python
 def select_decoder(syndrome: SyndromePacket) -> DecoderPath:
     # 1. Check syndrome weight
-    if syndrome.weight <= LOW_WEIGHT_THRESHOLD:
+    if syndrome.weight <= LOW_WEIGHT_THRESHOLD:       # default 3
         return DecoderPath.LUT
-    
+
     # 2. Check LUT confidence
     lut_entry = lut_probe(syndrome)
-    if lut_entry and lut_entry.confidence > HIGH_CONFIDENCE_THRESHOLD:
+    if lut_entry and lut_entry.confidence > HIGH_CONFIDENCE_THRESHOLD:  # default ~0.95
         return DecoderPath.LUT
-    
-    # 3. Check temporal correlation
-    if has_temporal_correlation(syndrome):
-        return DecoderPath.ML  # ML better for correlated errors
-    
-    # 4. Default: Try LUT first
-    return DecoderPath.LUT_THEN_ML
+
+    # 3. Fallback to ML
+    return DecoderPath.ML
 ```
 
-**Thresholds (configurable from Desktop):**
+Other modes (MODE_BUILTIN, MODE_ML, MODE_UF) are single-mode and bypass cascade logic entirely.
+
+> **Note:** LOW_WEIGHT_THRESHOLD and HIGH_CONFIDENCE_THRESHOLD are runtime-configurable parameters, adjustable from Desktop without RTL re-synthesis.
+
+**Thresholds (runtime-configurable):**
 
 ```yaml
 decoder_selection:
-  low_weight_threshold: 3        # Always use LUT for weight ≤ 3
+  low_weight_threshold: 3          # Always use LUT for weight ≤ 3
   high_confidence_threshold: 0.95  # Use LUT if conf > 0.95
-  lut_timeout_ns: 500           # Max time to wait for LUT
-  ml_timeout_ns: 2000           # Max time to wait for ML
-  force_ml_for_rare: true       # Use ML for never-seen syndromes
+  lut_timeout_ns: 500             # Max time to wait for LUT
+  ml_timeout_ns: 2000             # Max time to wait for ML
+  force_ml_for_rare: true         # Use ML for never-seen syndromes
 ```
 
 ---
@@ -415,5 +459,38 @@ struct CorrectionTelemetry {
 };
 ```
 ```
+
+---
+
+## 7. Shadow Policy Evaluation (G11)
+
+The `decoder_engine.sv` supports online A/B testing of ML decoder policies without swapping the active bank. This enables real-time comparison of candidate (shadow) policies against the active policy.
+
+### 7.1 Architecture
+
+The `ml_decoder.sv` maintains three weight banks:
+- **Active bank**: Currently deployed policy (used for production corrections)
+- **Shadow bank**: Candidate policy (programmed via `ml_weight_we_i` address space)
+- **Previous bank**: Rollback target (automatically saved from active on `policy_swap_i`)
+
+When `evaluate_shadow_i` is asserted, the main correction output (`correction_bits_o`) is sourced from the shadow bank inference. The shadow bank output is always available on the dedicated `shadow_correction_o` / `shadow_confidence_o` ports regardless of `evaluate_shadow_i` state, allowing the host to continuously compare both policies.
+
+### 7.2 New Ports
+
+| Port | Width | Direction | Description |
+|------|-------|-----------|-------------|
+| `evaluate_shadow_i` | 1 | input | Route shadow result to main output |
+| `shadow_correction_o` | CORR_WIDTH | output | Shadow bank correction (always valid) |
+| `shadow_confidence_o` | 16 | output | Shadow bank confidence (always valid) |
+| `qec_round_end_i` | 1 | input | Round boundary signal for safe swap |
+| `policy_rollback_i` | 1 | input | Restore previous bank |
+
+### 7.3 A/B Testing Procedure
+
+1. Program shadow weights via `ml_weight_we_i` (writes always go to shadow bank)
+2. Assert `evaluate_shadow_i` to route shadow output to production path
+3. Compare `shadow_confidence_o` vs `confidence_o` (active) over N rounds
+4. If shadow outperforms: assert `ml_policy_swap_i` at `qec_round_end_i` boundary
+5. If shadow underperforms: deassert `evaluate_shadow_i` and reprogram shadow weights
 
 ---

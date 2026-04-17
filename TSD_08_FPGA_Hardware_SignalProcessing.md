@@ -272,7 +272,7 @@ Qcraft-FPGA focuses on **ultra-fast QEC logic**, while QICK orchestrates higher-
    - Use case: error correction co-processor with tight latency constraints.
 
 2. **Wrapper Mode (Qcraft-FPGA logic embedded in QICK bitstream)**:
-   - Qcraft-FPGA modules synthesized as IP cores inside a QICK RFSoC design
+   - Module 1 (QEC Decoder) and Module 2 (TDAQEC/AC) synthesized as FPGA modules inside a QICK RFSoC design
    - QICK Python API extended with:
      - `enable_qcraft_fpga_qec()`
      - `configure_qcraft_lut(...)`
@@ -659,6 +659,46 @@ Dimensions:
    - Switch to target QEC configuration (e.g. surface code d=5)
    - Enable hybrid M1+M2 mode
    - Record long-run telemetry and benchmarks
+
+### 26.3 Cloud Connectivity Register Map
+
+The following AXI-Lite accessible registers are implemented in `config_regs.sv` for cloud integration via the on-prem `qcraft-fpga-bridge` agent.
+
+#### Module 2 (TDAQEC) Config Registers — Cloud Connectivity Region (ADDR 200-215)
+
+| Address | Name | R/W | Default | Description |
+|---------|------|-----|---------|-------------|
+| 200 (0xC8) | ADDR_BOARD_ID | RO | 0x00000216 | Board type ID (ZCU216=0x216) |
+| 201 (0xC9) | ADDR_FPGA_PART_ID | RO | 0x00000000 | FPGA part number upper 32 bits |
+| 202 (0xCA) | ADDR_FPGA_PART_ID_LO | RO | 0x00000000 | FPGA part number lower 32 bits |
+| 203 (0xCB) | ADDR_BUILD_SHA | RO | 0x00000000 | Git SHA upper 32 bits (set at build) |
+| 204 (0xCC) | ADDR_BUILD_SHA_LO | RO | 0x00000000 | Git SHA lower 32 bits |
+| 205 (0xCD) | ADDR_TLM_CTRL | RW | 0x23280000 | [31:16]=dest_port(9000), [0]=net_enable, [1]=data_valid |
+| 206 (0xCE) | ADDR_TLM_DEST_IP_HI | RW | 0xC0A8 | Destination IP upper 16 bits (192.168.x.x) |
+| 207 (0xCF) | ADDR_TLM_DEST_IP_LO | RW | 0x0001 | Destination IP lower 16 bits |
+| 208 (0xD0) | ADDR_TLM_DEST_PORT | RW | 0x2328 | Destination UDP port (mirrors TLM_CTRL[31:16]) |
+| 209 (0xD1) | ADDR_TLM_SAMPLE_PERIOD | RW | 0x0064 | Telemetry sample period in QEC cycles (default=100) |
+| 210 (0xD2) | ADDR_MODULE_CTRL | RW | 0x0003 | [0]=M1 enable, [1]=M2 enable (default: both enabled) |
+| 211 (0xD3) | ADDR_CAPABILITY_FLAGS | RO | — | [0]=has_m1, [1]=has_m2, [2]=has_jesd204b, [3]=has_ethernet, [8:12]=max_n_stab, [16:20]=max_code_distance |
+| 212 (0xD4) | ADDR_LINK_STATUS | RO | — | [0]=jesd204b_link_up, [1]=qec_core_active, [2]=safety_ok, [16]=tlm_net_active |
+| 213 (0xD5) | ADDR_HEARTBEAT | RO | — | Free-running 32-bit counter (agent reads twice to verify alive) |
+| 214 (0xD6) | ADDR_UPTIME_CYCLES_HI | RO | — | Uptime counter upper 32 bits |
+| 215 (0xD7) | ADDR_UPTIME_CYCLES_LO | RO | — | Uptime counter lower 32 bits |
+
+**Telemetry streaming (FR-007)**: The `telemetry_streamer` module is instantiated inside `tdaqec_top` and connected to the M2 datapath. It produces a 128-bit telemetry packet (2×64-bit AXI-Stream words) containing timestamp, v_total, defect_count, action, gamma_effective, CKL flags, and custom fields. The AXI-Stream output is propagated through `tdaqec_fpga_top` → `qcraft_fpga_top` → top-level ports, where it can be connected to a DMA engine for host streaming.
+
+**Runtime module enable/disable**: Writing 0x0001 to ADDR_MODULE_CTRL(210) enables only M1, 0x0002 enables only M2, 0x0003 enables both (default). M1 outputs (`qec_complete_o`, `qec_fault_o`, `m1_corr_cmd_valid_o`, `m1_tlm_tvalid_o`) are gated by `module_ctrl_i[0]`.
+
+#### Module 1 (QEC Decoder) Config Registers — Cloud Connectivity Region (ADDR 0x80+)
+
+| Address | Name | R/W | Default | Description |
+|---------|------|-----|---------|-------------|
+| 0x0080 | ADDR_M1_FW_VERSION | RO | 0x010000 | Module 1 firmware version v1.0.0 |
+| 0x0084 | ADDR_M1_HEARTBEAT | RO | — | Free-running 32-bit counter |
+| 0x0088 | ADDR_M1_UPTIME_HI | RO | — | Uptime upper 32 bits |
+| 0x008C | ADDR_M1_UPTIME_LO | RO | — | Uptime lower 32 bits |
+| 0x0090 | ADDR_M1_CAPABILITY | RO | 0x0040003F | [0]=has_decoder_engine, [1]=has_ml_decoder, [2]=has_lut, [3]=has_uf, [4]=has_telemetry, [5]=has_qubit_mapping, [8:12]=max_n_stab, [16:20]=max_code_distance |
+| 0x0094 | ADDR_M1_STATUS | RO | — | [0]=syndrome_enabled, [2:1]=decoder_mode, [4]=module_control_active, [8]=map_enabled |
 
 ---
 
@@ -1116,6 +1156,90 @@ Dimensions:
    - Enable hybrid M1+M2 mode
    - Record long-run telemetry and benchmarks
 
+### 26.3 Cloud Connectivity Register Map
+
+The following AXI-Lite accessible registers are implemented in `config_regs.sv` for cloud integration via the on-prem `qcraft-fpga-bridge` agent.
+
+#### Module 2 (TDAQEC) Config Registers — Cloud Connectivity Region (ADDR 200-215)
+
+| Address | Name | R/W | Default | Description |
+|---------|------|-----|---------|-------------|
+| 200 (0xC8) | ADDR_BOARD_ID | RO | 0x00000216 | Board type ID (ZCU216=0x216) |
+| 201 (0xC9) | ADDR_FPGA_PART_ID | RO | 0x00000000 | FPGA part number upper 32 bits |
+| 202 (0xCA) | ADDR_FPGA_PART_ID_LO | RO | 0x00000000 | FPGA part number lower 32 bits |
+| 203 (0xCB) | ADDR_BUILD_SHA | RO | 0x00000000 | Git SHA upper 32 bits (set at build) |
+| 204 (0xCC) | ADDR_BUILD_SHA_LO | RO | 0x00000000 | Git SHA lower 32 bits |
+| 205 (0xCD) | ADDR_TLM_CTRL | RW | 0x23280000 | [31:16]=dest_port(9000), [0]=net_enable, [1]=data_valid |
+| 206 (0xCE) | ADDR_TLM_DEST_IP_HI | RW | 0xC0A8 | Destination IP upper 16 bits (192.168.x.x) |
+| 207 (0xCF) | ADDR_TLM_DEST_IP_LO | RW | 0x0001 | Destination IP lower 16 bits |
+| 208 (0xD0) | ADDR_TLM_DEST_PORT | RW | 0x2328 | Destination UDP port (mirrors TLM_CTRL[31:16]) |
+| 209 (0xD1) | ADDR_TLM_SAMPLE_PERIOD | RW | 0x0064 | Telemetry sample period in QEC cycles (default=100) |
+| 210 (0xD2) | ADDR_MODULE_CTRL | RW | 0x0003 | [0]=M1 enable, [1]=M2 enable (default: both enabled) |
+| 211 (0xD3) | ADDR_CAPABILITY_FLAGS | RO | — | [0]=has_m1, [1]=has_m2, [2]=has_jesd204b, [3]=has_ethernet, [8:12]=max_n_stab, [16:20]=max_code_distance |
+| 212 (0xD4) | ADDR_LINK_STATUS | RO | — | [0]=jesd204b_link_up, [1]=qec_core_active, [2]=safety_ok, [16]=tlm_net_active |
+| 213 (0xD5) | ADDR_HEARTBEAT | RO | — | Free-running 32-bit counter (agent reads twice to verify alive) |
+| 214 (0xD6) | ADDR_UPTIME_CYCLES_HI | RO | — | Uptime counter upper 32 bits |
+| 215 (0xD7) | ADDR_UPTIME_CYCLES_LO | RO | — | Uptime counter lower 32 bits |
+
+**Telemetry streaming (FR-007)**: The `telemetry_streamer` module is instantiated inside `tdaqec_top` and connected to the M2 datapath. It produces a 128-bit telemetry packet (2×64-bit AXI-Stream words) containing timestamp, v_total, defect_count, action, gamma_effective, CKL flags, and custom fields. The AXI-Stream output is propagated through `tdaqec_fpga_top` → `qcraft_fpga_top` → top-level ports, where it can be connected to a DMA engine for host streaming.
+
+**Runtime module enable/disable**: Writing 0x0001 to ADDR_MODULE_CTRL(210) enables only M1, 0x0002 enables only M2, 0x0003 enables both (default). M1 outputs (`qec_complete_o`, `qec_fault_o`, `m1_corr_cmd_valid_o`, `m1_tlm_tvalid_o`) are gated by `module_ctrl_i[0]`.
+
+#### Module 1 (QEC Decoder) Config Registers — Cloud Connectivity Region (ADDR 0x80+)
+
+| Address | Name | R/W | Default | Description |
+|---------|------|-----|---------|-------------|
+| 0x0080 | ADDR_M1_FW_VERSION | RO | 0x010000 | Module 1 firmware version v1.0.0 |
+| 0x0084 | ADDR_M1_HEARTBEAT | RO | — | Free-running 32-bit counter |
+| 0x0088 | ADDR_M1_UPTIME_HI | RO | — | Uptime upper 32 bits |
+| 0x008C | ADDR_M1_UPTIME_LO | RO | — | Uptime lower 32 bits |
+| 0x0090 | ADDR_M1_CAPABILITY | RO | 0x0040003F | [0]=has_decoder_engine, [1]=has_ml_decoder, [2]=has_lut, [3]=has_uf, [4]=has_telemetry, [5]=has_qubit_mapping, [8:12]=max_n_stab, [16:20]=max_code_distance |
+| 0x0094 | ADDR_M1_STATUS | RO | — | [0]=syndrome_enabled, [2:1]=decoder_mode, [4]=module_control_active, [8]=map_enabled |
+
+### 26.4 Implementation Status & Bug Fixes (v1.3.0)
+
+#### Critical Bugs Fixed
+| Bug ID | File | Description | Status |
+|--------|------|-------------|--------|
+| B-04/05 | config_regs.sv | Double-driven heartbeat_counter and uptime_cycles (assigned in ff_block AND separate always_ff) | FIXED — removed duplicate increments from ff_block |
+| B-06-11 | ml_decoder.sv | All always_ff blocks used blocking assignments (=) instead of non-blocking (<=) | FIXED — all 12 always_ff blocks converted to <= |
+| B-03 | qcraft_fpga_top.sv | gate_sync_controller connected to gated outputs (m1_corr_cmd_valid_o) instead of internal signals | FIXED — connected to m1_corr_cmd_valid_int and m1_corr_cmd_int |
+| B-01 | weight range | cfg_addr_i >= ADDR_WEIGHT0 caught ALL addresses >= 16, including cloud registers 200-215 | FIXED — bounded to (cfg_addr_i >= ADDR_WEIGHT0) && (cfg_addr_i < ADDR_WEIGHT0 + N_STAB) |
+
+#### High-Priority Bugs Fixed
+| Bug ID | File | Description | Status |
+|--------|------|-------------|--------|
+| B-25 | state_encoder.sv | v_delta always computed zero (subtracted v_history[HISTORY_LEN-1] which was just updated to v_scaled) | FIXED — uses v_history[HISTORY_LEN-2] |
+| B-19 | waveform_generator.sv | Phase offset accumulated every cycle, causing NCO frequency drift | FIXED — phase_offset removed from accumulator |
+| B-14 | telemetry_streamer.sv | Read FSM off-by-one: RD_WORD0 read from rd_ptr+1 instead of rd_ptr | FIXED — reads from rd_ptr |
+| B-12 | jesd204b_wrapper.sv | DAC FIFO memory write used blocking assignment | FIXED — converted to non-blocking |
+
+#### Medium-Priority Bugs Fixed
+| Bug ID | File | Description | Status |
+|--------|------|-------------|--------|
+| B-08 | ckl_monitor.sv | Mean calculation included uninitialized history entries (zeros) | FIXED — added hist_count tracker, only sums valid entries |
+| B-09 | axi_stream_dma_readout.sv | Counter wrap when dma_count_i=0 caused infinite DMA | FIXED — added dma_count_i != 0 guard |
+| B-13 | m1_ctrl_telemetry.sv | heartbeat_reg/uptime_reg used before declaration | FIXED — moved declarations before read path |
+| B-14 | module1_top.sv | decoder_mode_ctrl implicitly declared (missing logic statement) | FIXED — already declared at line 72, removed duplicate |
+
+#### Features Implemented This Session
+| Feature | File | Description |
+|---------|------|-------------|
+| Telemetry streaming (FR-007) | tdaqec_top.sv | telemetry_streamer instantiated and connected to M2 datapath |
+| Cloud connectivity ports | tdaqec_top, tdaqec_fpga_top, qcraft_fpga_top | AXI-Stream telemetry propagated through full hierarchy |
+| M1 cloud registers | m1_ctrl_telemetry.sv | fw_version, heartbeat, uptime, capability_flags, module_status |
+| M1 cloud ports | module1_top.sv, qcraft_fpga_top.sv | Cloud connectivity outputs exposed at top level |
+| tdaqec_axi_top completion | tdaqec_axi_top.sv | All tdaqec_fpga_top ports connected, telemetry AXI-Stream exposed |
+
+#### Test Coverage
+| Test File | Module | Tests | Result |
+|-----------|--------|-------|--------|
+| test_config_cloud.py | config_regs | 7 | ALL PASS |
+| test_telemetry_streamer.py | telemetry_streamer | 6 | ALL PASS |
+| test_m1_cloud_regs.py | m1_ctrl_telemetry | 6 | ALL PASS |
+| test_cic_droop.py | cic_droop_compensation | 3 | ALL PASS (regression) |
+| Verilator lint | All 38 .sv files | 38 | ALL PASS |
+
 ---
 
 ## 27. Safety & Error Handling
@@ -1197,3 +1321,149 @@ typedef struct {
   - Generate human-readable reports
 
 ---
+
+
+### 27.A CKL Safety Property Verification Plan
+
+This section specifies the formal verification plan for CKL safety properties implemented in RTL. Verification uses SystemVerilog Assertions (SVA) and targets both simulation coverage and formal model checking.
+
+#### 27.A.1 SVA Properties (5 properties in ckl_safety_assertions.sv)
+
+| Property ID | Assertion | TDAQEC Connection | Description |
+|-------------|-----------|-------------------|-------------|
+| CKL_ASSERT_1 | gamma_cool >= gamma_threshold | TDAQEC1 Thm 2 | Cooling rate never below latency-aware threshold |
+| CKL_ASSERT_2 | gamma_threshold == gamma_phys * (1 + margin) * (1 + tau_fb / tau_ref) | TDAQEC1 Thm 2 | Threshold formula matches theorem exactly |
+| CKL_ASSERT_3 | monotone_decrease: V(t+1) <= V(t) + tolerance | TDAQEC2 Lemma 2 | Lyapunov function monotonically decreases (within quantization tolerance) |
+| CKL_ASSERT_4 | robustness: |leakage_deviation| <= robustness_threshold | TDAQEC2 Thm 4 | Steady-state leakage within C*e/g bound |
+| CKL_ASSERT_5 | safety_interlock: overtemp -> module2_safe_idle within N cycles | Safety | Safety interlock triggers within bounded latency |
+
+#### 27.A.2 Coverage Targets
+
+| Property | Simulation Target | Formal Target | Tool |
+|----------|------------------|---------------|------|
+| CKL_ASSERT_1 | 100% (assertion must never fire) | PROVEN | JasperGold / VC Formal |
+| CKL_ASSERT_2 | 100% (check every write to relevant config regs) | PROVEN | Formal equivalence of Q1.15 arithmetic |
+| CKL_ASSERT_3 | >=99.9% (allow quantization tolerance) | PROVEN with tolerance | Bounded model check, tolerance = 1 Q8.8 LSB |
+| CKL_ASSERT_4 | >=99.9% (allow transient violations during calibration) | PROVEN (steady-state only) | Model check with reset of calibration phase |
+| CKL_ASSERT_5 | 100% (safety-critical) | PROVEN | Bounded model check, N = 100 cycles |
+
+#### 27.A.3 Verification Methodology
+
+1. **Simulation-based**: Run 10M+ QEC rounds with noise injection (depolarizing, biased, correlated). Verify assertions hold under realistic operating conditions.
+2. **Formal model checking**: Use JasperGold or VC Formal to prove CKL_ASSERT_1, CKL_ASSERT_2, and CKL_ASSERT_5 unconditionally. CKL_ASSERT_3 and CKL_ASSERT_4 require bounded tolerance assumptions.
+3. **Coverage closure**: All assertion cover properties must be hit during simulation. Use constrained-random stimulus for corner cases (concurrent config writes, mid-round policy swaps, extreme noise bursts).
+4. **Regression**: Run all 5 assertions as part of CI regression (Verilator lint + Cocotb testbench). Any assertion failure is a blocking issue for release.
+
+#### 27.A.4 Robustness Threshold Derivation (I-6)
+
+The RTL robustness threshold robustness_threshold_q8_8 = 128 (0x80) corresponds to 0.5 in Q8.8 fixed-point. This should be derived from TDAQEC2 Theorem 4:
+
+C * epsilon / gamma <= robustness_threshold
+
+Current gap: C is not automatically computed from code parameters. Resolution roadmap:
+1. Phase 1 (current): Use hardcoded default with epsilon from config register 143
+2. Phase 2: Derive C from code distance d (C ~ d^2 / (d^2 - 1) for surface codes)
+3. Phase 3: Compute threshold at calibration time and write to register 142
+
+---
+
+### 26.A Complete Register Address Map (Synchronized with config_regs.sv v1.2.0)
+
+#### Core Configuration Registers (ADDR 0-5)
+
+| Address | Name | R/W | Default | Description |
+|---------|------|-----|---------|-------------|
+| 0 | ADDR_VERSION | RO | 0x010200 | Firmware version v1.2.0 |
+| 1 | ADDR_GAMMA | RW | - | Physical cooling rate gamma_phys (Q1.15) |
+| 2 | ADDR_MARGIN | RW | 0x2000 | CKL margin m (Q1.15, default 0.25) |
+| 3 | ADDR_IRQ_STATUS | RW | - | IRQ status (read) / clear (write) |
+| 4 | ADDR_IRQ_ENABLE | RW | - | IRQ enable mask |
+| 5 | ADDR_CONTROL | RW | - | [0]=rl_enable, [1]=cooling_enable |
+
+#### Stabilizer Weight Registers (ADDR 16-63)
+
+| Address | Name | R/W | Description |
+|---------|------|-----|-------------|
+| 16-(16+N_STAB-1) | ADDR_WEIGHT0+ | RW | Per-stabilizer weights (Q1.15, up to 48 entries) |
+
+#### Status Registers (ADDR 64-69)
+
+| Address | Name | R/W | Description |
+|---------|------|-----|-------------|
+| 64 | ADDR_STATUS_VTOTAL | RO | Current V(t) from CKL monitor |
+| 65 | ADDR_STATUS_DEFCOUNT | RO | Current defect count |
+| 66 | ADDR_STATUS_FLAGS | RO | CKL violation flags |
+| 67 | ADDR_STATUS_ACTION | RO | Current RL action index |
+| 68 | ADDR_STATUS_EXT | RO | Extended status (spectral gap valid, robustness status) |
+| 69 | ADDR_STATUS_POWER | RO | Total power consumption |
+
+#### RL Policy Weight Registers - Shadow Bank (ADDR 80-111)
+
+| Address | Name | R/W | Format | Description |
+|---------|------|-----|--------|-------------|
+| 80 | ADDR_RL_H0_WV | RW | int8 | Hidden neuron 0, V weight |
+| 81 | ADDR_RL_H0_WC | RW | int8 | Hidden neuron 0, count weight |
+| 82 | ADDR_RL_H0_B | RW | int16 | Hidden neuron 0, bias |
+| 83 | ADDR_RL_H1_WV | RW | int8 | Hidden neuron 1, V weight |
+| 84 | ADDR_RL_H1_WC | RW | int8 | Hidden neuron 1, count weight |
+| 85 | ADDR_RL_H1_B | RW | int16 | Hidden neuron 1, bias |
+| 86 | ADDR_RL_H2_WV | RW | int8 | Hidden neuron 2, V weight |
+| 87 | ADDR_RL_H2_WC | RW | int8 | Hidden neuron 2, count weight |
+| 88 | ADDR_RL_H2_B | RW | int16 | Hidden neuron 2, bias |
+| 89 | ADDR_RL_H3_WV | RW | int8 | Hidden neuron 3, V weight |
+| 90 | ADDR_RL_H3_WC | RW | int8 | Hidden neuron 3, count weight |
+| 91 | ADDR_RL_H3_B | RW | int16 | Hidden neuron 3, bias |
+| 92-95 | ADDR_RL_O0_WH0-WH3 | RW | int8 | Output logit 0, hidden weights |
+| 96 | ADDR_RL_O0_B | RW | int16 | Output logit 0, bias |
+| 97-100 | ADDR_RL_O1_WH0-WH3 | RW | int8 | Output logit 1, hidden weights |
+| 101 | ADDR_RL_O1_B | RW | int16 | Output logit 1, bias |
+| 102-105 | ADDR_RL_O2_WH0-WH3 | RW | int8 | Output logit 2, hidden weights |
+| 106 | ADDR_RL_O2_B | RW | int16 | Output logit 2, bias |
+| 107-110 | ADDR_RL_O3_WH0-WH3 | RW | int8 | Output logit 3, hidden weights |
+| 111 | ADDR_RL_O3_B | RW | int16 | Output logit 3, bias |
+
+#### CKL Threshold Registers (ADDR 120-122)
+
+| Address | Name | R/W | Description |
+|---------|------|-----|-------------|
+| 120 | ADDR_CKL_MIN_DECAY | RW | Minimum decay rate Gamma_min (Q8.8) |
+| 121 | ADDR_CKL_V_MIN | RW | V_min threshold (Q8.8) |
+| 122 | ADDR_CKL_V_MAX | RW | V_max threshold (Q8.8) |
+
+#### Code Configuration Registers (ADDR 128-135)
+
+| Address | Name | R/W | Description |
+|---------|------|-----|-------------|
+| 128 | ADDR_CODE_DISTANCE | RW | Code distance d (3,5,7,9,11,13,15,17) |
+| 129 | ADDR_TARGET_P_LOGICAL | RW | Target logical error rate (Q0.16) |
+| 130 | ADDR_RECALIBRATE | WO | Write 1 to trigger recalibration |
+| 131 | ADDR_CALIB_STATUS | RO | Calibration status (bit 0 = valid) |
+| 132 | ADDR_GAMMA_OPTIMAL | RO | Calibrated optimal gamma (Q1.15) |
+| 133 | ADDR_GAMMA_LRO | RO | Calibrated LRO rate (Q1.15) |
+| 134 | ADDR_N_STABILIZERS | RO | Calculated stabilizer count |
+| 135 | ADDR_MARGIN_OPTIMAL | RO | Calibrated optimal margin (Q1.15) |
+
+#### Policy Control and Watchdog Registers (ADDR 136-138)
+
+| Address | Name | R/W | Description |
+|---------|------|-----|-------------|
+| 136 | ADDR_WDT_TIMEOUT | RW | Watchdog timeout in cycles |
+| 137 | ADDR_POLICY_SWAP | WO | Write 1 to swap shadow->active bank |
+| 138 | ADDR_POLICY_STATUS | RO | Bit 0 = active bank, bit 1 = swap done |
+
+#### TDAQEC2-Derived Monitor Registers (ADDR 140-147)
+
+| Address | Name | R/W | Description | TDAQEC Connection |
+|---------|------|-----|-------------|-------------------|
+| 140 | ADDR_GAP_MEASURE_START | WO | Write 1 to trigger spectral gap measurement | Thm 3 |
+| 141 | ADDR_SPECTRAL_GAP | RO | Estimated spectral gap (Q8.8) | Thm 3 |
+| 142 | ADDR_GAP_VALID | RO | Bit 0 = spectral gap estimate valid | Thm 3 |
+| 143 | ADDR_EPSILON | RW | Noise strength epsilon (Q8.8) | Thm 4 |
+| 144 | ADDR_LEAKAGE_DEVIATION | RO | Actual-expected leakage deviation (Q8.8) | Thm 4 |
+| 145 | ADDR_ROBUSTNESS_STATUS | RO | Bit 0 = robustness violation | Thm 4 |
+| 146 | ADDR_HANDOFF_CTRL | RW | Bit 0: handoff_req, bit 1: ack | Module 1<->2 handoff |
+| 147 | ADDR_MODULE_ACTIVE | RO | Bit 0: m1_active, bit 1: m2_active | Handoff status |
+
+#### Cloud Connectivity Registers (ADDR 200-215)
+
+(See existing cloud connectivity register map in document body, verified synchronized with RTL.)

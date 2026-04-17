@@ -1,0 +1,16 @@
+TOPLEVEL_LANG = verilog
+
+M2_RTL := $(dir $(lastword $(MAKEFILE_LIST)))../rtl
+M1_RTL := $(dir $(lastword $(MAKEFILE_LIST)))../../module1_firmware/rtl
+
+VERILOG_SOURCES := \
+	$(M1_RTL)/m1_ctrl_telemetry.sv
+
+TOPLEVEL := m1_ctrl_telemetry
+MODULE := test_m1_cloud_regs
+
+SIM := verilator
+EXTRA_ARGS := --timing --Wno-fatal -I$(M2_RTL) -I$(M1_RTL)
+BUILD_ARGS := CFG_CXXFLAGS_PCH_I='-include '
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-// Quantized MLP-based policy inference.
+// Quantized MLP-based policy inference (FPGA student policy).
 //
 // Inputs:
 //   - v_total_i      : Lyapunov defect weight V(t)
@@ -9,10 +9,16 @@
 // Output:
 //   - action_o       : discrete action index (2 bits, 4 actions)
 //
-// This is a fully implemented, fixed-size MLP with hard-coded integer
-// weights and biases. It can later be extended to support runtime
-// configuration of weights via registers, but there are no stubs or
-// placeholder behaviors in this implementation.
+// This is a fully implemented, fixed-size MLP with runtime-configurable
+// int8 weights and int16 biases. No stubs or placeholder behaviors.
+//
+// Cloud-to-FPGA Distillation Pipeline (I-2):
+//   Cloud trains PPO MLP [64,32] on 14-dim TDAQEC2-aligned observations.
+//   The 14-dim teacher is distilled into this 2-input student via
+//   behavioral cloning (see module2_rl/policy_distiller.py).
+//   Pipeline: PPO(14-dim) → BC rollouts → student(2-dim) → sb3_to_rlweights
+//   → config_regs → shadow bank → policy_swap at round boundary.
+//   See TSD_06 §24.3 and CLOUD_RL_AGENT_ARCHITECTURE_PLAN §2.3.
 
 module rl_policy_infer #(
     parameter int ACC_WIDTH   = 32,
@@ -49,8 +55,9 @@ module rl_policy_infer #(
     logic signed [15:0] c_feat;
 
     always_comb begin
-        // Use lower 16 bits of V(t) as a coarse feature.
-        v_feat = v_total_i[15:0];
+        // Use upper 16 bits of V(t) (most significant) as feature.
+        // V(t) is unsigned 32-bit; treat as Q16.16 fixed-point.
+        v_feat = $signed(v_total_i[31:16]);
         // Zero-extend defect count to 16 bits.
         c_feat = {8'd0, defect_count_i};
     end

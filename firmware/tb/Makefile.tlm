@@ -1,0 +1,15 @@
+TOPLEVEL_LANG = verilog
+
+SRC_DIR := $(dir $(lastword $(MAKEFILE_LIST)))../rtl
+
+VERILOG_SOURCES := \
+	$(SRC_DIR)/telemetry_streamer.sv
+
+TOPLEVEL := telemetry_streamer
+MODULE := test_telemetry_streamer
+
+SIM := verilator
+EXTRA_ARGS := --timing --Wno-fatal -I$(SRC_DIR)
+BUILD_ARGS := CFG_CXXFLAGS_PCH_I='-include '
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

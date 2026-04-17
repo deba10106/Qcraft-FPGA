@@ -126,10 +126,15 @@ module safety_interlock #(
             if (watchdog_kick_i) begin
                 wdt_counter <= '0;
                 wdt_expired <= 1'b0;
-            end else if (wdt_counter >= watchdog_timeout_i && watchdog_timeout_i != '0) begin
-                wdt_expired <= 1'b1;
+            end else if (watchdog_timeout_i != '0) begin
+                if (wdt_counter >= watchdog_timeout_i) begin
+                    wdt_expired <= 1'b1;
+                end else begin
+                    wdt_counter <= wdt_counter + 1'b1;
+                end
             end else begin
-                wdt_counter <= wdt_counter + 1'b1;
+                // Timeout disabled: keep counter at 0
+                wdt_counter <= '0;
             end
         end
     end

@@ -238,7 +238,7 @@ module telemetry_streamer #(
                 RD_WORD0: begin
                     if (m_axis_tready) begin
                         rd_ptr        <= rd_ptr + 1'b1;
-                        m_axis_tdata  <= fifo_mem[(rd_ptr[FIFO_ADDR_WIDTH-1:0] + 1)];
+                        m_axis_tdata  <= fifo_mem[rd_ptr[FIFO_ADDR_WIDTH-1:0]];
                         m_axis_tlast  <= 1'b1;  // Last word of packet
                         rd_state      <= RD_WORD1;
                     end

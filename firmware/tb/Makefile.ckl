@@ -1,0 +1,15 @@
+TOPLEVEL_LANG = verilog
+
+SRC_DIR := $(dir $(lastword $(MAKEFILE_LIST)))../rtl
+
+VERILOG_SOURCES := \
+	$(SRC_DIR)/ckl_safety_assertions.sv
+
+TOPLEVEL := ckl_safety_assertions
+MODULE := test_ckl_assertions
+
+SIM := verilator
+EXTRA_ARGS := --timing --Wno-fatal --no-assert -I$(SRC_DIR)
+BUILD_ARGS := CFG_CXXFLAGS_PCH_I='-include '
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

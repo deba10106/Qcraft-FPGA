@@ -31,7 +31,13 @@ module gate_sync_controller #(
     input  logic                     dqec_valid_i,        // DQEC correction ready
     input  logic [N_STAB-1:0]        dqec_correction_i,   // Correction from decoder
 
-    // Stroboscopic timing
+       // Module handoff interface (G4: TDAQEC↔DQEC coordination)
+    input  logic                     m1_active_i,          // Module 1 (QEC decoder) active
+    input  logic                     m2_active_i,          // Module 2 (TDAQEC cooling) active
+    output logic                     handoff_req_o,        // Request handoff to other module
+    input  logic                     handoff_ack_i,        // Acknowledge handoff
+
+       // Stroboscopic timing
     input  logic                     strobe_trigger_i,    // External strobe sync
     input  logic [15:0]              strobe_period_i,     // Strobe period in cycles
     input  logic                     strobe_enable_i,     // Enable stroboscopic mode
@@ -60,14 +66,17 @@ module gate_sync_controller #(
     // State Machine
     // =========================================================================
     
-    typedef enum logic [2:0] {
+    typedef enum logic [3:0] {
         IDLE,
         GATE_ACTIVE,      // Gate operation in progress - NO COOLING
         GATE_COOLDOWN,    // Post-gate cooldown - NO COOLING
         MEASUREMENT,      // Syndrome measurement - NO COOLING  
         DECODING,         // Waiting for decoder - NO COOLING
         COOLING_WINDOW,   // Safe to apply cooling
-        CORRECTION        // Applying DQEC correction
+        CORRECTION,       // Applying DQEC correction
+        HANDOFF_TO_DQEC,  // Transitioning cooling→QEC decoding
+        DQEC_ACTIVE,      // QEC decoder is actively correcting
+        HANDOFF_TO_COOLING // Transitioning QEC→cooling
     } state_t;
     
     state_t state, next_state;
@@ -192,6 +201,36 @@ module gate_sync_controller #(
                 next_state = IDLE;
             end
             
+            HANDOFF_TO_DQEC: begin
+                // m2_active was deasserted, m1_active being asserted
+                // Wait for decoder to assert busy
+                if (decoder_busy_i || m1_active_i) begin
+                    next_state = DQEC_ACTIVE;
+                end else if (!handoff_req_o) begin
+                    // Handoff cancelled
+                    next_state = IDLE;
+                end
+            end
+            
+            DQEC_ACTIVE: begin
+                // Module 1 QEC decoder is actively running
+                // Only exit when m1 goes inactive or handoff back
+                if (!m1_active_i) begin
+                    next_state = HANDOFF_TO_COOLING;
+                end else if (gate_active_i) begin
+                    next_state = GATE_ACTIVE;
+                end
+            end
+            
+            HANDOFF_TO_COOLING: begin
+                // Transitioning back to cooling mode
+                if (m2_active_i) begin
+                    next_state = COOLING_WINDOW;
+                end else begin
+                    next_state = IDLE;
+                end
+            end
+            
             default: next_state = IDLE;
         endcase
     end
@@ -232,7 +271,7 @@ module gate_sync_controller #(
     // Output Logic
     // =========================================================================
     
-    // Cooling is only allowed in COOLING_WINDOW state
+    // Cooling is only allowed in COOLING_WINDOW state (NOT during handoff or DQEC)
     assign cooling_allowed_o = (state == COOLING_WINDOW);
     
     // Gate cooling output - zero when not allowed
@@ -250,12 +289,17 @@ module gate_sync_controller #(
     assign gate_window_o = (state == GATE_ACTIVE) || 
                            (state == GATE_COOLDOWN) ||
                            (state == MEASUREMENT) ||
-                           (state == DECODING);
+                           (state == DECODING) ||
+                           (state == HANDOFF_TO_DQEC) ||
+                           (state == DQEC_ACTIVE);
     assign cooling_window_o = (state == COOLING_WINDOW);
     
     // DQEC correction
     assign apply_correction_o = (state == CORRECTION);
     assign correction_mask_o  = apply_correction_o ? dqec_correction_i : '0;
+
+    // Handoff request: asserted during HANDOFF_TO_DQEC state
+    assign handoff_req_o = (state == HANDOFF_TO_DQEC);
 
     // =========================================================================
     // Assertions (simulation only)

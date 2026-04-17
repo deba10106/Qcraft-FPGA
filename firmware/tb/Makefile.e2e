@@ -1,0 +1,26 @@
+TOPLEVEL_LANG = verilog
+
+SRC_DIR := $(dir $(lastword $(MAKEFILE_LIST)))../rtl
+
+VERILOG_SOURCES := \
+	$(SRC_DIR)/tdaqec_top.sv \
+	$(SRC_DIR)/config_regs.sv \
+	$(SRC_DIR)/tdaqec_core.sv \
+	$(SRC_DIR)/cooling_rate_calculator.sv \
+	$(SRC_DIR)/defect_weight_calculator.sv \
+	$(SRC_DIR)/state_encoder.sv \
+	$(SRC_DIR)/rl_policy_infer.sv \
+	$(SRC_DIR)/experience_buffer.sv \
+	$(SRC_DIR)/ckl_monitor.sv \
+	$(SRC_DIR)/safety_interlock.sv \
+	$(SRC_DIR)/telemetry_streamer.sv \
+	$(SRC_DIR)/ckl_safety_assertions.sv
+
+TOPLEVEL := tdaqec_top
+MODULE := test_tdaqec_e2e
+
+SIM := verilator
+EXTRA_ARGS := --timing --Wno-fatal -I$(SRC_DIR)
+BUILD_ARGS := CFG_CXXFLAGS_PCH_I='-include '
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

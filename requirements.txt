@@ -1,0 +1,7 @@
+# EDA tool versions — pinned for reproducible simulation
+# Install: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+verilator==5.38.0
+cocotb==2.0.1
+cocotb-test==0.2.6
+numpy==2.4.4
+scipy==1.17.1

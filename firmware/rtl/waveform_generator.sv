@@ -59,10 +59,9 @@ module waveform_generator #(
                 if (!rst_n) begin
                     phase_acc[ch] <= '0;
                 end else begin
-                    // Add frequency tuning word each cycle
+                    // Add frequency tuning word each cycle (phase_offset is initial condition only)
                     phase_acc[ch] <= phase_acc[ch] +
-                        freq_vec_i[ch*FREQ_WIDTH +: FREQ_WIDTH] +
-                        phase_offset_vec_i[ch*PHASE_WIDTH +: PHASE_WIDTH];
+                        freq_vec_i[ch*FREQ_WIDTH +: FREQ_WIDTH];
                 end
             end
         end

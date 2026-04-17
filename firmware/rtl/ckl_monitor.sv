@@ -46,7 +46,15 @@ module ckl_monitor #(
 
     // Aggregate violation counter (for telemetry/health monitoring)
     // Increments each time a sample triggers any violation condition.
-    output logic [31:0]           violation_count_o
+    output logic [31:0]           violation_count_o,
+
+    // Perturbative robustness monitoring (TDAQEC2 Theorem 4)
+    // Compare expected leakage C·ε/γ against actual V/N_stabs
+    input  logic [15:0]           epsilon_i,            // Measured noise strength ε (Q8.8)
+    input  logic [15:0]           gamma_cool_i,         // Cooling rate γ_cool (Q8.8)
+    input  logic [9:0]            n_stabilizers_i,      // Number of stabilizers
+    output logic [15:0]           leakage_deviation_o,  // Actual-expected leakage deviation (Q8.8)
+    output logic                   robustness_violation_o // Deviation exceeds 2σ threshold
 );
 
     logic [ACC_WIDTH-1:0] v_prev;
@@ -59,6 +67,7 @@ module ckl_monitor #(
     // History buffer for trend analysis
     logic [ACC_WIDTH-1:0] v_history [HISTORY_LEN-1:0];
     logic [$clog2(HISTORY_LEN)-1:0] history_idx;
+    logic [$clog2(HISTORY_LEN):0] hist_count;
     logic history_full;
 
     // Signed delta: dv = V_curr - V_prev (this is dV/dt in units of per-sample)
@@ -79,8 +88,11 @@ module ckl_monitor #(
     integer i;
     always_comb begin
         v_sum = '0;
+        // Only sum entries that have been written (avoid uninitialized zeros)
         for (i = 0; i < HISTORY_LEN; i = i + 1) begin
-            v_sum = v_sum + v_history[i];
+            if (history_full || (i < hist_count)) begin
+                v_sum = v_sum + v_history[i];
+            end
         end
         v_mean_calc = v_sum >> $clog2(HISTORY_LEN);
     end
@@ -95,9 +107,8 @@ module ckl_monitor #(
             dv_reg         <= '0;
             dv_smooth_acc  <= '0;
             dv_smooth      <= '0;
-            consec_rises   <= '0;
-            violation_count <= 32'd0;
             history_idx    <= '0;
+            hist_count     <= '0;
             history_full   <= 1'b0;
             for (int j = 0; j < HISTORY_LEN; j = j + 1) begin
                 v_history[j] <= '0;
@@ -112,7 +123,7 @@ module ckl_monitor #(
                 violation_count <= 32'd0;
             end
 
-            if (valid_i) begin
+            if (valid_i && !clear_flags_i) begin
                 if (!have_prev) begin
                     v_prev    <= v_total_i;
                     have_prev <= 1'b1;
@@ -162,6 +173,7 @@ module ckl_monitor #(
                         history_full <= 1'b1;
                     end else begin
                         history_idx <= history_idx + 1'b1;
+                        if (!history_full) hist_count <= hist_count + 1'b1;
                     end
                 end
             end
@@ -186,5 +198,59 @@ module ckl_monitor #(
     assign v_mean_o              = v_mean_calc;
     assign consecutive_rises_o   = consec_rises;
     assign violation_count_o     = violation_count;
+
+    // =========================================================================
+    // Perturbative Robustness Monitor (TDAQEC2 Theorem 4)
+    // =========================================================================
+    // Expected leakage: C·ε/γ_cool where C is a constant ≈ 1.0 (Q8.8)
+    // Actual leakage: V(t) / N_stabs
+    // Deviation = |actual - expected|
+    // Violation if deviation > threshold (2σ ≈ 0.5 in Q8.8 = 0x0080)
+    //
+    // We compute:
+    //   expected_q8_8 = (epsilon * 256) / gamma_cool   [Q8.8 division]
+    //   actual_q8_8   = (v_total * 256) / n_stabilizers  [Q8.8 division]
+    //   deviation     = |actual - expected|
+    //   violation    = deviation > ROBUSTNESS_THRESHOLD
+
+    localparam signed [15:0] ROBUSTNESS_THRESHOLD = 16'sd128;
+
+    logic signed [31:0] expected_leakage;
+    logic signed [31:0] actual_leakage;
+    logic signed [31:0] leakage_dev_calc;
+    logic               robustness_violation_flag;
+
+    always_comb begin
+        expected_leakage = 32'sd0;
+        actual_leakage   = 32'sd0;
+        leakage_dev_calc = 32'sd0;
+        robustness_violation_flag = 1'b0;
+
+        if (gamma_cool_i != 16'd0 && n_stabilizers_i != 10'd0) begin
+            expected_leakage = ($signed({16'd0, epsilon_i}) << 8) / $signed({16'd0, gamma_cool_i});
+            actual_leakage   = ($signed({1'b0, v_total_i}) << 8) / $signed({22'd0, n_stabilizers_i});
+            leakage_dev_calc = actual_leakage - expected_leakage;
+            if (leakage_dev_calc < 32'sd0) begin
+                leakage_dev_calc = -leakage_dev_calc;
+            end
+            if (leakage_dev_calc > $signed({16'd0, ROBUSTNESS_THRESHOLD})) begin
+                robustness_violation_flag = 1'b1;
+            end
+        end
+    end
+
+    logic [15:0] leakage_dev_sat;
+    always_comb begin
+        if (leakage_dev_calc > 32'sd32767) begin
+            leakage_dev_sat = 16'h7FFF;
+        end else if (leakage_dev_calc < -32'sd32768) begin
+            leakage_dev_sat = 16'h8000;
+        end else begin
+            leakage_dev_sat = leakage_dev_calc[15:0];
+        end
+    end
+
+    assign leakage_deviation_o     = leakage_dev_sat;
+    assign robustness_violation_o  = robustness_violation_flag;
 
 endmodule

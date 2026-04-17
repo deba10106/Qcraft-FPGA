@@ -68,14 +68,35 @@ flowchart TB
     CORR --> SEQ --> WAVE --> DAC_IF
 ```
 
+**Module 1 Firmware Architecture (RTL Sub-modules):**
+
+```
+Module 1 Firmware Architecture:
+├── module1_top.sv           — Top-level integration, port binding
+├── module1_qec_fsm.sv      — QEC round state machine (IDLE→EXTRACT→DECODE→CORRECT)
+├── syndrome_extractor.sv   — Stabilizer measurement and syndrome generation
+├── decoder_engine.sv       — Decoder mode selection, cascade logic, output mux
+│   ├── ml_decoder.sv       — ML (neural network) decoder sub-module
+│   ├── lut_decoder.sv      — Lookup table decoder sub-module
+│   └── uf_decoder.sv       — Union-Find decoder sub-module
+├── feedback_controller.sv  — Qubit mapping and correction delivery
+└── m1_ctrl_telemetry.sv   — Cloud connectivity registers and telemetry
+```
+
+> **RTL Notes:**
+> - `decoder_engine.sv` now implements LUT→ML cascade logic with configurable thresholds (`LOW_WEIGHT_THRESHOLD`, `HIGH_CONFIDENCE_THRESHOLD`)
+> - `ml_decoder.sv` now supports round-boundary policy swap (`qec_round_end_i`) and rollback (`policy_rollback_i`, prev weight bank)
+
 ### 4.3 Performance Requirements
 
-| **Metric** | **Target** | **Rationale** |
-|------------|-----------|---------------|
-| **Syndrome Extraction Latency** | < 500 ns | Minimize error accumulation during measurement |
-| **LUT Decode Latency** | < 200 ns | Fast path for common syndromes |
-| **ML Decode Latency** | < 1 μs | Acceptable for rare/complex syndromes |
-| **Feedback Latency** | < 2 μs (total) | Stay within qubit coherence constraints |
+| **Metric** | **Target** | **Cycle Count** | **Rationale** |
+|------------|-----------|-----------------|---------------|
+| **Syndrome Extraction Latency** | < 500 ns | — | Minimize error accumulation during measurement |
+| **LUT Decode Latency** | < 200 ns | 2 clk_qec cycles | Fast path for common syndromes |
+| **ML Decode Latency** | < 1 μs | 5 clk_qec cycles | Acceptable for rare/complex syndromes |
+| **Feedback Latency** | < 2 μs (total) | — | Stay within qubit coherence constraints |
+
+> **Note:** Latency cycle counts are from RTL implementation. Nanosecond targets assume clk_qec ≥ 10 MHz for LUT and ≥ 5 MHz for ML.
 | **Throughput** | 1M syndromes/sec | Support high-fidelity QEC at 1 MHz syndrome rate |
 | **LUT Hit Rate** | > 80% | Most syndromes handled by fast path |
 | **Decoder Confidence** | > 0.9 | High-confidence corrections |
@@ -247,5 +268,27 @@ struct SyndromePacket {
 - Fall back to safe default (e.g., no correction)
 - Notify desktop for intervention if critical
 ```
+
+### 5.7 Phased Implementation Note (G8)
+
+The current `syndrome_extractor.sv` implements Phase 1 (simple OR-accumulate) syndrome extraction, which collects syndrome bits from measurement data using threshold comparison.
+
+**Phase 1 (Current):** Simple OR-accumulate
+- Direct threshold comparison per stabilizer
+- Binary syndrome output (0/1 per stabilizer)
+- No DDC/matched-filter/demod pipeline in the RTL
+
+**Phase 2 (Target):** Full 5-stage pipeline
+- Stage 1: `ddc_channel.sv` + `ddc_bank.sv` — Digital downconversion (already exists in `firmware/rtl/`)
+- Stage 2: `cic_droop_compensation.sv` — CIC decimation droop correction (already exists)
+- Stage 3: `iq_integrate_decimate.sv` — I/Q integration and decimation (already exists)
+- Stage 4: Matched filter — to be implemented as `matched_filter.sv`
+- Stage 5: `syndrome_assembler.sv` — New module consuming DDC outputs + threshold decisions → `SyndromePacket`
+
+The infrastructure modules (DDC, CIC droop compensation, I/Q integrate-decimate) already exist in `firmware/rtl/`. A `syndrome_assembler.sv` is needed to tie them together for Phase 2.
+
+**Module 1 QEC FSM (G7):** The `module1_qec_fsm.sv` implements a 7-state FSM: `IDLE → MEASURE_X → DECODE_X → APPLY_X_CORR → MEASURE_Z → DECODE_Z → APPLY_Z_CORR → IDLE`. Each state has a per-phase timeout. The FSM outputs `qec_fault_o` on timeout and `handoff_req_o` when Module 2 cooperation is needed.
+
+---
 
 ---

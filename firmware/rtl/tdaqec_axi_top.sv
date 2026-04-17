@@ -51,7 +51,14 @@ module tdaqec_axi_top #(
     // Outputs
     output logic                          gamma_valid_o,
     output logic [ACC_WIDTH-1:0]          v_total_o,
-    output logic [N_STAB*GAMMA_WIDTH-1:0] gamma_cool_vec_o
+    output logic [N_STAB*GAMMA_WIDTH-1:0] gamma_cool_vec_o,
+
+    // Telemetry AXI-Stream output (FR-007)
+    output logic                          tlm_tvalid_o,
+    input  logic                          tlm_tready_i,
+    output logic [63:0]                   tlm_tdata_o,
+    output logic                          tlm_tlast_o,
+    output logic [7:0]                    tlm_tkeep_o
 );
 
     // Local config bus wires
@@ -117,6 +124,8 @@ module tdaqec_axi_top #(
         .clk              (clk_int),
         .rst_n            (rstn_int),
         .kill_i           (kill_i),
+        .watchdog_kick_i  (1'b0),
+        .clear_ckl_flags_i(1'b0),
         .cfg_req_i        (cfg_req),
         .cfg_we_i         (cfg_we),
         .cfg_addr_i       (cfg_addr[AXI_ADDR_WIDTH-1:0]),
@@ -127,7 +136,40 @@ module tdaqec_axi_top #(
         .iq_vec_i         (iq_vec_i),
         .gamma_valid_o    (gamma_valid_o),
         .v_total_o        (v_total_o),
-        .gamma_cool_vec_o (gamma_cool_vec_o)
+        .gamma_cool_vec_o (gamma_cool_vec_o),
+        .safe_state_o     (),
+        .watchdog_expired_o(),
+        .total_power_o    (),
+        .trend_improving_o(),
+        .trend_worsening_o(),
+        .ckl_violation_rising_o(),
+        .ckl_violation_slow_o  (),
+        .ckl_violation_sat_o   (),
+        .ckl_violation_count_o (),
+        .rl_action_o      (),
+        .ambiguous_count_o(),
+        .irq_o            (),
+        .exp_rd_req_i     (1'b0),
+        .exp_rd_addr_i    (10'd0),
+        .exp_rd_valid_o   (),
+        .exp_rd_state_o   (),
+        .exp_rd_action_o  (),
+        .exp_rd_reward_o  (),
+        .exp_rd_next_state_o(),
+        .exp_rd_done_o    (),
+        .exp_fill_level_o (),
+        .exp_full_o       (),
+        // Telemetry AXI-Stream (FR-007)
+        .tlm_tvalid_o     (tlm_tvalid_o),
+        .tlm_tready_i     (tlm_tready_i),
+        .tlm_tdata_o      (tlm_tdata_o),
+        .tlm_tlast_o      (tlm_tlast_o),
+        .tlm_tkeep_o      (tlm_tkeep_o),
+        .tlm_fifo_level_o (),
+        .tlm_fifo_full_o  (),
+        .tlm_fifo_empty_o (),
+        .tlm_sample_count_o(),
+        .tlm_dropped_count_o()
     );
 
 endmodule

@@ -272,7 +272,7 @@ Qcraft-FPGA focuses on **ultra-fast QEC logic**, while QICK orchestrates higher-
    - Use case: error correction co-processor with tight latency constraints.
 
 2. **Wrapper Mode (Qcraft-FPGA logic embedded in QICK bitstream)**:
-   - Qcraft-FPGA modules synthesized as IP cores inside a QICK RFSoC design
+   - Module 1 (QEC Decoder) and Module 2 (TDAQEC/AC) synthesized as FPGA modules inside a QICK RFSoC design
    - QICK Python API extended with:
      - `enable_qcraft_fpga_qec()`
      - `configure_qcraft_lut(...)`

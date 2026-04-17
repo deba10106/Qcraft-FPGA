@@ -101,7 +101,7 @@ module state_encoder #(
     // V delta: V(t) - V(t-1)
     logic signed [FEAT_WIDTH:0] v_delta_calc;
     always_comb begin
-        v_delta_calc = $signed({1'b0, v_scaled}) - $signed({1'b0, v_history[HISTORY_LEN - 1]});
+        v_delta_calc = $signed({1'b0, v_scaled}) - $signed({1'b0, v_history[HISTORY_LEN - 2]});
     end
     assign v_delta_o = v_delta_calc[FEAT_WIDTH-1:0];
 

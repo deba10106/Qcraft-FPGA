@@ -585,3 +585,125 @@ Workflow:
 4. If not, candidates are either retrained or deprecated.
 
 ---
+
+## 11. TDAQEC Workflow Alignment Additions
+
+### 11.1 Module 1↔2 Handoff Protocol (G4)
+
+Module 1 (QEC decoder) and Module 2 (TDAQEC cooling) operate in a mutually exclusive, sequential mode with an explicit handoff protocol:
+
+**Handoff FSM States:**
+- `COOLING_ONLY`: Module 2 (cooling) active, Module 1 idle
+- `HANDOFF_TO_DQEC`: Transitioning from cooling to decoding; Module 2 deasserts `m2_active`, Module 1 asserts `m1_active`
+- `DQEC_ACTIVE`: Module 1 (decoder) actively correcting; Module 2 paused
+- `HANDOFF_TO_COOLING`: Transitioning back to cooling; Module 1 deasserts `m1_active`
+
+**Signals:**
+| Signal | Direction | Width | Description |
+|--------|-----------|-------|-------------|
+| `m1_active_o` | Top → Host | 1 | Module 1 is currently active |
+| `m2_active_o` | Top → Host | 1 | Module 2 is currently active |
+| `handoff_req_o` | Top → Host | 1 | Handoff request pulse |
+| `handoff_ack_i` | Host → Top | 1 | Handoff acknowledgement |
+
+**Config register addresses (Module 2 config_regs):**
+| Address | Name | Access | Description |
+|---------|------|--------|-------------|
+| 0x92 | ADDR_HANDOFF_CTRL | RW | bit 0: handoff_req pulse, bit 1: ack |
+| 0x93 | ADDR_MODULE_ACTIVE | RO | bit 0: m1_active, bit 1: m2_active |
+
+### 11.2 QEC FSM States (G7)
+
+The `module1_qec_fsm.sv` implements a 7-state FSM:
+
+```
+IDLE → MEASURE_X → DECODE_X → APPLY_X_CORR → MEASURE_Z → DECODE_Z → APPLY_Z_CORR → IDLE
+```
+
+Each state has a per-phase timeout. If a state exceeds its timeout, `qec_fault_o` is asserted and the FSM returns to `IDLE`. The FSM also outputs `handoff_req_o` on state transitions requiring Module 2 cooperation.
+
+### 11.3 Spectral Gap & Robustness Monitoring (G5/G6)
+
+Config register addresses:
+| Address | Name | Access | Description |
+|---------|------|--------|-------------|
+| 0x8C | ADDR_GAP_MEASURE_START | RW | Write 1 to trigger spectral gap measurement |
+| 0x8D | ADDR_SPECTRAL_GAP | RO | Estimated spectral gap (Q8.8 fixed-point) |
+| 0x8E | ADDR_GAP_VALID | RO | bit 0 = measurement valid |
+| 0x8F | ADDR_EPSILON | RW | Measured noise strength ε (Q8.8) |
+| 0x90 | ADDR_LEAKAGE_DEVIATION | RO | Actual vs expected leakage deviation (Q8.8) |
+| 0x91 | ADDR_ROBUSTNESS_STATUS | RO | bit 0 = robustness violation |
+
+**Spectral Gap Estimation (G5):** Collects 4 V(t) samples post-calibration perturbation, fits exponential decay via Padé approximant for ln(r). Outputs `spectral_gap_est_o[15:0]` in Q8.8 format. Best-effort online estimator; for precise values, use TDAQEC-Sim offline precomputed lookup tables indexed by (γ_cool, d, noise_model).
+
+**Robustness Monitor (G6):** Compares expected leakage C·ε/γ against actual V/N_stabs. Flag `robustness_violation_o` asserted when deviation exceeds 2σ threshold (threshold = 128 in Q8.8 = 0.5 in real units). This implements TDAQEC2 Theorem 4 perturbative robustness bound.
+
+### 11.4 Shadow Policy Evaluation (G11)
+
+The `decoder_engine.sv` supports online A/B testing of ML decoder policies without swapping the active bank:
+
+**New ports on `decoder_engine.sv`:**
+- `evaluate_shadow_i`: When HIGH, the main correction output uses the shadow bank's inference result
+- `shadow_correction_o[CORR_WIDTH-1:0]`: Always-available shadow bank correction output
+- `shadow_confidence_o[15:0]`: Always-available shadow bank confidence score
+
+This allows comparing active vs shadow policy quality in real time, enabling data-driven promotion decisions per the policy lifecycle described in Section 10.
+
+### 11.5 Cloud Policy Service — Current Reality and Migration Roadmap
+
+**Current Implementation (2026-04):**
+
+The "Cloud Policy Service" described in Section 9.5 is currently implemented as the **`qcraft-fpga-bridge`** on-premise agent, NOT as a cloud-hosted microservice. The deployment path is:
+
+1. Cloud training (`module2_rl/` PPO pipeline) → policy bundle JSON
+2. Policy bundle transferred to on-premise host
+3. `deploy_policy_bundle.py` → `Module2FpgaClient.apply_plan()` → AXI-Lite → `config_regs`
+
+For Module 1, the Cloud Policy Service is **NOT READY** — FPGA Integration Plan (April 2026) explicitly states this. Module 1 policy push is currently Desktop-only via `Module1FpgaClient`.
+
+**Migration Roadmap:**
+
+| Phase | Module 2 (Cooling) | Module 1 (Decoder) |
+|-------|-------------------|---------------------|
+| Phase 0 (Current) | On-prem `qcraft-fpga-bridge` agent | Desktop `Module1FpgaClient` only |
+| Phase 1 | Cloud PPO training → bundle → on-prem deploy | Cloud Surface Code training → LUT update via Desktop |
+| Phase 2 | Cloud telemetry → automatic retraining loop | Cloud ML weight push via `qcraft-fpga-bridge` |
+| Phase 3 | Full Cloud Policy Service (always-online, GPU-backed) | Full Cloud Policy Service with shadow bank A/B testing |
+
+### 11.6 Experience Record Format — RTL-to-Cloud Mapping
+
+**RTL Format (experience_buffer.sv):**
+- `wr_state_i[63:0]`: Packed as `{v_total[31:0], 24'b0, defect_count[7:0]}`
+- `wr_action_i[3:0]`: 4-bit discrete action (16 cooling levels)
+- `wr_reward_i[15:0]`: Signed Q8.8 reward
+- `wr_next_state_i[63:0]`: Same format as state
+- `wr_done_i`: Episode termination flag
+
+**Cloud Format (ExperienceRecord):**
+
+```python
+class ExperienceRecord:
+    timestamp: float
+    module_id: int          # 1=M1, 2=M2
+    code_space_id: str      # "surface_d5", "qldpc_d7"
+    episode_id: str
+    state: list[float]      # 8-dim (FPGA) → 14-dim (cloud, with TDAQEC2 features)
+    action: int             # 0-15 discrete
+    reward: float           # Cloud reward (TDAQEC2-derived)
+    next_state: list[float]
+    policy_bundle_id: str
+    policy_version: int
+```
+
+**Expansion mapping (FPGA 8-dim → Cloud 14-dim):**
+- Indices 0-7: Direct copy from FPGA state
+- Index 8 (`spectral_gap_est_norm`): Populated from config_regs `ADDR_SPECTRAL_GAP` (0x8D)
+- Index 9 (`leakage_deviation_norm`): Populated from config_regs `ADDR_LEAKAGE_DEVIATION` (0x90)
+- Index 10 (`robustness_violation`): Populated from config_regs `ADDR_ROBUSTNESS_STATUS` (0x91) bit 0
+- Index 11 (`tau_fb_norm`): Populated from cooling_rate_calculator computed threshold
+- Index 12 (`gamma_cool_norm`): Populated from telemetry `gamma_phys` data
+- Index 13 (`power_consumed_norm`): Populated from telemetry `total_power` data
+
+FPGA experience records are expanded to 14-dim by the FPGA bridge before uploading to the cloud replay buffer.
+
+---

@@ -50,6 +50,15 @@ module tdaqec_fpga_top #(
     output logic                               trend_improving_o,
     output logic                               trend_worsening_o,
 
+    // CKL violation flags
+    output logic                               ckl_violation_rising_o,
+    output logic                               ckl_violation_slow_o,
+    output logic                               ckl_violation_sat_o,
+    output logic [31:0]                        ckl_violation_count_o,
+
+    // RL action output
+    output logic [1:0]                         rl_action_o,
+
     // Syndrome detector status
     output logic [$clog2(N_STAB):0]            ambiguous_count_o,
 
@@ -66,7 +75,31 @@ module tdaqec_fpga_top #(
     output logic [63:0]                        exp_rd_next_state_o,
     output logic                               exp_rd_done_o,
     output logic [10:0]                        exp_fill_level_o,
-    output logic                               exp_full_o
+    output logic                               exp_full_o,
+
+    // Telemetry AXI-Stream output (FR-007)
+    output logic                               tlm_tvalid_o,
+    input  logic                               tlm_tready_i,
+    output logic [63:0]                        tlm_tdata_o,
+    output logic                               tlm_tlast_o,
+    output logic [7:0]                         tlm_tkeep_o,
+    output logic [$clog2(256):0]              tlm_fifo_level_o,
+    output logic                               tlm_fifo_full_o,
+    output logic                               tlm_fifo_empty_o,
+    output logic [31:0]                        tlm_sample_count_o,
+    output logic [31:0]                        tlm_dropped_count_o,
+
+    // Module handoff coordination (G4)
+    output logic                               m1_active_o,
+    output logic                               m2_active_o,
+    output logic                               handoff_req_o,
+    input  logic                               handoff_ack_i,
+
+    // Spectral gap & robustness monitoring (G5/G6)
+    output logic [15:0]                        spectral_gap_est_o,
+    output logic                               spectral_gap_valid_o,
+    output logic [15:0]                        leakage_deviation_o,
+    output logic                               robustness_violation_o
 );
 
     // Integrated/decimated I/Q between ADC-like input and syndrome detector
@@ -148,6 +181,11 @@ module tdaqec_fpga_top #(
         .total_power_o     (total_power_o),
         .trend_improving_o (trend_improving_o),
         .trend_worsening_o (trend_worsening_o),
+        .ckl_violation_count_o  (ckl_violation_count_o),
+        .ckl_violation_rising_o (ckl_violation_rising_o),
+        .ckl_violation_slow_o   (ckl_violation_slow_o),
+        .ckl_violation_sat_o    (ckl_violation_sat_o),
+        .rl_action_o            (rl_action_o),
         .irq_o             (irq_o),
         // Experience buffer interface
         .exp_rd_req_i       (exp_rd_req_i),
@@ -159,7 +197,28 @@ module tdaqec_fpga_top #(
         .exp_rd_next_state_o(exp_rd_next_state_o),
         .exp_rd_done_o      (exp_rd_done_o),
         .exp_fill_level_o   (exp_fill_level_o),
-        .exp_full_o         (exp_full_o)
+        .exp_full_o         (exp_full_o),
+        // Telemetry AXI-Stream
+        .tlm_tvalid_o       (tlm_tvalid_o),
+        .tlm_tready_i       (tlm_tready_i),
+        .tlm_tdata_o        (tlm_tdata_o),
+        .tlm_tlast_o        (tlm_tlast_o),
+        .tlm_tkeep_o        (tlm_tkeep_o),
+        .tlm_fifo_level_o   (tlm_fifo_level_o),
+        .tlm_fifo_full_o    (tlm_fifo_full_o),
+        .tlm_fifo_empty_o   (tlm_fifo_empty_o),
+        .tlm_sample_count_o (tlm_sample_count_o),
+        .tlm_dropped_count_o(tlm_dropped_count_o),
+        // Module handoff coordination (G4)
+        .m1_active_o          (m1_active_o),
+        .m2_active_o          (m2_active_o),
+        .handoff_req_o        (handoff_req_o),
+        .handoff_ack_i        (handoff_ack_i),
+        // Spectral gap & robustness monitoring (G5/G6)
+        .spectral_gap_est_o  (spectral_gap_est_o),
+        .spectral_gap_valid_o(spectral_gap_valid_o),
+        .leakage_deviation_o (leakage_deviation_o),
+        .robustness_violation_o(robustness_violation_o)
     );
 
 endmodule

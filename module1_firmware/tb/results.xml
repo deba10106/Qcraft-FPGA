@@ -1,0 +1,11 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1775845831" />
+    <testcase name="test_m1_fw_version" classname="test_m1_cloud_regs" file="/home/shoperbox/Downloads/TDAQEC/module1_firmware/tb/test_m1_cloud_regs.py" lineno="51" time="0.00045228004455566406" sim_time_ns="150.0" ratio_time="331652.92567211384" />
+    <testcase name="test_m1_capability_flags" classname="test_m1_cloud_regs" file="/home/shoperbox/Downloads/TDAQEC/module1_firmware/tb/test_m1_cloud_regs.py" lineno="63" time="0.0002231597900390625" sim_time_ns="149.99999999999997" ratio_time="672164.1025641024" />
+    <testcase name="test_m1_heartbeat_increment" classname="test_m1_cloud_regs" file="/home/shoperbox/Downloads/TDAQEC/module1_firmware/tb/test_m1_cloud_regs.py" lineno="78" time="0.0003597736358642578" sim_time_ns="289.99999999999994" ratio_time="806062.398939695" />
+    <testcase name="test_m1_uptime_increment" classname="test_m1_cloud_regs" file="/home/shoperbox/Downloads/TDAQEC/module1_firmware/tb/test_m1_cloud_regs.py" lineno="92" time="0.0004620552062988281" sim_time_ns="390.0" ratio_time="844054.9845201238" />
+    <testcase name="test_m1_status_reflects_control" classname="test_m1_cloud_regs" file="/home/shoperbox/Downloads/TDAQEC/module1_firmware/tb/test_m1_cloud_regs.py" lineno="108" time="0.0003428459167480469" sim_time_ns="249.9999999999999" ratio_time="729190.5424200274" />
+    <testcase name="test_m1_local_rw" classname="test_m1_cloud_regs" file="/home/shoperbox/Downloads/TDAQEC/module1_firmware/tb/test_m1_cloud_regs.py" lineno="128" time="0.00023746490478515625" sim_time_ns="190.0" ratio_time="800118.232931727" />
+  </testsuite>
+</testsuites>
